@@ -11,11 +11,17 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=8acb208e149a1620250db82052543f596cdcea3de8641cfd7f237e265a8841a7 changelog sha256=1ff32e985506758fdcb921c6231ef3027fd8710f3754cdb2fe5969a459e5c779 -->
+<!-- contract-stamp: public-openapi sha256=8e27bcf60e70974f08455611ac3fdd239ec99b9d4f6068ec229d8f30f41aa7cd changelog sha256=d9ca0a08e4b53b2d46838da9ccc0b7fbd7a4f11476c0a4634552decd74c812e3 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `POST /v1/knowledge/wiki/command`, command `links`: `direction` takes the
+  new value `both`, which lists the first page of links into the page and then
+  of links from it (`offset` is refused with `both`; page one direction at a
+  time). With no `direction`, a page nothing links to now lists the pages it
+  links to instead of answering only "No backlinks.", and any read of
+  incoming links says how many pages the page links to when there are any.
 - `POST /v1/knowledge/wiki/proposals/{proposal_id}/resolutions`: on a flag on a
   card's Facts or Connections table where no row needs to change, the answer
   says so instead of failing: `options` is empty, `no_draft_reason` is the new
