@@ -29386,10 +29386,11 @@
                     "type": "string"
                   },
                   "direction": {
-                    "description": "links: in (default) or out.",
+                    "description": "links: in (default), out, or both.",
                     "enum": [
                       "in",
-                      "out"
+                      "out",
+                      "both"
                     ],
                     "type": "string"
                   },
