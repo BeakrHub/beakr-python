@@ -22,6 +22,7 @@ from beakr_sdk import (
     PermissionDeniedError,
     SessionEndedError,
     SessionLockedToProjectError,
+    SessionOpenedByAnotherKeyError,
     SessionProjectRequiredError,
     SessionReadOnlyError,
     SessionRequiredError,
@@ -233,6 +234,45 @@ def test_a_call_in_a_session_that_names_no_project_is_typed(client):
     assert caught.value.session_id == "s1"
     assert caught.value.code == "session_project_required"
     assert caught.value.required_scope is None
+
+
+def test_a_session_project_required_refusal_lists_the_session_projects(client):
+    """Self-hosted 1.0.9: the refusal names the session's projects to choose from."""
+    projects = [
+        {"id": "pa", "name": "Pharma A", "description": "Assay results and lead selection."},
+        {"id": "pb", "name": "Pharma B", "description": ""},
+    ]
+    with respx.mock(base_url=BASE) as router:
+        router.post("/v1/knowledge/documents").mock(
+            return_value=_refusal(
+                403,
+                "session_project_required",
+                "A document search in a session must name a project (`project_id`).",
+                session_id="s1",
+                projects=projects,
+            )
+        )
+        with pytest.raises(SessionProjectRequiredError) as caught:
+            client.knowledge.documents("search", query="assay")
+    assert caught.value.projects == projects
+    assert caught.value.project_names == ["Pharma A", "Pharma B"]
+
+
+def test_a_key_reaching_more_projects_cannot_carry_a_session_on(client):
+    """Self-hosted 1.0.9: a person's other key may mint a session's tokens, unless wider."""
+    with respx.mock(base_url=BASE) as router:
+        router.post("/v1/sessions/s1/tokens").mock(
+            return_value=_refusal(
+                403,
+                "session_opened_by_another_key",
+                "This session was opened with another of your API keys, which reaches fewer "
+                "projects than this one, so it cannot move to this key. Start a new session.",
+            )
+        )
+        with pytest.raises(SessionOpenedByAnotherKeyError) as caught:
+            client.sessions.mint_token("s1")
+    assert isinstance(caught.value, PermissionDeniedError)
+    assert caught.value.code == "session_opened_by_another_key"
 
 
 def test_a_write_outside_a_session_is_session_required(client):

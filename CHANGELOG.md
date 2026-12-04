@@ -19,6 +19,19 @@ Each release lists the public API changes it supports, taken from the API change
   `no_row_change`, and the new `no_draft_explanation` field holds the reason in
   one sentence, to show the reviewer (dismiss the flag if the card is right).
   `no_draft_explanation` is null in every other answer.
+
+### Client changes
+
+- `SessionProjectRequiredError.projects` lists the projects a
+  `session_project_required` refusal names, each `{id, name, description}`
+  (the session's touched projects first), and `project_names` their names; a
+  self-hosted installation names them from 1.0.9.
+- `SessionOpenedByAnotherKeyError` (403 `session_opened_by_another_key`): a
+  person's other key may carry a session on, but not one that reaches more
+  projects than the key that opened it. Start a new session.
+- The tracked-items docs list `read_failed`: Beakr could not read the item
+  from its source.
+
 ## beakr-sdk 0.5.0 (2026-11-26)
 
 ### Changes
