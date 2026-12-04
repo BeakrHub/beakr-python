@@ -11,11 +11,636 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=68dba5cd91b19ce918e4aa416ac838fba362ffd459c224b309ef8de8532b3155 changelog sha256=7a24d1ca66cb2da6951971fba2000690f33272849a52e6abcbd8b0bc4d5bd357 -->
+<!-- contract-stamp: public-openapi sha256=72f465b078e3235fd62edc9b46024141d67dfb191e49beb0374ecd5119ba9fae changelog sha256=6d9aacd2372b5a5f489ac39bf44af8d8f979b2ac44bd24290ce5a5b7de2e7a4a -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `GET /v1/projects/{project_id}/sources/{attachment_id}/tracked-items`: a
+  pending item, and a `partial` one Beakr retries, says why it is waiting and
+  what happens next: `pending_reason` (`queued`, `compiling`,
+  `waiting_for_compile`, `retrying`, `held_back`, `import_followup`,
+  `resend_scheduled`, `waiting_for_sync` or `auto_sync_off`), a sentence for a
+  person in `pending_reason_text`, and `next_attempt_at` when known. Beakr now
+  sends again any item pending for more than 6 hours with nothing queued or
+  compiling, whatever the source's auto-sync, at most 3 times; after that it
+  reads `failed` with the new `reason_code` `retry_gave_up`, or `partial` with
+  `compile_not_converging`.
+- `GET /v1/projects/{project_id}/sources/{attachment_id}/tracked-items` has a
+  new `state`, `partial`: an item whose latest compile wrote to Knowledge and
+  left some planned changes undone. `unfinished_changes` says how many;
+  `reason_code` `compile_partial` means the next sync retries them, and
+  `compile_not_converging` that they could not be applied (Beakr stopped after
+  its tries made no progress, or after 3 tries). Such items used to read
+  `pending` or `failed`; `failed` now means nothing of the item's version
+  reached Knowledge. `counts.partial` counts them, and `state=partial` and
+  `reason_code` filter them. A sync's `result.outcomes` from
+  `GET /v1/jobs/{job_id}` counts them as `partial`, with their reasons.
+  `GET .../history-import/status` counts them in `in_knowledge`, with
+  `finishing` (retried) and `partly_applied` (could not be applied) beside it.
+- A file can record who wrote it and when, apart from who uploaded it.
+  `POST /v1/uploads/{upload_id}/complete`, each `files[]` item of
+  `POST /v1/bulk/complete` and `PATCH /v1/artifacts/{artifact_id}` take
+  `authored_by`, one author or a list of up to 20 for a co-written file (each
+  a name, `Name <email>` or an email), and `authored_at` (a date or an ISO 8601
+  date-time, not in the future); `[]` or `""` clears one. `ArtifactOut` and
+  `CreatedArtifactOut` return `authors` (each `name`, `user_id`, the org member
+  it matched by email or exact display name, and `email`), `authored_by` (the
+  authors as one line, "Jane Doe and Bob Smith") and `authored_at` (the date
+  as given, or a UTC time); `authored_by_user_id` is deprecated and names the
+  first author's member. A file versioned without them keeps its own. Its
+  compile attributes what the file states to its authors rather than the
+  uploader, links each author's person card when they are a member with one,
+  and dates its rows by `authored_at` when the text states no date of its own;
+  with `written_by_agent`, an agent wrote it for them. Each citation of such a
+  file carries `written_by` on its source record (`SourceWrittenBy`: `authors`,
+  each `name` and `org_member`; `by_agent`; `text`).
+- New: `POST /v1/projects/{project_id}/sources/{attachment_id}/recompile`
+  (`uploads:write` or `integrations:admin`) sends a source's tracked items to
+  Knowledge again, in any state: the items named in `external_ids` (their
+  tracked-items `external_id`), or every item with `all: true`. `mode: retry`
+  sends again only items not in Knowledge at their current version (pending,
+  failed or skipped); `mode: full` also sends items already in Knowledge and has
+  each whole document read again, for example after the source's guidance
+  changed. A sync of the source starts at once, through the connection of the
+  person who attached it, and its job id comes back as `sync_job_id`; if a sync
+  is already running, the new one starts when it ends. Anyone who can edit the
+  project may call it. It is not held by the hourly cooldown on
+  `POST .../sync`: one request per source every 10 minutes (429
+  `recompile_cooldown`, with `Retry-After`), up to 500 items each (`over_cap`
+  counts the rest). `dry_run: true` counts what would be sent and sends nothing.
+  409 `connection_unusable` when the attacher's connection can no longer read
+  the source, 409 `knowledge_off` when Knowledge is off for it, and 409
+  `sync_running` while a sync of the source is running (what it reads is
+  already on its way). `mode: retry` leaves alone every item the tracked-items
+  list reads `ingested`, and neither mode sends a pending item still on its way
+  into Knowledge (its compile queued or running, or read in the last 30
+  minutes); `in_progress_left` counts those.
+- `GET /v1/projects/{project_id}/sources/{attachment_id}/tracked-items`: `state`
+  now describes an item's newest version. An item edited at its source whose
+  new version is still waiting for its compile reads `pending`, and one whose
+  new version's compile failed reads `failed`; both used to read `ingested`.
+  The new `older_version_in_knowledge` is true when an earlier version is still
+  in Knowledge (the item is being updated, or its update failed). A sync's
+  `result.outcomes` from `GET /v1/jobs/{job_id}` counts items the same way.
+- New: `GET /v1/projects/{project_id}/sources/{attachment_id}/history-import/status`
+  (scope `projects:read`; a key limited to projects may call it for one of
+  them) says whether a source (`provider`, as the source lists it) takes a
+  history import (`supported`), whether one is waiting or running (`status`:
+  `idle`, `pending`, `running` or `cancelling`) and how far it has got
+  (`progress`), and how an import ended: `outcome` for the running one and
+  `last_outcome` for the last one, each counting its items `in_knowledge`,
+  `skipped`, `failed` and `left`, with `skipped_reasons`, `failed_reasons` and
+  `left_reasons` (`compiling`, `waiting_for_compile`, `retry_after_failure`,
+  `not_read_yet`), `removed` for items deleted or trashed in the source,
+  `state` (`working` or `finished`), `finished_at`, the follow-up that sends
+  what the import left again (`followup`), and a `summary` sentence such as
+  "Import finished on 24 Nov 2026: 492 in Knowledge, 93 skipped, 26 failed,
+  0 left".
+- `GET /v1/projects/{project_id}/sources/{attachment_id}/tracked-items` has a
+  new `state`, `failed`: an item whose compile did not finish, with
+  `reason_code` `compile_failed` or `compile_partial` (the next sync sends it
+  again), `compile_not_converging` (not sent again until it changes) or
+  `import_gave_up` (a history import stopped trying it), and `reason`.
+  `counts.failed` counts them; such items used to read `pending`.
+  `reason_code` filters failed items too. A sync's `result.outcomes` from
+  `GET /v1/jobs/{job_id}` counts them as `failed` with their reasons.
+- New: `GET /v1/projects/{project_id}/integrations` (`integrations:read`) lists
+  the connections the caller can attach that project's sources from: their own
+  and the organization's active connections, the ones
+  `POST /v1/projects/{project_id}/sources` accepts as `connector_id`. Items have
+  the shape of `GET /v1/integrations`, but `projects` lists only that project's
+  sources. A key limited to projects may call it for one of them; the
+  organization-wide `GET /v1/integrations` stays refused to such a key. An
+  end-user token is refused it, as it lists the minting credential's
+  connections. A key limited to projects may now also call
+  `GET /v1/knowledge/wiki/page-types`, `.../page-types/history` and
+  `.../page-types/suggestions` with one of its projects, and change that
+  project's cards and settings through `.../page-types/{key}/rename-fields`,
+  `.../page-types/{key}/retype-cards`, `PUT .../page-types/settings` and
+  `.../page-types/suggestions/{suggestion_id}/dismiss`. Another project, or
+  none, answers 403 `insufficient_scope`.
+- `POST /v1/knowledge/wiki/proposals/{proposal_id}/accept` refuses, with 400
+  `citation_source_unresolved`, a proposal whose citations name a file or a
+  connected item the accepting caller cannot open (one held only by projects
+  they cannot read) and the page does not already cite, with the same answer as
+  an id that names nothing; the proposal stays pending for someone who can open
+  it. A connected item no project tracks, such as a message an agent read live,
+  is accepted as before. The page section edit route now resolves a `unit`,
+  `external_item` or `artifact` citation within its writer's reach, as the other
+  page edit routes do. A `{{unit:...}}` or `{{external_item:...}}` token a
+  person writes into a page with no citation of its own is recorded only for an
+  item its writer can reach, and `GET /v1/knowledge/wiki/pages/{page_id}/sources`
+  resolves such a token only for an item the reader can reach or the page
+  already cites.
+- A citation's `meta.quote` on `POST /v1/knowledge/wiki/write` is described
+  without the word "unverified": a stitched or retyped quote that cannot be
+  located in its source is shown as Beakr's description, never as the
+  source's words. The behavior is the one the entry below describes; only the
+  field's description changed.
+- A connected item (a Slack message, an email, a Drive file read through a
+  connection) is read live only through
+  `POST /v1/integrations/tools/{tool_name}/call`, under `integrations:read`.
+  `POST /v1/knowledge/documents` `read` and `grep` now refuse a connected
+  item's citation token (`{{unit:...}}`, `{{external_item:...}}`) with
+  `error_code: not_a_file`, as `POST /v1/artifacts/read` does, instead of
+  reading the item live. A Knowledge write (`POST /v1/knowledge/wiki/write`,
+  `POST /v1/knowledge/wiki/proposals` and the page edit routes) that cites a
+  connected item by `source_type` `unit` or `external_item` is accepted only
+  for an item its writer can reach: one attached to a project they can read,
+  or cited on a page they can read, inside a project-restricted credential's
+  projects; any other is refused with the same 400 as an id that names
+  nothing. A write that lands in a project cites a source that project holds
+  or cites with that project's own citations of it, whether it names the
+  source by its readable reference, key, token or item `source_ref`; another
+  project's
+  quote of the same source is reused only when the write names that stored
+  citation's own `source_ref`.
+- Knowledge reads no longer print check state beside a citation. A source's
+  own words are shown as a plain quotation in every case; text that is not the
+  source's own is never in quotation marks and says who wrote it: `Described by
+  Beakr: ...` for Beakr's own wording (a description of a figure, a computed
+  value, and words that were not found in the source as written) and `Added
+  by a person: ...` for a person's attribution and for a record in a system
+  outside Beakr. No stored text is hidden. This replaces `(unverified)`,
+  `(paraphrase)`, `(human asserted)` and `(normalized)`, and the `fidelity=` / `anchor=` words on a cited span, in the
+  results of `POST /v1/knowledge/wiki/command` (`cat`, `sources`, `provenance`,
+  `rows` with `include_evidence`) and in the Sources list both MCP servers
+  print. On a source record (`sources[]` of a command result, `citations[]` of
+  `POST /v1/knowledge/research`), `evidence.excerpt_kind` is `quote`,
+  `description` or `person` whenever `evidence.excerpt` is present; in
+  `excerpts[]` an entry carries `excerpt_kind` only when it
+  is not `quote`. `evidence.fidelity`, `evidence.quote_origin` and
+  `evidence.anchor_status` are no longer returned. `evidence.evidence_kind` is
+  returned only as `"description"`, beside `excerpt_kind: "description"`, and
+  `authored: true` only on such an entry of `excerpts[]`, for clients released
+  before this change; both are deprecated: read `excerpt_kind`.
+  `cat {page, section_id, ledger: true}` returns each record with
+  `excerpt_kind` in place of `fidelity`, `anchor_status`, `evidence_kind`,
+  `quote_origin` and `claim_checked`. "source changed since cited" and
+  `status.changed_since_cited` are unchanged. A write still drops
+  `(unverified)`, `(paraphrase)` and `(human asserted)` pasted after a
+  citation.
+- An interview drafted from a project's review flags
+  (`POST /v1/projects/{project_id}/interviews/from-reviews`) no longer has its
+  transcript compiled into Knowledge when it finishes. The transcript is kept
+  in the flags' project as a file, stored and readable like an upload made
+  with Knowledge off; its answers reach Knowledge through their flags.
+  Sending the interview to Knowledge
+  (`POST /v1/interview/sendables/links/{link_id}/knowledge`) is still yours to
+  do, and compiles that same file. Until then the file is counted as skipped
+  by `GET /v1/projects/{project_id}/knowledge-summary` (`knowledge_skipped`,
+  never `eligible`), and syncing the project's files does not compile it. A
+  flag is no longer resolved because a change from the transcript altered its
+  section: it stays `pending` until a resolution is applied.
+- Each interview answer on a review flag now says more, and can be cited. On
+  `GET /v1/knowledge/wiki/proposals/{proposal_id}`, each `interview_answers`
+  entry gains `decisive`, `points_to_option` (the drafted resolution it points
+  to), `source` (the passage of the stored transcript it quotes: `artifact_id`,
+  `title`, `file_name`, `quote`, `reference`; null when its words are in no
+  stored transcript) and `auto_resolution`. The proposal gains
+  `interview_answers_note`: one line when two or more decisive answers agree
+  ("2 answers point to option A.") or disagree ("Answers disagree: A from Dana,
+  B from Sam."). When they disagree no single resolution is suggested: those
+  answers read `suggestion_status: "answers_disagree"` with a null
+  `suggested_option_id`.
+- Resolving a review flag with the resolution an interview answer points to
+  (`POST /v1/knowledge/wiki/proposals/{proposal_id}/resolve-rows`, or
+  `/resolve` with that resolution's text) makes the changed row or section cite
+  the answer, as a passage of the stored transcript, and the result lists
+  `cited_answers`. Choosing another resolution, or writing your own text, cites
+  no answer. The change and its citation are one history entry.
+- Answering your own review flags in an interview can settle them. When you
+  draft the interview in your own signed-in session, naming yourself as the
+  `participant` (your own `user_id`), and answer it, an answer that settles a flag's question and has a
+  resolution checked against it is applied as your own change: the page
+  changes as that resolution says and cites your answer, the flag becomes
+  `resolved` (its `payload.resolved_by_change` names the answer and the option,
+  with `approval: "interview_answer"`), and another open flag about the same
+  rows is resolved with it (`payload.resolved_with`). The answer reads
+  `suggestion_status: "applied"` and `auto_resolution` `{"status": "applied",
+  "option", "by": "interview_answer", "link_id", "interview_id", "at"}`. An
+  answer given through a link by anyone else, a member included, is never
+  applied by itself: it stays on its open flag for a person. A decisive answer
+  that was not applied carries `auto_resolution` `{"status":
+  "left_for_person", "reason"}` (`participant_not_verified`: it came through a
+  sent interview; `creator_cannot_resolve`: the interview was drafted with an
+  API key, an agent's or the CLI's token, or a credential that could not
+  resolve the flag itself; `person_required`: the project requires a person to accept
+  changes; `no_verified_option`; `answer_values_unknown`: the answer names no
+  value the resolution could be checked against; `answers_disagree`;
+  `answer_not_citable`;
+  `several_cards`; `page_changed`; `not_permitted`; `not_applicable`) and
+  `suggestion_note` says why in a sentence. A skipped question leaves its flag
+  untouched.
+- Raising a contradiction with `POST /v1/knowledge/wiki/write` (`action:
+  "flag"`) about a disagreement the page's own conflict review already covers
+  now adds the raise to that review and returns its id, where it used to open
+  a second review of the same rows. Resolving a review flag
+  (`POST /v1/knowledge/wiki/proposals/{proposal_id}/resolve`, `/resolve-rows`,
+  `/resolve-cards`) also resolves another open flag about the same rows or the
+  same disagreement on that page; a flag about another field stays open.
+- A source that names one item now respects the limit an organization admin
+  set on a shared connection. Attaching a folder, library or mail folder that
+  is not at or inside what the admin shared from a Google Drive, OneDrive,
+  SharePoint, Box, Dropbox or Outlook mail connection is refused with
+  `403 outside_connector_limit`, and so is previewing what its rules would
+  keep; the account's top level counts as outside. Nothing is attached and
+  nothing is listed. Attach a folder inside what was shared, use another
+  connection, or ask an admin to share the folder. A source attached earlier
+  that is outside the limit stays attached and keeps what it already brought
+  in, but its syncs bring nothing more in: `GET /v1/jobs/{job_id}` reports
+  `empty_reason` for its `integration_sync` job. Connections with no limit,
+  personal connections and whole-account sources are unchanged.
+- Row types can no longer be created, copied or brought back by any operation.
+  `POST /v1/knowledge/wiki/write` (`action: "page_type"`) creates nothing when
+  `metadata_schema.grain` is `row`, and its result says row types were removed
+  and to add a field to the type the rows belong on. `POST
+  /v1/knowledge/wiki/page-types/copy` and `.../promote` leave a row type
+  behind: its key is listed in `skipped` with the new reason `row_type`, and
+  the other types named are copied. Convert it first with `POST
+  /v1/knowledge/wiki/page-types/{key}/to-field` to carry it across. Undoing a
+  card type change is refused, saying row types were removed, where it would
+  make a type rows again, which includes undoing a `to-field` conversion's
+  change to the row type; `DELETE /v1/knowledge/wiki/page-types/{key}` answers
+  409 for a card copy whose broader type is still rows. `PATCH
+  /v1/knowledge/wiki/page-types/{key}` with `grain: "row"` now always answers
+  422 with that reason, including where it used to say the type was the
+  project's last. A row type that already exists and was not converted works
+  as before.
+- A copied or promoted card type carries its definition only. What Beakr
+  recorded about the source project's own cards of the type (its record
+  profile and the field names it settled on) is no longer copied with it, and
+  a destination that already has the type keeps its own on `replace`.
+  `POST /v1/knowledge/wiki/page-types/copy`, `POST
+  /v1/knowledge/wiki/page-types/promote`.
+- `GET /v1/knowledge/wiki/page-types` without `project_id` no longer serves a
+  guest of the organization a list cached for its members, or the reverse: a
+  guest is listed the built-in types only, as its access allows.
+- A citation's quote is now part of the documented contract. The fields were
+  already returned; nothing about the responses changes.
+  `GET /v1/knowledge/wiki/pages/{page_id}/sources` documents, on each source:
+  `excerpt` (the quote: the words of the source the citation rests on),
+  `context_excerpt` (the passage around it), `quote` (the quote as the
+  citation's writer gave it; read `excerpt` first), `locator` (where in the
+  source the quote sits), `page_number`, `slide_number` and `block_id`,
+  `source_recorded_at` (when the source system recorded the quoted part) and
+  the links `url` and `web_view_url`. Each is present only when the citation
+  recorded it. `POST /v1/knowledge/wiki/command`, `POST /v1/knowledge/wiki/write`
+  and `POST /v1/knowledge/research` document the same on each source record's
+  `evidence`: `excerpt`, `context_excerpt`, `locator` and `source_recorded_at`
+  (a research answer shortens `excerpt` and leaves `context_excerpt` out).
+  `source_recorded_at` is the source system's own time, passed on as recorded:
+  an ISO 8601 time with that system's offset, or a date (`2026-03-04`) for an
+  all-day event, so the contract declares it a plain string rather than
+  `date-time`.
+- Creating a card type with `POST /v1/knowledge/wiki/write` (`action:
+  "page_type"`) now takes the rights that editing one takes. A project's type
+  (`type_scope: "project"`, the default) is created by that project's owners
+  and admins; an organization's type (`type_scope: "org"`) only by an
+  organization admin or owner, with a credential that is not limited to
+  projects. Anyone else gets a result with `outcome.status` `error` and
+  `outcome.error_code` `permission_denied` that names what is needed, and no
+  type is created. A key limited to projects and an end-user token cannot
+  create an organization's type. Beakr's own background and scheduled work
+  creates project types only, where the project lets it add types.
+- A connected source's tracked items can be listed with a key:
+  `GET /v1/projects/{project_id}/sources/{attachment_id}/tracked-items`
+  (scope `projects:read`) lists every item the source's syncs picked and what
+  became of it: `state` is `ingested`, `pending` (not read into Knowledge yet),
+  `skipped` or `removed`, and a skipped item gives `reason_code` and `reason`,
+  including when Knowledge read the item and found nothing to add
+  (`nothing_to_add`). `state`, `reason_code`, `search` (title text) and `since`
+  (synced at or after a time) narrow the page; `counts` cover the whole source
+  and `matched` says how many the filters keep. Pages by `cursor`. For an
+  `integration_sync` job, `GET /v1/jobs/{job_id}` gives `result.outcomes`: what
+  became of each item that sync brought in, counted by outcome (`ingested`,
+  `skipped`, `pending`, `removed`, `failed`, `cancelled`) and by reason, the
+  first 25 items with their reasons (set-aside ones first), and
+  `tracked_items_path`, this list narrowed to the sync.
+- Creating a service account
+  (`POST /v1/organizations/{org_id}/service-accounts`) and minting a
+  service-account key
+  (`POST /v1/organizations/{org_id}/service-accounts/{account_id}/keys`) no
+  longer need a second factor, even when the organization requires step-up
+  for sensitive actions: a web session is no longer refused with
+  `mfa_required` or `mfa_enrollment_required` there. Both still need an
+  interactive session and an organization admin; keys and tokens answer
+  `403 session_required` whatever the organization's step-up setting.
+  Disabling a service account and revoking a member's credential still need
+  step-up where the organization requires it.
+- A second upload to the same path adds a version to the file already there,
+  instead of creating a second file. `POST /v1/uploads/{upload_id}/complete`
+  takes `on_existing`: `version` (the default) looks in the upload's folder for
+  a file with the name the upload would get (its `title`, else the last part of
+  `path`; exact, case-sensitive) and adds the upload to it as a new version,
+  which is indexed and compiled into Knowledge as a version added in the app
+  is, so the Knowledge built from the file is updated. With no such file, the
+  file is created as before. `new` always creates a separate file. The response
+  says which happened in `result` (`created`, `versioned`, `restored` when the
+  bytes match an earlier version, which becomes current again, or `unchanged`
+  when they match the current version and nothing is added) and gives
+  `version_no`. Identical bytes are recognized only when the upload was started
+  with `content_hash`. When nothing needed processing, `job_id` is the job that
+  processed that version earlier. Two or more files of that name in the folder
+  answer `409 ambiguous_path`, and a file the caller cannot change answers
+  `403 file_not_writable`; in both cases nothing is created and the upload stays
+  open, so it can be completed again with `on_existing: "new"`. Completions to the same
+  path at the same time are serialized, so they become versions of one file. The
+  same request takes `written_by_agent` (default false) to mark the upload as an
+  agent's work: the version records it, the response returns it, and a file the
+  upload creates is marked as written by Beakr (`is_ai_generated`), so search and
+  agents treat it as an agent's output rather than a source. `title`,
+  `artifact_type`, `description` and `relative_path` apply only when the upload
+  creates a file. `POST /v1/bulk/complete` takes the same choice, as
+  `on_existing` for the batch (default `new`, so a batch keeps creating
+  separate files unless asked) and on each file to override it: with `version`,
+  a file whose folder already holds a file with its `title` is added to that
+  file as a new version. Each entry in `artifacts` gives `result` and
+  `version_no`. A file whose folder holds two or more files of that name, or one
+  the caller cannot change, is left out and listed in `failed` with `error_code`
+  `ambiguous_path` or `file_not_writable`; the rest of the batch completes. The
+  batch request also takes `written_by_agent`, which marks its files and
+  versions as above. To add an upload to
+  a specific file whatever its name, send `artifact_id` on the same request: the
+  file must be an uploaded file in the upload's project (else `400
+  invalid_artifact`, and the upload stays open). `GET
+  /v1/artifacts/{artifact_id}/versions` (`projects:read`) is now documented: a
+  file's versions, oldest first, as a cursor-paged list, each with `version_no`,
+  `size_bytes`, `mime_type`, `content_hash`, `created_at` and
+  `written_by_agent`. A file the caller cannot see answers `404`.
+- A project's open review flags can now become one interview.
+  `POST /v1/projects/{project_id}/interviews/from-reviews` (`interviews:write`
+  and `kb:read`) writes one plain-language key question per open review flag,
+  naming its specifics (the values that disagree, the cards, the dates, where
+  each came from), and saves the interview with each flag's background in its
+  `supporting_info`. By default it asks about every open review flag
+  (contradictions, ambiguities and the rest), newest first, up to
+  `max_questions` (30, the interview's cap); flags past it are listed in
+  `skipped` as `over_question_limit`. `kinds` narrows the kinds and
+  `proposal_ids` names the flags. With a `participant` (a member's `user_id`, or
+  a `name` and/or `email`) it also makes that person's link, as
+  `POST /v1/interview/sendables/{sendable_id}/links` does: Beakr sends nothing,
+  and `link_url` is shown once (omitted on a replay, `secret_redacted: true`),
+  with `link` (`link_id`, `label`, `expires_at`, `result_url`). Without one the
+  interview is a draft to edit (`edit_url`) and send. It answers `201` with
+  `interview`, `link`, `link_url`, `questions` (each with its `proposal_id`,
+  `kind`, `asked_revision`, `written_by` and `linked`), `skipped`,
+  `questions_written_by` and `edit_url`; a project with nothing to ask about
+  answers `200` with `interview: null`, `empty_reason` and `message`. Errors:
+  `404 participant_not_found`, `429 interview_link_limit`,
+  `403 outside_interviews_unavailable`. When a link finishes, each answer is
+  attached to its flag as a suggestion: a review proposal's read
+  (`GET /v1/knowledge/wiki/proposals` and `GET .../proposals/{proposal_id}`)
+  carries `interview_questions` and `interview_answers` (each with
+  `interview_id`, `link_id`, `question`, `answered`, `answer`, `excerpt`,
+  `answered_by`, `answered_at`, `suggested_option_id` and `stale`).
+  `suggested_option_id` names the drafted resolution the answer matches (null
+  when the flagged text changed since the question was asked, `stale`). An
+  answer is a suggestion a person, or a key allowed to accept, applies with the
+  resolve routes; your own answer to your own interview can be applied for you
+  (see the entries above).
+- Row types are removed: every card type is a card. `grain: "row"` is refused
+  with `422` on `PATCH /v1/knowledge/wiki/page-types/{key}` and in the
+  `card_types` of `POST /v1/projects`; `grain: "card"` is still accepted, and
+  gives each instance of a type that was recorded as rows its own card. For
+  something that comes many to a card, add a field with a `description` to the
+  type it belongs to ("Assay runs": "one row per run, with its number and
+  result"). An imported ontology never produces a row type.
+  `POST /v1/knowledge/wiki/page-types/{key}/to-field` (`kb:write`)
+  turns an existing row type into a field: give `on_type` (the type whose cards the rows
+  belong on), `name` (the field to add there) and an optional `description`,
+  with `scope` and `project_id` as on the edit route. It answers `page_type`
+  (the type that gained the field) and `former_row_type` (now turned off, and a
+  card type). Cards and rows already written are not changed.
+  `profile_types` on `GET /v1/knowledge/wiki/page-types` gains `as_details`:
+  the kinds of thing a project's profile names that Beakr recorded as a field
+  of another type, each with `name`, `page_type` and `field`.
+- A review flag (a proposal of type `review`: a section Knowledge flagged as
+  contradicted, unverifiable or unclear) can be resolved through the API, not
+  only accepted or dismissed. `GET /v1/knowledge/wiki/proposals/{proposal_id}/conflict`
+  (`kb:read`) reads the flag: the section and its current text, why it was
+  flagged, the sources on each side and the page's `current_revision`.
+  `POST .../resolutions` (`kb:write`) drafts up to a few resolutions, each with
+  what it changes; they are kept for the page revision they were drafted
+  against, so asking again returns them at once (`cached: true`). Apply one with
+  `POST .../resolve` (a section rewrite: `section_id`, `new_section_body`,
+  `expected_revision`), `POST .../resolve-rows` (a drafted row operation on a
+  card's Facts or Connections table: `option_id`, `expected_revision`) or
+  `POST .../resolve-cards` (one `outcome` on every card a contradiction review
+  lists); all three need `kb:write`. A page that changed since
+  `expected_revision` answers `409` and nothing is applied. Where a person must
+  accept proposals, a person, or a key with the `proposals:accept` (reviewer)
+  permission, must apply a resolution, as for accepting: any other key or token
+  is refused with `403 person_review_required`. Drafting is open to any
+  `kb:write` key. A key restricted to projects reaches only flags in its
+  projects (another project's flag answers `404`), and a flag that is no longer
+  pending answers `400`. `GET /v1/knowledge/wiki/proposals` takes
+  `proposal_type`: `proposal_type=review` lists only review flags (with
+  `status=pending`, the default, the open ones).
+- Listing a project's card types also says what Beakr did with the kinds of
+  thing the project's profile names. `GET /v1/knowledge/wiki/page-types` with
+  `project_id` returns `profile_types`: `working` (true while Beakr is still
+  defining types from the profile), `made` (keys of the types it created),
+  `matched` (a name an existing type already covers, with `name`, `page_type`,
+  `scope` and `reason`), `suggested` (keys kept as suggestions in a project
+  whose types only people change) and `skipped` (a name that got no type, with
+  `name` and `reason`). The lists are empty for a project whose profile has
+  named nothing, and a `matched` item's `reason` may be empty. `profile_types`
+  is left out when no project is named.
+- A card type's field can say what to record under it. Each item of `fields`
+  takes an optional `description` (up to 300 characters) on
+  `PATCH /v1/knowledge/wiki/page-types/{key}` and on the `card_types` of
+  `POST /v1/projects`: what counts under that name, or that there is one row for
+  each of several things (for example "one row per run, with its run number and
+  result"). Beakr follows it when it files Facts rows under that field. It is
+  returned in the type's `metadata_schema.attribute_notes`, a map of field name
+  to text holding only the fields given one. A field sent without `description`
+  has none.
+- Queued Knowledge work can be cancelled, to stop paying for it.
+  `POST /v1/projects/{project_id}/knowledge/compiles/cancel` (`uploads:write`)
+  cancels every queued compile in the project, or one source's: give
+  `attachment_id` (a connected source) or `artifact_id` (an uploaded file), or
+  an empty body for the whole project. Compiles already running finish and keep
+  what they write; finished work is kept. Cancelling a connected source, or the
+  whole project, also cancels the running syncs it covers, so items they had not
+  handed off never queue. It answers `202` with `cancel_id`, `scope`
+  (`project` or `source`), `status` (`cancelling` while skipped compiles are
+  cleared, then `cancelled`), `will_be_skipped`, `already_running`,
+  `sync_stopped`, `syncs_stopped`, `sync_job_id`, `next_sync` (what the next
+  scheduled sync will do: an automatically synced source queues the skipped
+  items again) and `note`. A project admin may cancel anything; the person who
+  attached a source or uploaded a file may cancel its compiles while a member of
+  the project. Others get `403`; a project or source you cannot read is `404`.
+  `GET /v1/projects/{project_id}/knowledge/compiles` (`projects:read`) answers
+  `queued` and `running` counts for the project, or for one source
+  (`attachment_id` or `artifact_id`), and `last_cancel`: that scope's latest
+  cancel, with `status`, `done`, `total` and a `summary` such as "Cancelled 40
+  of 40 queued compiles".
+  `POST /v1/projects/{project_id}/sources/{attachment_id}/sync/cancel`
+  (`uploads:write`) cancels a source's running sync: listing stops at its next
+  step and items not yet started are skipped; items already synced are kept,
+  and compiles they queued still run. It answers `sync_job_id`, `status`
+  (`cancelling`), `cancelled_by`, `next_sync` and `note`, and `409` with code
+  `no_running_sync` when nothing is syncing. The attacher (while a project
+  member), a project admin or an organization admin may cancel. Follow it with
+  `GET /v1/jobs/{job_id}`: a cancelled sync reads `running` (native status
+  `cancelling`) while items already started finish, then `cancelled`, with
+  `result.cancelled_by` and `result.cancel_summary` ("Cancelled at N of M").
+- A change to every card of a type that takes several calls is one Activity
+  entry. `POST /v1/knowledge/wiki/page-types/{key}/rename-fields` and
+  `POST /v1/knowledge/wiki/page-types/{key}/retype-cards` write at most 500
+  cards per call and answer `cards_remaining`. Send the same request again with
+  `continue_event_id` set to the `undo_event_id` the first call answered: the
+  next cards are added to that entry, and undoing that entry undoes every call. A
+  `continue_event_id` that is not the caller's own entry of the same change in
+  that project answers `422` and writes nothing. Both operations now allow 30
+  calls a minute.
+- A project chooses where its card types come from and who may change them, and
+  every change to a card type is kept in a history.
+  `PUT /v1/knowledge/wiki/page-types/settings` (`kb:write`, an owner of the
+  project) takes `project_id` and either or both of `inherit` and
+  `agent_may_change`. `inherit` is `organization` (the organization's types and
+  the built-in ones; the default), `builtin` (the built-in ones only) or `own`
+  (only the types the project defines). `own` answers `422` unless the project
+  defines at least one active type whose `grain` is `card`. A few built-in
+  types stay offered under it (`topic`, `overview`, `index`, `person` and
+  `organization`, unless the project defines its own); they are returned as
+  `kept_types`. `agent_may_change: false` stops Beakr itself from
+  adding or changing the project's types: only people do, and a type Beakr would
+  have added is kept as a suggestion. `dry_run` defaults to `true` and answers
+  `types_dropped`, each type the project would stop being offered with its
+  `live_cards`; nothing is written. Applying never changes or removes a card or
+  a type: a type that drops out is offered again when the setting is switched
+  back, and each dropped type that still has cards gets a suggestion to move
+  them. `keep_types_in_use: true` makes the dropped types that have cards the
+  project's own instead (`types_kept`). The last usable type of a project on
+  `own` cannot be turned off or removed (`422` or `409`).
+  `POST /v1/projects` takes an optional `card_types` object with the same two
+  settings; `inherit: "own"` at creation needs `copy_from_project_id` (with
+  optional `copy_keys`) or a `types` list in the same request, and answers `422`
+  otherwise.
+  `GET /v1/knowledge/wiki/page-types` with `project_id` now also answers
+  `settings` and `kept_types`; with `include_counts=true` each type carries
+  `card_count` and `unlisted_types` lists the types the project's cards carry
+  that are not in the list.
+  `GET /v1/knowledge/wiki/page-types/history` (`kb:read`) lists the changes to a
+  project's types (`project_id`) or the organization's (`scope=org`), newest
+  first, filtered by `key`: who (`actor_type`, `actor_user_id` or `actor_name`),
+  when, the `kind` (`edited`, `turned_off`, `turned_on`, `created`,
+  `copy_removed`, `copied_in`, `promoted`, `settings_changed`, `undone`), a
+  `title`, the definition fields that `changed`, and the definition `before` and
+  `after`. A project's entries are visible to whoever can see the project, and
+  the organization's to its members. History starts with the first change made
+  after this release. Suggestions are left out unless `include_suggestions` is
+  true, which adds them with their `state` (`pending`, `applied` or
+  `dismissed`).
+  `GET /v1/knowledge/wiki/page-types/suggestions` (`kb:read`) lists what waits
+  for a person in a project (`project_id`): types Beakr was not allowed to add (`held_back`)
+  and cards to move (`retype_suggested`, with `details.from_type` and
+  `details.cards`). `POST /v1/knowledge/wiki/page-types/suggestions/{suggestion_id}/dismiss`
+  (`kb:write`, an owner) dismisses one; `409` if it was already answered.
+  `POST /v1/knowledge/wiki/page-types/{key}/retype-cards` takes an optional
+  `suggestion_id`, which marks that suggestion applied once no card of the type
+  is left, and accepts a `{key}` no type defines when the project has cards
+  carrying it.
+- A change to a card type can be applied to the cards a project already has
+  (`kb:write`; the caller must be an owner of the project).
+  `POST /v1/knowledge/wiki/page-types/{key}/rename-fields` renames fields on
+  every card of the type in one project: `renames` is a list of `{old, new}`,
+  and the type's own field list is renamed with the cards. Rows that become the
+  same field are merged with their citations kept. It answers `cards`,
+  `cards_changed`, `cards_written`, `cards_conflicted`, `cards_refused`,
+  `cards_remaining`, `rows_renamed`, `rows_merged`, and the renames it
+  `applied` and `refused` (a rename between names that differ by one word whose
+  values disagree, or one that drops a word such as "planned" or "actual", is
+  refused). A new name holding `|`, `[[ ]]`, `{{ }}` or a line break answers
+  `422`.
+  `POST /v1/knowledge/wiki/page-types/{key}/retype-cards` moves every card of
+  the type in one project to `to_type`, which must be an active card type in
+  that project with `grain` `card`. It answers `from_type`, `to_type`, `cards`,
+  `cards_retyped`, `cards_skipped` and `cards_remaining`. A card's text is not
+  changed, so if the two types name a field differently, rename the fields on
+  the target type afterwards.
+  Both take `project_id` and `dry_run`, which defaults to `true`: a dry run
+  answers the counts and writes nothing. With `dry_run: false` one call changes
+  at most 500 cards; `cards_remaining` says how many are left, and the same
+  request again changes the next ones. An applied change answers `commit_id`
+  and `undo_event_id`, and shows in the project's activity; only an owner of
+  the project can undo it. Both answer `404` for a type the project does not
+  know, `422` for a mapping that cannot be applied, and `409` while Knowledge is
+  running maintenance on the project (try again in a few minutes).
+- Card types can be carried between projects and up to the organization
+  (`kb:write`).
+  `POST /v1/knowledge/wiki/page-types/copy` copies the types one project
+  defines (`from_project_id`, `keys`) into another (`to_project_id`), which gets
+  its own copies; the caller must see the source and be an owner of the
+  destination. `POST /v1/knowledge/wiki/page-types/promote` copies a project's
+  types (`source`, `keys`) to the organization, where every project without a
+  copy of its own inherits them; it takes an organization admin. Both answer
+  `{copied, replaced, skipped}`: a key the source project does not itself
+  define is skipped as `not_found`, and one the destination already defines is
+  skipped as `exists` unless `replace` is true. Cards are not copied or
+  changed.
+- Card types (a project's ontology) can be read and changed with a `kb:read` or
+  `kb:write` scope.
+  `GET /v1/knowledge/wiki/page-types` lists the card types one project uses
+  (`project_id`), each with its `scope` (`project`, `org` or `global`) and, in
+  `metadata_schema`, its fields (`key_attributes`), which of them are required
+  (`required_attributes`) and whether an instance is a card or a row (`grain`).
+  `PATCH /v1/knowledge/wiki/page-types/{key}` changes a type as one `scope`
+  holds it: `label`, `description`, `when_to_use`, `when_not_to_use`, `aliases`,
+  `fields` (the list in order, each `{name, required}`), `grain` (`card` or
+  `row`) and `status` (`deprecated` turns the type off for that scope and hides
+  a broader type of the same key from it). Changing a type the scope only
+  inherits gives the scope its own copy, so no other project changes; the
+  response's `page_type.overrides` names the scope the copy stands in front of.
+  `DELETE /v1/knowledge/wiki/page-types/{key}` removes that copy (it answers
+  `{removed, key, scope}`) and the scope goes back to the type it inherits; a type defined only in that scope answers
+  `409` and is turned off with `status` instead. A project's types are changed
+  by the project's owners and an organization's by its admins; others get
+  `403`. A change with scope `org` or `global` must not carry `project_id`
+  (`400`). Cards already written are
+  not rewritten by a change: later compiles use the new definition.
+- `POST /v1/sessions` and `PATCH /v1/sessions/{session_id}`: an agent's
+  session (one started for an agent conversation with `agent_session`, or held
+  by `beakr mcp`) is widened only by the person, in the Beakr web app. An API
+  key or session token that adds a project, moves the session between picked,
+  read everything and automatic, or makes the first choice of a pending
+  session is refused with `403 session_widen_needs_person` and its
+  `picker_url`. In a `must_pick` organization a new agent session declared
+  with lists or `read_everything` starts pending, with that refusal. What was
+  asked for is kept, never applied, in the session's new
+  `proposed_read_projects`, `proposed_write_projects`,
+  `proposed_read_everything`, `proposed_at` and `proposed_reasons` fields, and
+  the refusal carries `proposed_read_project_ids`,
+  `proposed_write_project_ids` and `proposed_read_everything`. Dropping
+  projects still works with any credential. A shell's own session is
+  unchanged.
+- `PATCH /v1/sessions/{session_id}`: lists that what the session has already
+  done rules out (a write other than the project it is locked to, or a write
+  into a project that takes no content from others after it read another) are
+  refused with `422 session_selection_invalid` and that reason; they were
+  stored.
+- `POST /v1/sessions/options`: the new `session_id` checks the lists against
+  what that session has already done, with the same reasons.
+- Session responses: `summary` names the session's lock once it has one
+  ("Locked: it can write only to …", "Read-only: …"). The `fix` of a `409
+  session_already_started` refusal says to end the session and start a new
+  agent conversation.
+- `POST /v1/knowledge/wiki/command`: new read command `orient`. With `scope`
+  naming one project it returns that project's orientation map in about 3,000
+  characters: its knowledge profile, how many pages of each card type, what a
+  card of the dominant types looks like (title rule, sections with their
+  `section_id`s and sizes, Facts fields and Connections with the share of cards
+  stating each), the cards those cards link to most, and how `grep`, `sections`,
+  `hover` and `rows` behave at the project's size. Without `scope` it lists the
+  projects the caller can read, the largest first. Counts include only pages the
+  caller can read: a caller who reads the whole project gets the project's
+  stored measurement, dated, with a note when pages compiled since are not
+  counted; a caller who reads part of it gets counts of those
+  pages, measured on the call, and a part that could not be measured within its
+  time limit is named as left out.
 - `POST /v1/integrations/tools/{tool_name}/call`: a source Knowledge already
   cites where the caller can read it now carries `knowledge_reference` (how
   Knowledge's newest citation of it names it), and its `source_ref` is then the
@@ -586,20 +1211,235 @@ The first public version.
   chat produced, including ones not yet saved to a project. Each row's
   `saved_to_files` says whether project Files lists it. Files attached to a
   chat as context are still left out. Other listings are unchanged.
+
+- Project isolation, for organizations whose projects must not write into one
+  another (each part is available where the organization has it turned on;
+  `GET /v1/organizations/{org_id}/project-isolation` returns which parts are on, under `available`):
+  - Project boundaries: each project has a `boundary` of `content_out`
+    (`allowed` or `locked`) and `content_in` (`allowed`, `owner_approves` or
+    `blocked`), returned on project responses (`GET /v1/projects`,
+    `GET /v1/projects/{project_id}`, `POST /v1/projects`,
+    `PATCH /v1/projects/{project_id}`) with its `preset` (`internal`, `siloed`,
+    `leadership` or `custom`), the project's own `stored` values,
+    `raised_by_minimum`, a plain-words `summary` and `can_change`.
+    `PATCH /v1/projects/{project_id}` and `POST /v1/projects` take `boundary` or
+    `boundary_preset`; changing it needs an owner or admin of the project, or an
+    organization admin, signed in or with their key with `proposals:accept`
+    (`403 person_required` otherwise, `403 forbidden` for anyone else), and a
+    boundary below the organization's minimum answers
+    `422 boundary_below_minimum`. Project responses also carry the deprecated
+    `cross_project_guard` and `cross_project_guard_override` (`content_in` as
+    `allow`, `hold` or `refuse`), and `GET` and `PUT
+    /v1/projects/{project_id}/cross-project-guard` read and set `content_in` in
+    those words.
+  - Settings: `GET /v1/organizations/{org_id}/project-isolation` returns the organization's
+    `session_mode` (`automatic` or `must_pick`), `default_boundary` (what new
+    projects start with), `minimum_boundary` (a floor every project is raised
+    to, or `null`), `agent_writes_require_session` and the `presets`.
+    `PUT /v1/organizations/{org_id}/project-isolation` changes them; it needs an
+    organization admin signed in, or their key with `proposals:accept`, and
+    answers `404 feature_not_enabled` for a part that is not turned on. The
+    retired `cross_project_guard` and `auto_lock_counts_search_results`, and the
+    session modes `picker` and `auto_lock`, answer `422 setting_retired` naming
+    what replaced them. The response still carries the deprecated
+    `cross_project_guard`, `auto_lock_counts_search_results` (always true) and
+    `available.session_auto_lock` (always false).
+  - One session per agent conversation: a request with a person's API key and
+    `X-Beakr-Session: <conversation id>`, and no session token, runs inside that
+    person's session for the conversation, started on its first request, so an
+    MCP server, its subagents and CLI calls in one conversation share it.
+    `POST /v1/sessions` with `agent_session` returns that session, or starts it.
+    A conversation id whose session has ended answers `409 session_ended`.
+  - Session modes: a session is `automatic` (it reads every project the person
+    can, and the server tracks what it touches), `picked` (its
+    `read_project_ids` and `write_project_ids` chosen) or `read_everything`
+    (`POST /v1/sessions` with `read_everything: true`: every project, and no
+    writes). In a `must_pick` organization a session with nothing chosen is
+    pending. `PATCH /v1/sessions/{session_id}` with `mode: "automatic"` makes an
+    untouched session automatic, except in a `must_pick` organization
+    (`422 session_mode_must_pick`). Lists that break a boundary answer `422 session_selection_invalid`
+    with every `reasons` entry; an `owner_approves` project in the lists comes
+    back in `notes`. Choosing the lists or mode of a session that has already
+    read or written a project answers `409 session_already_started`. Session
+    responses carry `mode`, `agent_session`, `lock_state` (`open`, `locked` or
+    `read_only`), `write_project`, `touched_projects`,
+    `read_touched_projects`, `read_only_at`, `read_only_reason`, `summary` and
+    `notes`.
+  - The rules: once a session touches a `locked` project it may write only
+    there (`403 session_locked_to_project`), and after two it is read-only
+    (`403 session_read_only`, also every write of a `read_everything` session).
+    A write into a `blocked` project from a session that read another project
+    answers `403 cross_project_write_refused`; into an `owner_approves` one it is
+    held. A write anywhere, a person's included, that cites, moves or copies a
+    `locked` project's content into another project answers
+    `403 project_content_locked`. A search that names no project leaves out the
+    `locked` projects the session has not touched, except in `read_everything`;
+    every project its results come from counts as read. The response of the
+    request that locked the session carries `X-Beakr-Session-Notice` and
+    `X-Beakr-Session-Lock`, and the Knowledge operations
+    (`POST /v1/knowledge/wiki/command`, `POST /v1/knowledge/wiki/write`) also
+    `session_notice`.
+  - Confirm before entering a locked project: in an `automatic` session that has
+    already read or written another project, the first request that touches a
+    `locked` project it has not touched answers `409 session_lock_confirm` and
+    reads, writes and records nothing. `detail` (and `error`, beside `code`)
+    carries `message` (one line: what entering costs and how to go in), `fix`,
+    `session_id`, `project` (`id`, `name`), `cost` and `confirm_lock`, the id to
+    send back. The same request with `X-Beakr-Confirm-Lock: <project id>`
+    (several ids comma-separated) goes in, with the usual lock notice; anything
+    but project ids in it answers `422 invalid_arguments`. Never held: a
+    session's first touch, a project it already touched or is locked to, a
+    session that is already read-only, `picked` and `read_everything` sessions,
+    and a credential that can read only that project. A `picked` session gets no
+    lock notice either (its log and status still record the lock). The session's
+    log records one `boundary:held` event per held project.
+  - More reads follow a session's rules. A session token can now call them, and a
+    request joined to a session by `X-Beakr-Session` gets the session's rules on
+    them (before, it ran as the plain key): the Knowledge graph and timeline, a
+    page's links, history and exports, card rows, entities and conflicts, recent
+    changes, ingestion events, a proposal's conflict, the activity feed, and a
+    file's preview and parsed pages. Each is confined to the session's projects;
+    naming a project, or reading a page, file or proposal, is a read of its
+    project (held, confirmed and locked like any read); and one that names no
+    project leaves out the locked projects the session has not touched. Getting a
+    download link (`GET /v1/artifacts/versions/{version_id}/download-url`,
+    `POST /v1/artifacts/download-url`) is now a read of the file's project too.
+    The MCP `wiki_graph` tool takes `confirm_lock`. A project-restricted API key
+    and an end-user token can call these reads too, confined to their own
+    projects as a page read is: the graph and timeline, for one, answer only from
+    the credential's projects, and naming another project, or focusing the graph
+    on its page, is refused or not found.
+  - Refused inside any session, joined by `X-Beakr-Session` or with a session
+    token, with `403 session_route_unavailable` (`message` says what and why,
+    `fix` how to call it instead): a write's read trail
+    (`GET /v1/knowledge/wiki/proposals/{proposal_id}/trail`,
+    `GET /v1/knowledge/wiki/ingestion-events/{event_id}/trail`,
+    `GET /v1/knowledge/wiki/pages/{page_id}/revisions/{revision}/trail`), which
+    shows what was read in other projects, and three views of the web app (a
+    project's Knowledge status, suggested projects for a file, a folder's delete
+    preview).
+  - The hosted MCP server's `session_status` takes `trail` (true also lists what
+    the session read, newest first, from `GET /v1/sessions/{session_id}/trail`) and
+    `proposal_id` (says where a person reads that write's trail, which no session
+    may read), as the beakr CLI's `beakr mcp` does, in the same words. Called with
+    neither, it answers as before.
+  - `POST /v1/sessions/options` says, for a picker's read and write lists, whether
+    they are valid and, for each project the person can read, whether it can be
+    added to read or to write, with the reason when not.
+    `GET /v1/sessions/current/status` and `GET /v1/sessions/{session_id}/status`
+    return where a session stands: its mode and lock, what it has read, where it
+    may still write (`write`) and why not elsewhere, and its latest `events`
+    (rows of its trail, newest first).
+    The session's lock events, refusals and start are also in its trail
+    (`GET /v1/sessions/{session_id}/trail`, `op` `boundary:<kind>`).
+  - A request in a session (a session token, or a key with `X-Beakr-Session`)
+    that must name a project and names none answers
+    `403 session_project_required`, with the session's `session_id` and a `fix`:
+    pass one of the session's projects, which `GET /v1/sessions/current` lists.
+    This applies to every operation that takes a project filter or target, such
+    as `POST /v1/knowledge/research`, `GET` and `POST /v1/folders`,
+    `POST /v1/artifacts`, `POST /v1/artifacts/{artifact_id}/move`,
+    `POST /v1/uploads`, `POST /v1/bulk/prepare` and
+    `POST /v1/knowledge/wiki/proposals`. A project-restricted key outside a
+    session still answers `403 insufficient_scope`.
+  - With `agent_writes_require_session`, a Knowledge or file write made with a
+    person's API key or token outside a session answers `403 session_required`,
+    with a `fix` saying how to start one. Service-account keys are exempt.
+  - A held write: the proposal is staged with `cross_project_hold` (its
+    `reason` names the projects) and `needs_project_admin_to_accept: true`:
+    only an owner or admin of the project, signed in or with a
+    `proposals:accept` key, may accept it, anyone else gets
+    `403 cross_project_owner_required`, and it is never auto-approved. Each
+    project in the hold lists the sources `cited` from it, and on proposal reads
+    `can_accept` says whether the caller may accept it. The write response's
+    `proposal` carries the same `cross_project_hold` and
+    `needs_project_admin_to_accept`. A write that commits without a proposal is
+    allowed into an `owner_approves` project only for an owner or admin of it.
+  - Reading a project's name or metadata (`GET /v1/projects`,
+    `GET /v1/projects/{project_id}`) never counts as reading it.
+    `POST /v1/artifacts/{artifact_id}/knowledge` and its `/approve` accept a
+    session token or `X-Beakr-Session`, confined to the session's projects.
+
+- Session read trail: what an agent session read before it wrote (available
+  where the organization has it turned on; otherwise these operations answer
+  `404 feature_not_enabled`). Each read a session makes is recorded by
+  reference, never by content: Knowledge reads, documents commands, file reads
+  (`op` `read_file`) and research (one `research` read per run, listing every
+  source it read or cited). A read lists the projects it touched and its
+  `items` (pages, files and interviews with their project; items in connected
+  services with `project_id: null` and `service`, such as `external:slack`),
+  with a summary of the query of at most 200 characters.
+  - `GET /v1/sessions/{session_id}/trail` lists a session's reads, newest
+    first. The session's person and organization admins see every read; an
+    owner or admin of a project the session read sees the reads of their
+    projects.
+  - `GET /v1/knowledge/wiki/proposals/{proposal_id}/trail`,
+    `GET /v1/knowledge/wiki/ingestion-events/{event_id}/trail` and
+    `GET /v1/knowledge/wiki/pages/{page_id}/revisions/{revision}/trail` return
+    the read trail of that write: the reads its session made before it (at
+    most the newest 500, with `truncated`), in `groups` by project: the
+    write's project first, then other projects (`cross_project: true`), then
+    reads outside Beakr projects (`external: true`), beside the `write` itself
+    (its kind, project and time). `recorded: false` means
+    the write was not made in a session with the read trail on. The person
+    whose session made it, an owner or admin of its project and organization
+    admins may read it; anyone else gets `403 read_trail_forbidden`. A read of
+    a project the caller cannot read comes back `redacted`, without its
+    summary or those items' titles.
+  - `GET /v1/organizations/{org_id}/read-trail` returns
+    `read_trail_retention_days` (default 90); `PUT` changes it (1 to 3650
+    days), which needs an organization admin signed in, or their key with
+    `proposals:accept`. Reads older than that are deleted within the hour.
+
 - Attribution on Knowledge changes: each revision in
   `GET /v1/knowledge/wiki/pages/{page_id}/revisions` carries `attribution`:
   who and what wrote it. `kind` is `beakr` (a model or maintenance process
   Beakr ran, named in `model` or `process`), `agent` (a person's own agent
   through MCP, the CLI, an SDK or the API, with the `client`, `agent` and
   `session` it declared in `X-Beakr-Client`, `X-Beakr-Agent` and
-  `X-Beakr-Session`), `person` or `system`. `person` names the person behind
-  it and `accepted_by` who accepted a proposal. A file a client uploads
-  records that client, agent and session, so a revision compiled from it
-  names them too.
+  `X-Beakr-Session`, or the session its session token belongs to), `person`
+  or `system`. `person` names the person behind it and `accepted_by` who
+  accepted a proposal. A file a client uploads records that client, agent and
+  session, so a revision compiled from it names them too.
 - `DELETE /v1/projects/{project_id}` no longer requires step-up MFA, even
   when the organization requires it for sensitive actions. Project deletion
   permissions still apply. Keys and tokens remain blocked with
   `403 session_required` in organizations requiring enterprise SSO.
+
+- Sessions (`/v1/sessions`): a person chooses which projects one agent session
+  may read and which it may write, and can change them while it runs. Start a
+  session with `POST /v1/sessions` (with `issue_token: true` for its first
+  token) and send its `bk_st_` token as `Authorization: Bearer <token>`. Every
+  request with the token is confined to the session's read projects, and every
+  write to its write projects, read again on each request:
+  - a session started without projects answers `403 session_needs_selection`,
+    with the `picker_url` where the person chooses them, until they do;
+  - a write to a project the session may read but not write answers
+    `403 session_write_scope`, naming the projects it may write;
+  - a session token can only drop projects from its own session
+    (`PATCH /v1/sessions/{session_id}`); naming a project it does not have
+    answers `403 session_widen_refused`. It cannot start sessions or mint tokens;
+  - `GET /v1/projects` with a session token lists only the session's read
+    projects, and `POST /v1/context` without `project_id` answers within them;
+  - `POST /v1/projects` with a session token that may write creates the project
+    and adds it to the session's read and write projects, so the agent can set
+    it up and upload to it. A session that may write nothing answers
+    `403 session_write_scope`, and one started with a project-restricted key
+    answers `403 insufficient_scope`;
+  - `GET /v1/organizations/{org_id}/members` is readable with a session token,
+    so an agent can name a colleague by email when adding them to one of the
+    session's projects (`POST /v1/projects/{project_id}/members`).
+  Every write a session token makes carries the session's `run_label`, so
+  undoing that run reverts the whole session. A token lasts an
+  hour by default (`ttl_seconds`, up to 12 hours); mint another with
+  `POST /v1/sessions/{session_id}/tokens` using the key that started the
+  session. The person can also ask the client to reuse a selection for the
+  folder it runs in (`remember_folder`). Available where the organization has
+  sessions enabled.
+
+- `POST /v1/runs`: `model` accepts `/`, so an OpenRouter model
+  is named by its vendor-qualified id, for example
+  `openrouter:deepseek/deepseek-v4-flash`. It was refused with `422` before.
 
 - `GET /v1/threads/{thread_id}` returns `last_run_failure` for the thread's
   owner when the newest turn failed without an answer: `run_id`, a `reason`
@@ -813,6 +1653,16 @@ The first public version.
   `citation_not_citeable`. A `source_ref` in `evidence` that names nothing you
   may cite is now refused with `citation_not_citeable`, naming it, instead of
   being stored as a token that cites nothing.
+- `POST /v1/knowledge/wiki/sources/{source_type}/{source_id}/revert` undoes a
+  source's compiled Knowledge contributions. For an uploaded file use
+  `source_type` `artifact` with the version UUID as `source_id`, and undo
+  versions newest first to remove a whole file's contribution. Requires
+  `kb:write`; a project-restricted credential must supply an allowed
+  `project_id`. File bytes are not deleted. Later edits can prevent a complete
+  undo, so inspect `status`, `skipped`, `conflicts` and `proposals` before
+  deleting files: a `blocked` result can include applied changes, and HTTP 200
+  is not proof that every contribution was removed. An unknown source returns
+  `noop`. `Idempotency-Key` retries replay the original outcome for 24 hours.
 - `GET /v1/me/threads` adds `notifications`: `only` lists just the
   conversations a notification opened (their `origin` is `notification`), and
   `exclude` leaves them out. Omitted, both are listed, as before. Conversations

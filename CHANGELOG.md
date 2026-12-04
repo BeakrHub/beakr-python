@@ -7,6 +7,19 @@ Each release lists the public API changes it supports, taken from the API change
 
 ### Changes
 
+- `GET /v1/projects/{project_id}/sources/{attachment_id}/tracked-items`: a
+  failed item's `reason_code` may be `read_failed`: Beakr hit an error reading
+  it from the source, so nothing of it reached Knowledge, and the next sync
+  reads it again. After 3 failed reads it reads `retry_gave_up`.
+- Errors: a `session_project_required` refusal lists the session's projects
+  in `error.details.projects`, each with `id`, `name` and a one-line
+  `description`, so an agent can choose one and call again with it.
+- `POST /v1/sessions/{session_id}/tokens`: another of the same person's
+  credentials may mint a token for a session. The session moves to that key,
+  keeping only the scopes both grant, and tokens minted with the earlier key
+  are revoked. A key that reaches more projects than the one that opened the
+  session is refused with `403 session_opened_by_another_key`; start a new
+  session.
 - `POST /v1/knowledge/wiki/command`, command `links`: `direction` takes the
   new value `both`, which lists the first page of links into the page and then
   of links from it (`offset` is refused with `both`; page one direction at a
