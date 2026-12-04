@@ -2,13 +2,13 @@
   "sources": {
     "beakr-engine": {
       "repository": "BeakrHub/beakr-engine",
-      "commit": "54ea4975aa15fba59e87ccfee56a3c29f3de3c88",
+      "commit": "4be569d680995ea38a5f5012c805c4e75c5fe600",
       "uncommitted_changes": false,
       "files": {
         "beakr/api/public/compat.py": "sha256:1b89503c00b6e5451ff3ad02e8e8b8016d4dd0a5f9220717d1649d52e6deb7ee",
         "derived/replaying-creates.json": "sha256:3a189b7b20b2e308d2203b4612cedaa21c07f31427221c5ff5deb6fa994bfef9",
-        "docs/api/CHANGELOG.md": "sha256:8449bc9ac21d8dd3df31098215bc8ce64e53a479cb067883bab9224feee54dac",
-        "docs/api/public-openapi.json": "sha256:8e27bcf60e70974f08455611ac3fdd239ec99b9d4f6068ec229d8f30f41aa7cd",
+        "docs/api/CHANGELOG.md": "sha256:09c53d6bbb205f6772c9823bfb87779a92845fc2968c10461b7ed8a5e34d0304",
+        "docs/api/public-openapi.json": "sha256:55aed9a1d4a7734a413aa858e671762528ec237f6766ca88c7a721b4f4bc228b",
         "docs/api/still-served-openapi.json": "sha256:00222fad4fade36fe9ec8c3cfd046bd76e0bf3a3a40a3da1e85a6ebe10e16c0d",
         "release-base/b42fe207bbf80577e8fe26907b9091b26b5a3656/docs/api/CHANGELOG.md": "sha256:d5d4d982cf149e20e8d960d40dc84eac4b3b730f68184b226b76fce4b56d1a2f",
         "release-base/b42fe207bbf80577e8fe26907b9091b26b5a3656/docs/api/public-openapi.json": "sha256:c83655b83bdd8c95ae8407cc5d3e35c07d5e8b5a1ef4cffb21dfc8358ea03390"
@@ -16,7 +16,7 @@
     },
     "beakr-typescript": {
       "repository": "BeakrHub/beakr-typescript",
-      "commit": "73bdec52bf998383bb08304b4dc0ef464cd1539a",
+      "commit": "83907b85b586c4847549e81c6c3c54b5be43abbd",
       "uncommitted_changes": false,
       "files": {
         "src/replay.ts": "sha256:970793dd13dbc7da5e2e06cf3fbda3d691b3b1613947a08b874b7208c366cdac"

@@ -29301,12 +29301,20 @@
                     "description": "log, proposals: the person behind it (who filed a proposal): a name, email, user id or me.",
                     "type": "string"
                   },
+                  "change": {
+                    "enum": [
+                      "added",
+                      "ended",
+                      "any"
+                    ],
+                    "type": "string"
+                  },
                   "changed_by": {
                     "description": "ls: pages with a revision by this person.",
                     "type": "string"
                   },
                   "changed_since": {
-                    "description": "ls: pages with a revision on or after this date.",
+                    "description": "ls: pages revised, rows: rows added or ended, on or after it.",
                     "type": "string"
                   },
                   "changed_via": {
