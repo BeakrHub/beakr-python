@@ -271,9 +271,29 @@ class SessionProjectRequiredError(_ProjectIsolationError):
 
     A session is confined to its projects, so a call that would run across all of
     them (research, a document search, an upload or folder without a project...)
-    is refused. Pass one of the session's projects (``GET /v1/sessions/current``
-    lists them) and repeat the call for each project you need. It used to be
-    answered as ``insufficient_scope``.
+    is refused. Pass one of the session's projects and repeat the call for each
+    project you need. ``projects`` lists them as the refusal names them (``{id,
+    name, description}`` each, the projects the session has touched first);
+    ``GET /v1/sessions/current`` lists every one. It used to be answered as
+    ``insufficient_scope``.
+    """
+
+    @property
+    def projects(self) -> list[dict[str, Any]]:
+        return _projects(self.details, "projects")
+
+    @property
+    def project_names(self) -> list[str]:
+        return _names(self.projects)
+
+
+class SessionOpenedByAnotherKeyError(_ProjectIsolationError):
+    """403 ``session_opened_by_another_key``: this key cannot carry the session on.
+
+    Another of the person's credentials may mint a session's tokens, and the
+    session moves to it, unless it reaches more projects than the key that
+    opened the session: that would widen it. Start a new session (a new client,
+    or ``sessions.start()``), or use a key restricted to the session's projects.
     """
 
 
@@ -343,6 +363,7 @@ _FORBIDDEN_TYPES: dict[str, type[PermissionDeniedError]] = {
     "cross_project_write_refused": CrossProjectWriteRefusedError,
     "cross_project_owner_required": CrossProjectOwnerRequiredError,
     "session_project_required": SessionProjectRequiredError,
+    "session_opened_by_another_key": SessionOpenedByAnotherKeyError,
     "project_content_locked": ProjectContentLockedError,
     "session_route_unavailable": SessionRouteUnavailableError,
 }
