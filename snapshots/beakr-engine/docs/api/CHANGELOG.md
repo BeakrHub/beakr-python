@@ -11,10 +11,22 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=8e27bcf60e70974f08455611ac3fdd239ec99b9d4f6068ec229d8f30f41aa7cd changelog sha256=d9ca0a08e4b53b2d46838da9ccc0b7fbd7a4f11476c0a4634552decd74c812e3 -->
+<!-- contract-stamp: public-openapi sha256=55aed9a1d4a7734a413aa858e671762528ec237f6766ca88c7a721b4f4bc228b changelog sha256=d5d6a031daae00d530a470dae31542820e2c061702ecedf902ea06528f6e35bf -->
 ## 1.0.0 (unreleased)
 
 The first public version.
+
+- `POST /v1/knowledge/wiki/command`, command `rows`: new options
+  `changed_since` (`YYYY-MM-DD`) and `change` (`added`, `ended` or `any`, the
+  default). With `changed_since`, `rows` returns only the rows that changed on
+  their cards on or after that day: rows that first appeared there (`added`), or
+  rows whose When gained an end or, on facts, that a newer value replaced
+  (`ended`). Each returned row carries a `change` column saying how it changed.
+  The options combine with every other `rows` filter. `change: ended` is refused
+  on `table: findings`, and `changed_since` is refused with `view: fields`,
+  `view: groups` and `view: conflicts`. Rows already on a card before this
+  release are not reported as added. When the scope's rows index is not ready,
+  `changed_since` returns the error code `index_unavailable`; retry shortly.
 
 - `POST /v1/knowledge/wiki/command`, command `links`: `direction` takes the
   new value `both`, which lists the first page of links into the page and then

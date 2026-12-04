@@ -7,6 +7,17 @@ Each release lists the public API changes it supports, taken from the API change
 
 ### Changes
 
+- `POST /v1/knowledge/wiki/command`, command `rows`: new options
+  `changed_since` (`YYYY-MM-DD`) and `change` (`added`, `ended` or `any`, the
+  default). With `changed_since`, `rows` returns only the rows that changed on
+  their cards on or after that day: rows that first appeared there (`added`), or
+  rows whose When gained an end or, on facts, that a newer value replaced
+  (`ended`). Each returned row carries a `change` column saying how it changed.
+  The options combine with every other `rows` filter. `change: ended` is refused
+  on `table: findings`, and `changed_since` is refused with `view: fields`,
+  `view: groups` and `view: conflicts`. Rows already on a card before this
+  release are not reported as added. When the scope's rows index is not ready,
+  `changed_since` returns the error code `index_unavailable`; retry shortly.
 - `POST /v1/knowledge/wiki/command`, command `links`: `direction` takes the
   new value `both`, which lists the first page of links into the page and then
   of links from it (`offset` is refused with `both`; page one direction at a
