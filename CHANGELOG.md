@@ -3,6 +3,22 @@
 Releases of `beakr-sdk`, the Beakr Python SDK (`import beakr_sdk`).
 Each release lists the public API changes it supports, taken from the API changelog.
 
+## beakr-sdk 0.6.0 (2026-11-30)
+
+### Changes
+
+- `POST /v1/knowledge/wiki/command`, command `links`: `direction` takes the
+  new value `both`, which lists the first page of links into the page and then
+  of links from it (`offset` is refused with `both`; page one direction at a
+  time). With no `direction`, a page nothing links to now lists the pages it
+  links to instead of answering only "No backlinks.", and any read of
+  incoming links says how many pages the page links to when there are any.
+- `POST /v1/knowledge/wiki/proposals/{proposal_id}/resolutions`: on a flag on a
+  card's Facts or Connections table where no row needs to change, the answer
+  says so instead of failing: `options` is empty, `no_draft_reason` is the new
+  `no_row_change`, and the new `no_draft_explanation` field holds the reason in
+  one sentence, to show the reviewer (dismiss the flag if the card is right).
+  `no_draft_explanation` is null in every other answer.
 ## beakr-sdk 0.5.0 (2026-11-26)
 
 ### Changes
