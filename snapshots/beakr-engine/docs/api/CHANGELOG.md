@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=2bd14f440510ab98c4638374bcb5cf64ded92907c451e4cf85e3a1b896089605 changelog sha256=0e783411fd5d9afaf9aed7eea95a585b864b3b0321c8639381476be61650662e -->
+<!-- contract-stamp: public-openapi sha256=2bd14f440510ab98c4638374bcb5cf64ded92907c451e4cf85e3a1b896089605 changelog sha256=fa25d6e1ced4d8a87b07fa24b4674999707004f9ee3fbb1d9055a392d00ac478 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -42,9 +42,11 @@ The first public version.
   names; at most 500 entries of 300 characters). A card named there, or resting
   on a source named there, is left out of the rows and counted in `checked`, so
   the call returns what the caller has not seen. Names are matched exactly,
-  ignoring case; in `evidence` no source is read for a card left out. A
-  malformed list is 422 `invalid_have`, and `have` without `mode` is 422
-  `have_needs_mode`.
+  ignoring case. In `evidence` no source is read for a card named there, and a
+  source file named there is not checked and does not count toward the limit
+  on sources checked. A malformed list is 422 `invalid_have`, and `have`
+  without `mode` is 422 `have_needs_mode`. A long `have` is not repeated in the
+  reply's `next_calls`.
 - `POST /v1/knowledge/research` with `mode`: an `evidence` row whose card holds a
   Facts value a source disputes carries `disputed`, a list of `Field: value`
   (at most four), and `answer` names those cards after the table. A row with no
