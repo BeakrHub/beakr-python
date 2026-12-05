@@ -11,11 +11,20 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=55aed9a1d4a7734a413aa858e671762528ec237f6766ca88c7a721b4f4bc228b changelog sha256=d5d6a031daae00d530a470dae31542820e2c061702ecedf902ea06528f6e35bf -->
+<!-- contract-stamp: public-openapi sha256=50c4de48284f95092c9b682259d30e57fd3f0778bd9549c5c01f011f4a339aa1 changelog sha256=35f935f9d625bca03659abd8f9935d5134518e61796c361e911ccd3db3cded88 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `POST /v1/runs`: a new `client_context.dashboard_selection` names the
+  dashboard widgets a message is about: `{canvas_id, dashboard?, widgets:
+  [{widget_id, title?, type?}]}`, on one dashboard. The agent treats them as what
+  "this" means in the message. Widgets past the first 10, repeated ones and ones
+  without a usable `widget_id` are ignored, and a `canvas_id` that is not a UUID
+  makes the whole selection ignored; neither is an error.
+  `GET /v1/threads/{thread_id}`: a user message sent with one carries the new
+  `dashboard_selection` field (the dashboard's `canvas_id` and title, and each
+  widget's `widget_id`, `title` and `type`); it is null on every other message.
 - `POST /v1/knowledge/wiki/command`, command `rows`: new options
   `changed_since` (`YYYY-MM-DD`) and `change` (`added`, `ended` or `any`, the
   default). With `changed_since`, `rows` returns only the rows that changed on
