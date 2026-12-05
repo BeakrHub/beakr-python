@@ -340,9 +340,43 @@ same way. Keys never mint keys; a backend mints short-lived end-user tokens.
   works, read after it), the CLI config, then
   `https://api.thebeakr.com`.
 - **Headers**: `X-Beakr-Client` (`sdk-python/<version>` unless `client_name=`),
-  `X-Beakr-Agent` when `agent=` is set, `X-Beakr-Run` when `run=` is set,
-  `X-Beakr-Session` when `session=` (default: `BEAKR_SESSION`) names the agent
-  session behind the writes, and an `Idempotency-Key` on create calls.
+  `X-Beakr-Agent` when `agent=` is set, the agent-session headers below, and an
+  `Idempotency-Key` on create calls.
+- **Agent sessions**: an agent's writes record which of its sessions made them,
+  and which session started that one, as `beakr-cli` records them:
+
+  | Option | Header | Default |
+  |---|---|---|
+  | `session=` | `X-Beakr-Session`: the agent's own conversation or thread id | `BEAKR_SESSION` |
+  | `run=` | `X-Beakr-Run`: a run inside the session (a subagent's thread, a batch) | `BEAKR_RUN` |
+  | `parent_session=` | `X-Beakr-Parent-Session`: the session that started this one | none |
+  | `parent_agent=` | `X-Beakr-Parent-Agent`: that session's agent (`claude-code`) | none |
+
+  ```python
+  import os
+
+  from beakr_sdk import Beakr
+
+  # A Codex worker started from a Claude Code conversation.
+  beakr = Beakr(
+      agent="codex",
+      session=os.environ["CODEX_SESSION_ID"],
+      run=os.environ["CODEX_THREAD_ID"],
+      parent_session=os.environ["CLAUDE_CODE_SESSION_ID"],
+      parent_agent="claude-code",
+  )
+  ```
+
+  The SDK does not detect agents from the environment; pass what you know.
+  `""` sends none even when the variable is set. Values are cleaned to what the
+  engine accepts, 1 to 128 characters of letters, digits, `.`, `_`, `:` and `-`
+  (other characters become `-`; a value with nothing left is not sent), as the
+  CLI does. The parent is not sent when it equals the session, and the parent
+  agent only beside a parent session. A session or run read from the
+  environment never replaces the same header in `default_headers`.
+  `knowledge.command("log", session="current")` and the `proposals` command
+  with `session="current"` read only this session's writes. An engine that does
+  not know a header ignores it.
 - **Retries**: 429, 500, 502, 503, 504 and connection errors, with exponential
   backoff and jitter, honoring `Retry-After` (`max_retries=` to change). The
   header may be seconds or an HTTP-date (IMF-fixdate, or the obsolete RFC 850
