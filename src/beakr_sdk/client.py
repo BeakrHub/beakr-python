@@ -73,13 +73,27 @@ class Beakr(BaseClient):
         client_name: Sent as ``X-Beakr-Client``; defaults to ``sdk-python/<version>``.
         agent: Sent as ``X-Beakr-Agent`` to attribute writes, e.g. ``"my-bot"``.
         run: Sent as ``X-Beakr-Run``: labels this client's Knowledge writes as one
-            run. Each proposal it files carries the label as ``filed_by.run``, so
-            a reviewer can see which writes belong together.
+            run inside the session (a subagent's own thread, a batch). Each
+            proposal it files carries the label as ``filed_by.run``, so a reviewer
+            can see which writes belong together. Defaults to ``BEAKR_RUN``;
+            ``""`` sends none.
         session: Sent as ``X-Beakr-Session``: the agent session behind the writes
             (a conversation or thread id), shown on their provenance. Defaults to
             ``BEAKR_SESSION``; ``""`` sends none.
+        parent_session: Sent as ``X-Beakr-Parent-Session``: the session that
+            started this one (the Claude Code conversation running a Codex
+            worker). Not sent when it equals the session. No environment default.
+        parent_agent: Sent as ``X-Beakr-Parent-Agent`` beside ``parent_session``:
+            the agent that started this one (``claude-code``). Needs
+            ``parent_session``.
         timeout: Per-request timeout in seconds.
         max_retries: Retries on 429/502/503/504 and connection errors.
+
+        ``session``, ``run`` and ``parent_session`` must be 1 to 128 characters
+        of letters, digits, ``.``, ``_``, ``:`` and ``-`` (the engine ignores any
+        other value), else :class:`ValueError`; a value read from
+        ``BEAKR_SESSION`` or ``BEAKR_RUN`` is cleaned to that instead, as the CLI
+        does. Those two never replace the same header in ``default_headers``.
     """
 
     api: BeakrApi

@@ -8,7 +8,6 @@ refresh). The sync and async clients only add the send/sleep loop.
 
 from __future__ import annotations
 
-import os
 import random
 import uuid
 from collections.abc import Callable, Mapping
@@ -17,6 +16,7 @@ from typing import TYPE_CHECKING, Any
 
 import httpx
 
+from beakr_sdk import _attribution
 from beakr_sdk._calls import Call, clean_params, oauth_form_call
 from beakr_sdk._redact import mask
 from beakr_sdk._replay import IDEMPOTENCY_RETRY_CODES
@@ -120,6 +120,8 @@ class BaseClient:
         agent: str | None = None,
         run: str | None = None,
         session: str | None = None,
+        parent_session: str | None = None,
+        parent_agent: str | None = None,
         org_id: str | None = None,
         timeout: float = DEFAULT_TIMEOUT,
         max_retries: int = DEFAULT_MAX_RETRIES,
@@ -129,9 +131,21 @@ class BaseClient:
         self.base_url = resolve_base_url(base_url)
         self.client_name = client_name or f"sdk-python/{__version__}"
         self.agent = agent
-        self.run = run
-        # Unset means the environment's; "" sends none even when BEAKR_SESSION is set.
-        self.session = os.environ.get("BEAKR_SESSION") if session is None else session
+        # The session and the run: unset means the environment's (BEAKR_SESSION,
+        # BEAKR_RUN); "" sends none even when it is set. A value from the
+        # environment never replaces the same header in ``default_headers``
+        # (the CLI passes its own there); one passed here does. Every value is
+        # cleaned to what the engine accepts (see ``beakr_sdk._attribution``).
+        self.session, self._session_from_environment = _attribution.label_option(
+            session, environment=_attribution.SESSION_ENV
+        )
+        self.run, self._run_from_environment = _attribution.label_option(
+            run, environment=_attribution.RUN_ENV
+        )
+        # The session and agent that started this one. No environment default:
+        # a program names its parent explicitly.
+        self.parent_session = _attribution.clean_label(parent_session)
+        self.parent_agent = _attribution.clean_agent(parent_agent)
         self.org_id = resolve_org_id(org_id)
         self.timeout = timeout
         self.max_retries = max(0, max_retries)
@@ -317,10 +331,7 @@ class BaseClient:
         }
         if self.agent:
             headers["X-Beakr-Agent"] = self.agent
-        if self.run:
-            headers["X-Beakr-Run"] = self.run
-        if self.session:
-            headers["X-Beakr-Session"] = self.session
+        self._put_session_headers(headers)
         if self.org_id:
             headers["X-Org-Id"] = self.org_id
         if call.authenticated:
@@ -329,6 +340,31 @@ class BaseClient:
             headers["Idempotency-Key"] = idempotency_key
         headers.update(call.headers)
         return headers
+
+    def _put_session_headers(self, headers: dict[str, str]) -> None:
+        """The run, the session and its parent (see :mod:`beakr_sdk._attribution`).
+
+        A run or session read from the environment yields to the same header in
+        ``default_headers``. The parent is sent only when it differs from the
+        session that goes out, and its agent only beside it: the engine keeps
+        them only then.
+        """
+        for name, value, from_environment in (
+            (_attribution.RUN_HEADER, self.run, self._run_from_environment),
+            (_attribution.SESSION_HEADER, self.session, self._session_from_environment),
+        ):
+            if not value:
+                continue
+            if from_environment and _attribution.header_value(self._default_headers, name):
+                continue
+            _attribution.set_header(headers, name, value)
+        if not self.parent_session:
+            return
+        if self.parent_session == _attribution.header_value(headers, _attribution.SESSION_HEADER):
+            return
+        _attribution.set_header(headers, _attribution.PARENT_SESSION_HEADER, self.parent_session)
+        if self.parent_agent:
+            _attribution.set_header(headers, _attribution.PARENT_AGENT_HEADER, self.parent_agent)
 
     def _build_request(self, call: Call, idempotency_key: str | None) -> httpx.Request:
         url = call.path if call.external else f"{self.base_url}{call.path}"

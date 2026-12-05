@@ -3,7 +3,7 @@
 Releases of `beakr-sdk`, the Beakr Python SDK (`import beakr_sdk`).
 Each release lists the public API changes it supports, taken from the API changelog.
 
-## beakr-sdk 0.6.0 (2026-12-04)
+## beakr-sdk 0.6.0 (2026-12-05)
 
 ### Changes
 
@@ -39,6 +39,39 @@ Each release lists the public API changes it supports, taken from the API change
   `no_row_change`, and the new `no_draft_explanation` field holds the reason in
   one sentence, to show the reviewer (dismiss the flag if the card is right).
   `no_draft_explanation` is null in every other answer.
+
+### Client changes
+
+What's new for code that uses `beakr_sdk`, sync and async alike:
+
+- Agent sessions: a client can say which agent session started its own, and
+  label a run inside its session, the way `beakr-cli` does, so writes from an
+  agent swarm (Claude Code running Codex) show whose session they came from.
+
+In detail:
+
+- `Beakr` and `AsyncBeakr` take `parent_session=` and `parent_agent=`, sent as
+  `X-Beakr-Parent-Session` and `X-Beakr-Parent-Agent`: the session and agent
+  that started this one. The parent is not sent when it equals the session,
+  and the parent agent only beside a parent session, since the engine records
+  them only then. They have no environment default.
+- `run=` now defaults to `BEAKR_RUN`, the variable the CLI already reads, as
+  `session=` defaults to `BEAKR_SESSION`; `run=""` sends none even when it is
+  set. Set the run to a subagent's own thread id inside the session it shares.
+- `session`, `run` and `parent_session` are cleaned to what the engine accepts
+  (1 to 128 characters of letters, digits, `.`, `_`, `:` and `-`), as the CLI
+  does: each run of other characters becomes `-` and the value is cut to 128
+  characters; a value with nothing left is not sent. The engine used to drop
+  such a value without a word. `parent_agent` is cleaned like the CLI's agent
+  label.
+- A session or run read from `BEAKR_SESSION` or `BEAKR_RUN` no longer replaces
+  the same header passed in `default_headers`; one passed as an option still
+  does, and each header is sent once whatever its letter case.
+- With an engine that supports it, `knowledge.command("log", session="current")`
+  and `knowledge.command("proposals", session="current")` read only the writes
+  made in the client's own session (its `X-Beakr-Session`); a client that sends
+  no session is told so. An engine that does not know a header ignores it.
+
 ## beakr-sdk 0.5.0 (2026-11-26)
 
 ### Changes
