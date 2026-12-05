@@ -11,11 +11,44 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=50c4de48284f95092c9b682259d30e57fd3f0778bd9549c5c01f011f4a339aa1 changelog sha256=35f935f9d625bca03659abd8f9935d5134518e61796c361e911ccd3db3cded88 -->
+<!-- contract-stamp: public-openapi sha256=2bd14f440510ab98c4638374bcb5cf64ded92907c451e4cf85e3a1b896089605 changelog sha256=0e783411fd5d9afaf9aed7eea95a585b864b3b0321c8639381476be61650662e -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `POST /v1/knowledge/research`: the new optional `mode` does the search work
+  for a question whose answer is a list of items, in one call. It runs many
+  narrow searches over Knowledge, follows links from the entities the question
+  names (up to 3,000 linked cards each) and screens every candidate card, first
+  on its title and then on its facts. `mode: "list"`
+  returns the cards that could fit as rows within about 75 seconds, with no
+  source read; `mode: "evidence"` also reads each kept card's source document
+  and returns one row per source that fits, with what the source says and one
+  sentence quoted from it (up to 150 seconds). The rows are a table in `answer`
+  and `text` and objects in the new `evidence` field (`title`, `page_id`,
+  `page_type`, `fits`, `citation_key`; a list row adds `sources`, an evidence
+  row adds `source_name`, `finding`, `quote` and `quote_verified`).
+  `quote_verified` is false, and `quote` empty, when the quoted sentence does
+  not occur in the source text that was read. `checked`, `not_checked` and
+  `stopped_early` say what was searched, screened and read and what was not;
+  the list may be incomplete. `engine` is `research_list` or
+  `research_evidence`. `mode` cannot be sent with `quick` (422
+  `mode_conflicts_with_quick`), an unknown value is 422 `invalid_mode`, and an
+  organization without the feature gets 422 `mode_unavailable`. A request
+  without `mode` is unchanged, and a `mode` call uses one research credit like
+  any other.
+- `POST /v1/knowledge/research`: with `mode`, the new optional `have` is a list
+  of what the caller already has (card titles or page ids, and source file
+  names; at most 500 entries of 300 characters). A card named there, or resting
+  on a source named there, is left out of the rows and counted in `checked`, so
+  the call returns what the caller has not seen. Names are matched exactly,
+  ignoring case; in `evidence` no source is read for a card left out. A
+  malformed list is 422 `invalid_have`, and `have` without `mode` is 422
+  `have_needs_mode`.
+- `POST /v1/knowledge/research` with `mode`: an `evidence` row whose card holds a
+  Facts value a source disputes carries `disputed`, a list of `Field: value`
+  (at most four), and `answer` names those cards after the table. A row with no
+  disputed value has no `disputed` key.
 - `POST /v1/runs`: a new `client_context.dashboard_selection` names the
   dashboard widgets a message is about: `{canvas_id, dashboard?, widgets:
   [{widget_id, title?, type?}]}`, on one dashboard. The agent treats them as what
@@ -36,7 +69,6 @@ The first public version.
   `view: groups` and `view: conflicts`. Rows already on a card before this
   release are not reported as added. When the scope's rows index is not ready,
   `changed_since` returns the error code `index_unavailable`; retry shortly.
-
 - `POST /v1/knowledge/wiki/command`, command `links`: `direction` takes the
   new value `both`, which lists the first page of links into the page and then
   of links from it (`offset` is refused with `both`; page one direction at a

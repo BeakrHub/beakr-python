@@ -14921,6 +14921,155 @@
         "title": "ResearchCompleteness",
         "type": "object"
       },
+      "ResearchEvidenceRow": {
+        "additionalProperties": true,
+        "description": "One row of a research ``mode`` result: a Knowledge card and what was found for it.",
+        "properties": {
+          "citation_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The key of this row's citation in `sources`: the card itself for a list row, the source document (the passage holding the quote, when it was found) for an evidence row.",
+            "title": "Citation Key"
+          },
+          "disputed": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Present only when the card holds Facts values a source disputes: each as `Field: value` (at most four). Read the card to see the disputing source before relying on that value.",
+            "title": "Disputed"
+          },
+          "finding": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`mode: \"evidence\"` only: what the source says on the point the question asks about.",
+            "title": "Finding"
+          },
+          "fits": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`mode: \"list\"`: why the card may fit the question, judged from its title and facts. `mode: \"evidence\"`: one line describing the item, written from its source.",
+            "title": "Fits"
+          },
+          "page_id": {
+            "description": "The card's id: pass it as `page` to a Knowledge read (`cat`, `sources`).",
+            "examples": [
+              "9d2e41b7-5c3a-4f6e-8b10-6a7c2d9e0f14"
+            ],
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "page_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The card's type.",
+            "title": "Page Type"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`mode: \"evidence\"` only: one sentence copied from the source. Empty when `quote_verified` is false.",
+            "title": "Quote"
+          },
+          "quote_verified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`mode: \"evidence\"` only: true when `quote` occurs in the source text that was read (compared with whitespace collapsed). False means the sentence the model gave was not found there, so it was dropped; check the source before relying on the row.",
+            "title": "Quote Verified"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`mode: \"evidence\"` only: the source document that was read.",
+            "title": "Source Name"
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`mode: \"list\"` only: the names of the sources the card cites.",
+            "title": "Sources"
+          },
+          "title": {
+            "description": "The Knowledge card's title.",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "page_id"
+        ],
+        "title": "ResearchEvidenceRow",
+        "type": "object"
+      },
       "ResearchResult": {
         "examples": [
           {
@@ -15081,6 +15230,22 @@
             "default": null,
             "description": "The key people, organizations and projects the answer mentions.",
             "title": "Entities"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ResearchEvidenceRow"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Present for a `mode` request: the rows of the answer's table as objects, in the table's order. Held to a size limit: `not_checked` says how many rows that fit are not shown in full. Never a complete census; `checked` and `not_checked` say what was searched, screened and read.",
+            "title": "Evidence"
           },
           "gaps": {
             "anyOf": [
@@ -29236,7 +29401,7 @@
     },
     "/v1/knowledge/research": {
       "post": {
-        "description": "A cited answer to `query`, researched across Knowledge, uploaded files and connected integrations. Pass `project_id` to research one project. Typical latency is 5 to 15 seconds, up to 45 when it reads documents from connected integrations. Pass `quick: true` for a short answer within 15 seconds from one search of Knowledge and uploaded files, without connected integrations. `text` cites each source by its readable reference in parentheses (`(memo.pdf \u203a p. 7)`), and `citations` lists the cited documents in order of first use. A credential limited to projects must pass one of its projects, and its research does not use connected integrations.",
+        "description": "A cited answer to `query`, researched across Knowledge, uploaded files and connected integrations. Pass `project_id` to research one project. Typical latency is 5 to 15 seconds, up to 45 when it reads documents from connected integrations. Pass `quick: true` for a short answer within 15 seconds from one search of Knowledge and uploaded files, without connected integrations. For a question whose answer is a list of items, pass `mode: \"list\"` (the Knowledge cards that could fit, as rows) or `mode: \"evidence\"` (one row per source that fits, with what it says and a quote checked against the source): one call runs many searches and reports what it covered in `checked` and `not_checked`. `text` cites each source by its readable reference in parentheses (`(memo.pdf \u203a p. 7)`), and `citations` lists the cited documents in order of first use. A credential limited to projects must pass one of its projects, and its research does not use connected integrations.",
         "operationId": "research_v1_knowledge_research_post",
         "requestBody": {
           "content": {
@@ -29251,6 +29416,23 @@
                   }
                 ],
                 "properties": {
+                  "have": {
+                    "description": "With `mode`: what you already have, so the call returns only what you have not seen. Send the titles or page ids of the cards you cited and the file names of your sources. A card named here, or resting on a source named here, is left out of the rows and counted in `checked`. Names are matched exactly, ignoring case. Refused with `have_needs_mode` when sent without `mode`.",
+                    "items": {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    "maxItems": 500,
+                    "type": "array"
+                  },
+                  "mode": {
+                    "description": "One call that does the search work for a question whose answer is a list of items: it runs many narrow searches over Knowledge, follows links from the entities the question names, and screens every candidate card against the question. `list` returns the cards that could fit as rows, within about 75 seconds, with no source read. `evidence` also reads each kept card's source document and returns one row per source that fits, with what it says and a sentence quoted from it (up to 150 seconds). The rows are in `evidence` and as a table in the answer; `checked` and `not_checked` say what was covered, and the list may be incomplete. Not together with `quick`. Available when enabled for the organization; otherwise the request is refused with `mode_unavailable`.",
+                    "enum": [
+                      "list",
+                      "evidence"
+                    ],
+                    "type": "string"
+                  },
                   "project_id": {
                     "anyOf": [
                       {
