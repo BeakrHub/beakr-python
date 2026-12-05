@@ -3,10 +3,19 @@
 Releases of `beakr-sdk`, the Beakr Python SDK (`import beakr_sdk`).
 Each release lists the public API changes it supports, taken from the API changelog.
 
-## beakr-sdk 0.6.0 (2026-11-30)
+## beakr-sdk 0.6.0 (2026-12-04)
 
 ### Changes
 
+- `POST /v1/runs`: a new `client_context.dashboard_selection` names the
+  dashboard widgets a message is about: `{canvas_id, dashboard?, widgets:
+  [{widget_id, title?, type?}]}`, on one dashboard. The agent treats them as what
+  "this" means in the message. Widgets past the first 10, repeated ones and ones
+  without a usable `widget_id` are ignored, and a `canvas_id` that is not a UUID
+  makes the whole selection ignored; neither is an error.
+  `GET /v1/threads/{thread_id}`: a user message sent with one carries the new
+  `dashboard_selection` field (the dashboard's `canvas_id` and title, and each
+  widget's `widget_id`, `title` and `type`); it is null on every other message.
 - `POST /v1/knowledge/wiki/command`, command `rows`: new options
   `changed_since` (`YYYY-MM-DD`) and `change` (`added`, `ended` or `any`, the
   default). With `changed_since`, `rows` returns only the rows that changed on
