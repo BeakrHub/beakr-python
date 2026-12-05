@@ -11,11 +11,44 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=c83655b83bdd8c95ae8407cc5d3e35c07d5e8b5a1ef4cffb21dfc8358ea03390 changelog sha256=fc2c383a52928eac695222f8fa609a631d5d4b2dfaae8b81be9b38e38088f3c5 -->
+<!-- contract-stamp: public-openapi sha256=50c4de48284f95092c9b682259d30e57fd3f0778bd9549c5c01f011f4a339aa1 changelog sha256=35f935f9d625bca03659abd8f9935d5134518e61796c361e911ccd3db3cded88 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `POST /v1/runs`: a new `client_context.dashboard_selection` names the
+  dashboard widgets a message is about: `{canvas_id, dashboard?, widgets:
+  [{widget_id, title?, type?}]}`, on one dashboard. The agent treats them as what
+  "this" means in the message. Widgets past the first 10, repeated ones and ones
+  without a usable `widget_id` are ignored, and a `canvas_id` that is not a UUID
+  makes the whole selection ignored; neither is an error.
+  `GET /v1/threads/{thread_id}`: a user message sent with one carries the new
+  `dashboard_selection` field (the dashboard's `canvas_id` and title, and each
+  widget's `widget_id`, `title` and `type`); it is null on every other message.
+- `POST /v1/knowledge/wiki/command`, command `rows`: new options
+  `changed_since` (`YYYY-MM-DD`) and `change` (`added`, `ended` or `any`, the
+  default). With `changed_since`, `rows` returns only the rows that changed on
+  their cards on or after that day: rows that first appeared there (`added`), or
+  rows whose When gained an end or, on facts, that a newer value replaced
+  (`ended`). Each returned row carries a `change` column saying how it changed.
+  The options combine with every other `rows` filter. `change: ended` is refused
+  on `table: findings`, and `changed_since` is refused with `view: fields`,
+  `view: groups` and `view: conflicts`. Rows already on a card before this
+  release are not reported as added. When the scope's rows index is not ready,
+  `changed_since` returns the error code `index_unavailable`; retry shortly.
+
+- `POST /v1/knowledge/wiki/command`, command `links`: `direction` takes the
+  new value `both`, which lists the first page of links into the page and then
+  of links from it (`offset` is refused with `both`; page one direction at a
+  time). With no `direction`, a page nothing links to now lists the pages it
+  links to instead of answering only "No backlinks.", and any read of
+  incoming links says how many pages the page links to when there are any.
+- `POST /v1/knowledge/wiki/proposals/{proposal_id}/resolutions`: on a flag on a
+  card's Facts or Connections table where no row needs to change, the answer
+  says so instead of failing: `options` is empty, `no_draft_reason` is the new
+  `no_row_change`, and the new `no_draft_explanation` field holds the reason in
+  one sentence, to show the reviewer (dismiss the flag if the card is right).
+  `no_draft_explanation` is null in every other answer.
 - `GET /v1/projects/{project_id}/sources/{attachment_id}/tracked-items`: a
   pending item, and a `partial` one Beakr retries, says why it is waiting and
   what happens next: `pending_reason` (`queued`, `compiling`,

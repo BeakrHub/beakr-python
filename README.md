@@ -569,19 +569,22 @@ its private client on them, pinned to an exact commit of this package.
 
 ## Release
 
-Nothing publishes automatically yet. The release workflow
-(`.github/workflows/publish.yml`) is prepared but runs only when a GitHub
-release is published and the repository variable `PYPI_PUBLISH_ENABLED` is
-`true`; until both, nothing is uploaded.
+Publishing a GitHub release publishes the package. A release whose tag is
+`v<version>` (`v0.6.0`) runs `.github/workflows/publish.yml`, which runs every
+check in `ci.yml`, refuses a tag that does not match `pyproject.toml`'s
+version, builds with `uv build`, and uploads to PyPI. It runs only while the
+repository variable `PYPI_PUBLISH_ENABLED` is `true` (set it to anything else
+to stop publishing).
 
-To enable it once:
+The upload authenticates with GitHub's OIDC token through PyPI trusted
+publishing (no API token is stored): `beakr-sdk` has a Trusted Publisher for
+owner `BeakrHub`, repository `beakr-python`, workflow `publish.yml`,
+environment `pypi`. Renaming the workflow or the environment breaks publishing
+until the Trusted Publisher is changed to match.
 
-1. On PyPI, add a pending Trusted Publisher (Account settings, Publishing):
-   project `beakr-sdk`, owner `BeakrHub`, repository `beakr-python`, workflow
-   `publish.yml`, environment `pypi`.
-2. In this repository, create the `pypi` environment (Settings, Environments),
-   ideally with required reviewers, and set the repository variable
-   `PYPI_PUBLISH_ENABLED` to `true`.
+To release: `prepare_release.py apply` (below) on a branch, merge it to `main`,
+publish a GitHub release tagged `v<version>` from `main`, then record the
+release and refresh the snapshot as shown below.
 
 ### Versions and release notes come from the API contract
 
@@ -618,6 +621,14 @@ uv build && uvx twine check dist/*
 uv run python scripts/prepare_release.py record --engine-commit <engine sha>
 uv run python scripts/refresh_snapshots.py refresh --engine <engine checkout>
 ```
+
+Record an engine commit that is on the engine's `dev`, `sandbox` or `main`, not
+a feature-branch commit, even when the snapshot was taken from one: the
+engine's CI checks this repository against the recorded commit with
+`git show`, which fails for a commit those branches do not hold. Pick the
+branch merge whose `docs/api/public-openapi.json` and `docs/api/CHANGELOG.md`
+are the same blobs as the snapshot's, and refresh the snapshot from a checkout
+of it.
 
 After the first PyPI release, switch `beakr-cli` from its git pin to the PyPI
 version (its README, "The Python SDK dependency").

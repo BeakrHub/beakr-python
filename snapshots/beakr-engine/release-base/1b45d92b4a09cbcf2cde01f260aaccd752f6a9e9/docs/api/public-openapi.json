@@ -4815,6 +4815,82 @@
         "title": "CreatedLinkOut",
         "type": "object"
       },
+      "DashboardSelection": {
+        "description": "The dashboard widgets a person pointed at with \"Ask Beakr about this\".",
+        "properties": {
+          "canvas_id": {
+            "description": "The dashboard canvas the widgets are on.",
+            "format": "uuid",
+            "title": "Canvas Id",
+            "type": "string"
+          },
+          "dashboard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The dashboard's title when the widgets were chosen.",
+            "title": "Dashboard"
+          },
+          "widgets": {
+            "description": "The widgets, in the order they were chosen (at most 10).",
+            "items": {
+              "$ref": "#/components/schemas/DashboardSelectionWidget"
+            },
+            "title": "Widgets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "canvas_id",
+          "widgets"
+        ],
+        "title": "DashboardSelection",
+        "type": "object"
+      },
+      "DashboardSelectionWidget": {
+        "description": "One dashboard widget a message points at.",
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The widget's title when it was chosen.",
+            "title": "Title"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The widget type when it was chosen, e.g. \"chart\" or \"table\".",
+            "title": "Type"
+          },
+          "widget_id": {
+            "description": "The widget's id in the dashboard's spec.",
+            "title": "Widget Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "widget_id"
+        ],
+        "title": "DashboardSelectionWidget",
+        "type": "object"
+      },
       "DocumentsCoverage": {
         "properties": {
           "command": {
@@ -11024,6 +11100,17 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "dashboard_selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DashboardSelection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "On a user message sent with dashboard widgets chosen by \"Ask Beakr about this\": the dashboard and the widgets the message is about. Null otherwise."
           },
           "flow_parent_message_id": {
             "anyOf": [
@@ -18313,7 +18400,7 @@
                 "type": "null"
               }
             ],
-            "description": "Context from the client, such as the page the person is on.",
+            "description": "Context from the client, such as the page the person is on. `dashboard_selection` names the dashboard widgets the message is about: `{canvas_id, dashboard?, widgets: [{widget_id, title?, type?}]}`; the agent treats them as what \"this\" means, and the message keeps them (`dashboard_selection` on the message). Widgets past the first 10, repeated ones and ones without a usable `widget_id` are ignored, and a `canvas_id` that is not a UUID makes the whole selection ignored; neither is an error.",
             "title": "Client Context"
           },
           "decision_id": {
@@ -21078,6 +21165,19 @@
             "description": "The page revision the options were drafted against.",
             "title": "Current Revision"
           },
+          "no_draft_explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "With no_row_change, the model's reason in one sentence, to show the reviewer. Null otherwise.",
+            "title": "No Draft Explanation"
+          },
           "no_draft_reason": {
             "anyOf": [
               {
@@ -21088,7 +21188,7 @@
               }
             ],
             "default": null,
-            "description": "Why options is empty: no_section (the flag names no section of the page as it is now), rows_not_found (a card-table flag whose rows could not be found), empty_section, refused, truncated, unparseable, timed_out, edits_not_found or no_valid_options. Null when there are options.",
+            "description": "Why options is empty: no_section (the flag names no section of the page as it is now), rows_not_found (a card-table flag whose rows could not be found), no_row_change (the model found no row of the card table to change; see no_draft_explanation), empty_section, refused, truncated, unparseable, timed_out, edits_not_found or no_valid_options. Null when there are options.",
             "title": "No Draft Reason"
           },
           "options": {
@@ -29288,12 +29388,20 @@
                     "description": "log, proposals: the person behind it (who filed a proposal): a name, email, user id or me.",
                     "type": "string"
                   },
+                  "change": {
+                    "enum": [
+                      "added",
+                      "ended",
+                      "any"
+                    ],
+                    "type": "string"
+                  },
                   "changed_by": {
                     "description": "ls: pages with a revision by this person.",
                     "type": "string"
                   },
                   "changed_since": {
-                    "description": "ls: pages with a revision on or after this date.",
+                    "description": "ls: pages revised, rows: rows added or ended, on or after it.",
                     "type": "string"
                   },
                   "changed_via": {
@@ -29373,10 +29481,11 @@
                     "type": "string"
                   },
                   "direction": {
-                    "description": "links: in (default) or out.",
+                    "description": "links: in (default), out, or both.",
                     "enum": [
                       "in",
-                      "out"
+                      "out",
+                      "both"
                     ],
                     "type": "string"
                   },
