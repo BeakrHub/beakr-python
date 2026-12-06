@@ -14980,6 +14980,22 @@
             "description": "`mode: \"list\"`: why the card may fit the question, judged from its title and facts. `mode: \"evidence\"`: one line describing the item, written from its source.",
             "title": "Fits"
           },
+          "flags": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ResearchEvidenceRowFlag"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Present only when the card has open review flags (at most four, oldest first): what Knowledge raised on it for a person. Filter rows on a flag's `kind` to read the result as a view, for example the cards this question reaches that carry a contradiction.",
+            "title": "Flags"
+          },
           "page_id": {
             "description": "The card's id: pass it as `page` to a Knowledge read (`cat`, `sources`).",
             "examples": [
@@ -15068,6 +15084,27 @@
           "page_id"
         ],
         "title": "ResearchEvidenceRow",
+        "type": "object"
+      },
+      "ResearchEvidenceRowFlag": {
+        "additionalProperties": true,
+        "properties": {
+          "kind": {
+            "description": "What kind of flag: `contradiction` (sources disagree), `unverifiable` (a claim could not be confirmed), `likely_error` (a value looks wrong), `ambiguity` (unclear what is meant or whose record it is), `review` for an older flag that names no kind, or another kind Knowledge has since added.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "description": "What was raised, in one or two sentences.",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "reason"
+        ],
+        "title": "ResearchEvidenceRowFlag",
         "type": "object"
       },
       "ResearchResult": {
