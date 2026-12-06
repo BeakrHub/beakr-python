@@ -11,11 +11,23 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=50c4de48284f95092c9b682259d30e57fd3f0778bd9549c5c01f011f4a339aa1 changelog sha256=35f935f9d625bca03659abd8f9935d5134518e61796c361e911ccd3db3cded88 -->
+<!-- contract-stamp: public-openapi sha256=fe6076c3d93d66d21fb942b0044a102eebe6b71d346f3803369f90eb4e69ef74 changelog sha256=8db1ed50165ec364c59de727b2b1b5ae81a52f516a274affab4e75b8a62d4625 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `POST /v1/knowledge/wiki/command`, commands `log` and `proposals`: new options
+  `run` (the run a write recorded, matched exactly) and `parent_session` (writes
+  whose session runs under this full session id, matched exactly), and `session`
+  is now declared: a full session id, the short label as printed (a prefix, or
+  the last 8 hex characters of a UUIDv7 id), or `current`. `since` and `until`
+  also take a span back from now (`24h`, `7d`, `2w`). `via` matches every
+  spelling of a known agent (`claude_code`, `claude-code`, `Claude Code`).
+  Command `log` takes `view: "sessions"`: one line per person, agent and
+  session, with its first and last write, its applied and pending changes, the
+  projects it wrote to and its parent session, newest first. Attribution lines
+  print the whole session id and name how the write came ("via Beakr CLI",
+  "via Connector", "via SDK", "via API key").
 - `POST /v1/runs`: a new `client_context.dashboard_selection` names the
   dashboard widgets a message is about: `{canvas_id, dashboard?, widgets:
   [{widget_id, title?, type?}]}`, on one dashboard. The agent treats them as what
