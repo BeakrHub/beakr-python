@@ -29584,6 +29584,10 @@
                     "description": "For ls: list only the direct children of this page (slug, title, UUID, or wiki citation key from ls). Use it to walk the tree one level at a time instead of relying on the truncated index in the prompt.",
                     "type": "string"
                   },
+                  "parent_session": {
+                    "description": "log, proposals: a parent session id, exactly (a swarm's workers).",
+                    "type": "string"
+                  },
                   "prefix": {
                     "description": "Title prefix (for completions).",
                     "type": "string"
@@ -29608,12 +29612,20 @@
                     "description": "Second revision number (for diff end). Defaults to current.",
                     "type": "integer"
                   },
+                  "run": {
+                    "description": "log, proposals: a run, exactly.",
+                    "type": "string"
+                  },
                   "scope": {
                     "description": "Project name or id to read in. Omitted, a read covers every project you can see (a project-restricted credential: its own projects).",
                     "type": "string"
                   },
                   "section_id": {
                     "description": "cat and provenance. cat: read ONE section instead of the whole page -- far cheaper, and the id is what edit_section and merge composition take. provenance: that one section's citations, in the same shape.",
+                    "type": "string"
+                  },
+                  "session": {
+                    "description": "log, proposals: a session id or label as printed, or current.",
                     "type": "string"
                   },
                   "since": {
@@ -29689,13 +29701,14 @@
                     "type": "string"
                   },
                   "view": {
-                    "description": "rows: values (default), census (entity and value only, 300 rows), fields (field names, counts, examples), groups (one page_type's likely synonym names) or conflicts (facts: one card's different values for one field at one time, both sides cited).",
+                    "description": "rows: values (default), census (entity and value only, 300 rows), fields (field names, counts, examples), groups (one page_type's likely synonym names) or conflicts (facts: one card's different values for one field at one time, both sides cited). log: sessions (who worked in which session).",
                     "enum": [
                       "values",
                       "census",
                       "fields",
                       "groups",
-                      "conflicts"
+                      "conflicts",
+                      "sessions"
                     ],
                     "type": "string"
                   }
