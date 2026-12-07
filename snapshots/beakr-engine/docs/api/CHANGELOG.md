@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=44d0dbf79b6b18acf985e3b12ddb9c428301c1406e73c4f6743cbd8ac9fe9aba changelog sha256=6bed93df8246cd0da17b02684fb7d665757badd15b7c8dd6c20b323a56d34928 -->
+<!-- contract-stamp: public-openapi sha256=b03cc5ebcb5331989c9b3de8dffce3b35fd94b6933dba48a0156766f3dc5852e changelog sha256=2c2f125ea75794b257733c78ecb502674531e6b39ecc1b630ae8cdabca6d57df -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -51,6 +51,11 @@ The first public version.
   Facts value a source disputes carries `disputed`, a list of `Field: value`
   (at most four), and `answer` names those cards after the table. A row with no
   disputed value has no `disputed` key.
+- Review flags have one more kind, `notable`: a result worth a second look that
+  asks for no decision (the wiki compiler raises it when an organization has the
+  feature). It is returned wherever a flag's `kind` is: the `kind` of a review
+  flag and the `flags` of a research row. Review interviews never ask about a
+  notable flag, and its `conflict_kind` is `review`.
 - `POST /v1/knowledge/research` with `mode`: a row in `evidence` whose card has open
   review flags carries `flags`, a list of `{kind, reason}` (at most four, oldest
   first). `kind` is `contradiction`, `unverifiable`, `likely_error`, `ambiguity`,
