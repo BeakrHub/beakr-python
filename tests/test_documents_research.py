@@ -85,3 +85,24 @@ async def test_research_is_quick_by_default_and_waits_less_in_both_clients():
     assert sent == [{"query": "q", "quick": True}, {"query": "q", "quick": True}, {"query": "q"}]
     assert route.calls[0].request.extensions["timeout"]["read"] == 30.0
     assert route.calls[2].request.extensions["timeout"]["read"] == 170.0
+
+
+@pytest.mark.asyncio
+async def test_a_research_mode_sends_mode_and_have_without_quick_in_both_clients():
+    # The engine refuses mode beside quick (422 mode_conflicts_with_quick), so a
+    # mode call must not carry the quick default; it waits as long as full research.
+    have = ["Acme Supplies", "contracts/acme-2024.pdf"]
+    with respx.mock:
+        route = respx.post("https://api.test/v1/knowledge/research").mock(
+            return_value=Response(200, json={"text": "ok", "engine": "research_list"})
+        )
+        with Beakr(api_key="test", base_url="https://api.test") as client:
+            client.knowledge.research("which suppliers?", mode="list", have=have)
+        async with AsyncBeakr(api_key="test", base_url="https://api.test") as client:
+            await client.knowledge.research("which suppliers?", mode="evidence")
+    sent = [json.loads(call.request.content) for call in route.calls]
+    assert sent == [
+        {"query": "which suppliers?", "mode": "list", "have": have},
+        {"query": "which suppliers?", "mode": "evidence"},
+    ]
+    assert route.calls[0].request.extensions["timeout"]["read"] == 170.0

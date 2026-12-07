@@ -719,7 +719,15 @@ class Knowledge(Resource[M]):
         }
         return self.documents("search", project_id=project_id, **arguments)
 
-    def research(self, query: str, *, project_id: str | None = None, quick: bool = True) -> Any:
+    def research(
+        self,
+        query: str,
+        *,
+        project_id: str | None = None,
+        quick: bool = True,
+        mode: str | None = None,
+        have: list[str] | None = None,
+    ) -> Any:
         """A cited answer from Knowledge and documents; ``quick=False`` for the full researcher.
 
         Show ``text``: the answer with each citation as its readable reference in
@@ -738,10 +746,33 @@ class Knowledge(Resource[M]):
         those services and exhaustive questions. It waits up to
         :data:`RESEARCH_TIMEOUT` seconds (or the client's timeout, if longer):
         the engine allows it up to 150s.
+
+        ``mode`` is for a question whose answer is a list of items, and takes
+        the place of ``quick`` (which is then not sent). ``mode="list"`` returns
+        the Knowledge cards that could fit, as rows, with no source read;
+        ``mode="evidence"`` reads each kept card's source and returns one row
+        per source that fits, with what it says and a quote checked against
+        its text. The rows are in ``evidence``; a row whose card holds values a
+        source disputes names them in ``disputed``. ``have`` (with ``mode``
+        only) lists the card titles, card ids or source file names you already
+        hold, and rows for those are left out: ask it again with what you
+        cited to see what you missed. ``mode="challenge"`` tests one claim:
+        ``query`` is the claim, and the rows are the Facts rows for and against
+        it, each with a ``stance`` (``have`` is not accepted). A mode waits up to
+        :data:`RESEARCH_TIMEOUT` seconds. Where modes are not switched on the
+        engine answers 422 ``mode_unavailable``.
         """
-        body = clean_body({"query": query, "project_id": project_id, "quick": quick or None})
+        body = clean_body(
+            {
+                "query": query,
+                "project_id": project_id,
+                "quick": (quick or None) if mode is None else None,
+                "mode": mode,
+                "have": have,
+            }
+        )
         call = ops.build_knowledge_research(body=body)
-        timeout = QUICK_RESEARCH_TIMEOUT if quick else RESEARCH_TIMEOUT
+        timeout = QUICK_RESEARCH_TIMEOUT if quick and mode is None else RESEARCH_TIMEOUT
         return self._run(dataclasses.replace(call, min_timeout=timeout))
 
     # -- card writes -----------------------------------------------------------
