@@ -756,7 +756,9 @@ class Knowledge(Resource[M]):
         source disputes names them in ``disputed``. ``have`` (with ``mode``
         only) lists the card titles, card ids or source file names you already
         hold, and rows for those are left out: ask it again with what you
-        cited to see what you missed. A mode waits up to
+        cited to see what you missed. ``mode="challenge"`` tests one claim:
+        ``query`` is the claim, and the rows are the Facts rows for and against
+        it, each with a ``stance`` (``have`` is not accepted). A mode waits up to
         :data:`RESEARCH_TIMEOUT` seconds. Where modes are not switched on the
         engine answers 422 ``mode_unavailable``.
         """

@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=b03cc5ebcb5331989c9b3de8dffce3b35fd94b6933dba48a0156766f3dc5852e changelog sha256=2c2f125ea75794b257733c78ecb502674531e6b39ecc1b630ae8cdabca6d57df -->
+<!-- contract-stamp: public-openapi sha256=e90e5befed4b9306bd5b7e9fae4e1fd5cb29ddd4f450c24604b991f062315ce2 changelog sha256=cd77b08dd19dc71002edc93cd90e89d62d261adf1a27accb1486c1070fb26f9d -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -51,6 +51,21 @@ The first public version.
   Facts value a source disputes carries `disputed`, a list of `Field: value`
   (at most four), and `answer` names those cards after the table. A row with no
   disputed value has no `disputed` key.
+- `POST /v1/knowledge/research`: `mode` has a third value, `challenge`, for
+  checking a claim. Send the claim as `query` (name its card by title and state
+  the value as the card writes it). The reply lists the Facts rows that state
+  the claim and the ones that give a different value for the same attribute,
+  newest first, within about 30 seconds; it lists both sides and does not
+  decide between them. Each `evidence` row carries `stance` (`for` or
+  `against`), `on_claim_card` (false for a row on another card the search
+  found, which may concern a different subject), `field`, `value`, `date` when
+  the row is dated, `source_name` and `quote` when the card records them, and
+  `citation_key`. The new `contradiction_flags` lists the open contradiction
+  flags on the claim's card (`title`, `page_id`, `reason`) that the caller may
+  see. Only Facts rows are judged and no source document is opened;
+  `not_checked` says so. `engine` is `research_challenge`. `have` is not read
+  by this mode (422 `have_not_read_by_mode`), and an organization without the
+  feature gets 422 `mode_unavailable`.
 - Review flags have one more kind, `notable`: a result worth a second look that
   asks for no decision (the wiki compiler raises it when an organization has the
   feature). It is returned wherever a flag's `kind` is: the `kind` of a review
