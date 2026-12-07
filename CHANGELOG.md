@@ -3,6 +3,32 @@
 Releases of `beakr-sdk`, the Beakr Python SDK (`import beakr_sdk`).
 Each release lists the public API changes it supports, taken from the API changelog.
 
+## beakr-sdk 0.9.0 (2026-12-06)
+
+### Changes
+
+- `POST /v1/knowledge/research` with `mode: "evidence"`: a card whose sources
+  are connected items (a Slack channel, a calendar event, meeting notes) is now
+  checked too. Beakr does not keep a connected item's text, so the check reads
+  the passages the card cites from one such item (the source's own words, at
+  most 12), where it used to skip the card as having no readable text. Such a
+  row has the item as `source_name`, cites the card's own citation of the
+  passage, and `quote_verified` still means the quote occurs in the text that
+  was read. `answer` says how many rows rest on a connected item, `checked`
+  counts documents and connected items apart, and `not_checked` names those
+  rows and says that only the cited passages were read, not the whole item. A
+  connected item is read only through a project of the run that tracks it. No
+  field was added or removed.
+- `POST /v1/knowledge/research` with `mode: "challenge"`: when the card records
+  that a source contradicts the row that states the claim, the row that source
+  backs is now always listed `against`, with the new `stance_from` on that
+  `evidence` row: `card_record` when the row, read on its own, was not judged
+  to oppose the claim (it then has no `quote`), or `reading_and_card_record`
+  when it was. `stance_from` is absent on a row whose stance comes from reading
+  it alone. `checked` and `answer` say how many rows are listed on the card's
+  record. A claim that names a row's attribute in its own words is now checked
+  against that attribute's rows even when the claim does not quote a value
+  word for word.
 ## beakr-sdk 0.8.0 (2026-12-06)
 
 ### Changes

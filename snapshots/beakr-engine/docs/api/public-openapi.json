@@ -14967,7 +14967,7 @@
               }
             ],
             "default": null,
-            "description": "The key of this row's citation in `sources`: the card itself for a list row, the source document (the passage holding the quote, when it was found) for an evidence row.",
+            "description": "The key of this row's citation in `sources`: the card itself for a list row, the source document (the passage holding the quote, when it was found) for an evidence row, or the passage the card cites from a connected item when that is what was read.",
             "title": "Citation Key"
           },
           "date": {
@@ -15125,7 +15125,7 @@
               }
             ],
             "default": null,
-            "description": "`mode: \"evidence\"`: the source document that was read. `mode: \"challenge\"`: the source the row cites, when the card records one.",
+            "description": "`mode: \"evidence\"`: the source that was read: a document, or a connected item (a Slack channel, a calendar event, meeting notes) of which only the passages the card cites were read; `not_checked` names the rows read that way. `mode: \"challenge\"`: the source the row cites, when the card records one.",
             "title": "Source Name"
           },
           "sources": {
@@ -15156,6 +15156,19 @@
             "default": null,
             "description": "`mode: \"challenge\"` only: `for` when the row states the claim, `against` when it gives a different value for the same attribute of the same subject.",
             "title": "Stance"
+          },
+          "stance_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`mode: \"challenge\"` only, on an `against` row, and absent when the stance comes from reading the row alone. `card_record`: the card records a source contradicting the row that states the claim, and this is the row that source backs; read on its own, the row was not judged to oppose the claim, so it has no `quote`. `reading_and_card_record`: the row was read as opposing the claim and the card records the same dispute.",
+            "title": "Stance From"
           },
           "title": {
             "description": "The Knowledge card's title.",
