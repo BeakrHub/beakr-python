@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=fe855ee1211d3dc9a537ed3503cfaa2bbc72be027a7605271a3a9438a37d269e changelog sha256=4d3e31d5681b17ed10b8a23f9cefc7a21a0ff8e28b67d6da16681224e0165b28 -->
+<!-- contract-stamp: public-openapi sha256=fe855ee1211d3dc9a537ed3503cfaa2bbc72be027a7605271a3a9438a37d269e changelog sha256=f3a413802d4693dee839ee8ef8b3894d57cc745c6991acf01f38cda2a575e2d5 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -22,7 +22,6 @@ The first public version.
   Stripe). A hosted MCP connector holds all three; an API key holds them only
   when created with them.
   - `integrations:connect`: start connecting one of your own accounts.
-    `integrations:admin` implies it.
   - `billing:write`: start a Pro upgrade or open the billing portal.
   - `invitations:respond`: see the invitations sent to you (each with an
     `accept_url` where you accept it in the browser), and decline one.

@@ -13,7 +13,6 @@ Each release lists the public API changes it supports, taken from the API change
   Stripe). A hosted MCP connector holds all three; an API key holds them only
   when created with them.
   - `integrations:connect`: start connecting one of your own accounts.
-    `integrations:admin` implies it.
   - `billing:write`: start a Pro upgrade or open the billing portal.
   - `invitations:respond`: see the invitations sent to you (each with an
     `accept_url` where you accept it in the browser), and decline one.
