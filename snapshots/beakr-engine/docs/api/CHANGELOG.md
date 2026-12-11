@@ -11,10 +11,52 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=e52b3fba98eec675e5a01e3f84583d69788545c2dc665b1741045344b06bb233 changelog sha256=76bf4f2eb0c4516f2829cfa5cfc52af5184585ec161035e624287743c39954eb -->
+<!-- contract-stamp: public-openapi sha256=fe855ee1211d3dc9a537ed3503cfaa2bbc72be027a7605271a3a9438a37d269e changelog sha256=4d3e31d5681b17ed10b8a23f9cefc7a21a0ff8e28b67d6da16681224e0165b28 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
+
+- Three new scopes, for setting Beakr up from an agent. Each opens an action
+  that answers a link or acts on the caller's own invitation; the step that
+  changes anything stays the person's (approving at the service, paying at
+  Stripe). A hosted MCP connector holds all three; an API key holds them only
+  when created with them.
+  - `integrations:connect`: start connecting one of your own accounts.
+    `integrations:admin` implies it.
+  - `billing:write`: start a Pro upgrade or open the billing portal.
+  - `invitations:respond`: see the invitations sent to you (each with an
+    `accept_url` where you accept it in the browser), and decline one.
+  The `scopes` list of `POST /v1/me/api-keys` now accepts up to 27 entries.
+
+- `POST /v1/knowledge/research` with `mode: "list"`, `"evidence"` or
+  `"challenge"`:
+  - List and evidence now follow Knowledge links one step, both ways, from
+    every card the screen keeps; links from the entities the question names are
+    also read both ways, and a named entity no card has exactly is looked up by
+    title. The screen and the source check
+    see each card's links, so a criterion about how an item relates to another
+    record (included in a package, reported by a review) is met by the link
+    when the item's own source does not say it. An evidence row that relied on
+    a link carries it in the new `via_links`.
+  - The screen is shown the Facts rows that mention the question, not a card's
+    first rows, and the source check reads the card's document whose name and
+    cited passages best match the question; when it does not fit and the card
+    has another readable document, that one is checked too.
+  - New response fields: `stages` (the count at each step, from searches to
+    sources checked and rows not shown), `rejected` (evidence: the cards whose
+    source was read and judged not to fit, with the reason) and
+    `research_set_id`.
+  - New request fields `research_set_id` and `offset`: a later list or evidence
+    call continues from a set without searching again. With `mode: "evidence"`
+    it checks the sources of the set's cards not checked yet; with
+    `mode: "list"` it returns the set's cards from `offset`. `query` may be left
+    out then. Sets are kept 24 hours for the person who made them; an unknown
+    or expired one is 404 `research_set_not_found` and is not charged. Misuse
+    is refused with `research_set_needs_mode`, `invalid_research_set_id`,
+    `offset_needs_research_set`, `invalid_offset` or `offset_not_read_by_mode`.
+  - `mode: "challenge"`: a Facts row giving the claim's attribute for a
+    different condition, subgroup, population, version or time is listed apart,
+    as `stance: "qualified"` with its `condition`, instead of against the claim.
 
 - `POST /v1/knowledge/research` with `mode: "evidence"`: a card whose sources
   are connected items (a Slack channel, a calendar event, meeting notes) is now
