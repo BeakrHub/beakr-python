@@ -308,7 +308,7 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 24,
+                "maxItems": 27,
                 "type": "array"
               },
               {
@@ -5544,7 +5544,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 24,
+            "maxItems": 27,
             "minItems": 1,
             "title": "Scopes",
             "type": "array"
@@ -29571,6 +29571,18 @@
             "application/json": {
               "schema": {
                 "additionalProperties": true,
+                "anyOf": [
+                  {
+                    "required": [
+                      "query"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "research_set_id"
+                    ]
+                  }
+                ],
                 "description": "The question to research, and optionally the project to research in.",
                 "examples": [
                   {
@@ -29597,6 +29609,11 @@
                     ],
                     "type": "string"
                   },
+                  "offset": {
+                    "description": "With `research_set_id` and `mode` \"list\": the first kept card to return, as the previous call's `next` names it.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "project_id": {
                     "anyOf": [
                       {
@@ -29610,7 +29627,7 @@
                     "description": "Research one project. A project-restricted credential must pass one of its projects. Omitted, research covers every project you can see and your connected integrations."
                   },
                   "query": {
-                    "description": "The question to answer.",
+                    "description": "The question to answer. Required, unless `research_set_id` continues an earlier call, which asks that call's question.",
                     "minLength": 1,
                     "type": "string"
                   },
@@ -29618,11 +29635,13 @@
                     "default": false,
                     "description": "Answer within 15 seconds from one search of Knowledge and uploaded documents, with a short cited answer. Connected services are not searched. The response's engine is quick, and stopped_early is true when the answer is the cited results without a written summary.",
                     "type": "boolean"
+                  },
+                  "research_set_id": {
+                    "description": "With `mode` \"list\" or \"evidence\": the `research_set_id` an earlier list or evidence call returned. The call continues from that set's question, plan and kept cards without searching again (`query` may be left out): \"list\" returns the kept cards from `offset`, \"evidence\" checks the sources of the kept cards not checked yet. Sets are kept 24 hours; 404 `research_set_not_found` when you hold no such set.",
+                    "format": "uuid",
+                    "type": "string"
                   }
                 },
-                "required": [
-                  "query"
-                ],
                 "title": "ResearchRequest",
                 "type": "object"
               }
