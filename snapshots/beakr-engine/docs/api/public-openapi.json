@@ -1090,6 +1090,18 @@
             "description": "Id of the knowledge event.",
             "title": "Knowledge Event Id"
           },
+          "knowledge_present": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether retained Knowledge exists for this file, including partial writes or an earlier version, independently of the latest processing attempt. Null means this information is unavailable, not that Knowledge is absent.",
+            "title": "Knowledge Present"
+          },
           "knowledge_status": {
             "anyOf": [
               {
@@ -1101,7 +1113,8 @@
                   "stale",
                   "incomplete",
                   "skipped",
-                  "waiting_for_person"
+                  "waiting_for_person",
+                  "waiting_for_ai"
                 ],
                 "type": "string"
               },
@@ -1109,7 +1122,7 @@
                 "type": "null"
               }
             ],
-            "description": "Where the file's current version is in the project's Knowledge: `queued` or `running` (being added); `created` (added: Knowledge was built from it, the finished state); `incomplete` (only part of its changes were saved; a retry resumes it); `failed`; `stale` (an older version is in Knowledge, or the file changed since); `skipped` (read, with nothing to add); `waiting_for_person` (held until a person approves it). Null when it was never sent to Knowledge.",
+            "description": "Where the file's current version is in the project's Knowledge: `queued` or `running` (being added); `created` (added: Knowledge was built from it, the finished state); `incomplete` (only part of its changes were saved; a retry resumes it); `failed`; `stale` (an older version is in Knowledge, or the file changed since); `skipped` (read, with nothing to add); `waiting_for_person` (held until a person approves it); `waiting_for_ai` (automatically retried after AI is enabled). Null when it was never sent to Knowledge.",
             "title": "Knowledge Status"
           },
           "knowledge_version_id": {
@@ -1761,6 +1774,18 @@
             "description": "Id of the knowledge event.",
             "title": "Knowledge Event Id"
           },
+          "knowledge_present": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether retained Knowledge exists for this file, including partial writes or an earlier version, independently of the latest processing attempt. Null means this information is unavailable, not that Knowledge is absent.",
+            "title": "Knowledge Present"
+          },
           "knowledge_status": {
             "anyOf": [
               {
@@ -1772,7 +1797,8 @@
                   "stale",
                   "incomplete",
                   "skipped",
-                  "waiting_for_person"
+                  "waiting_for_person",
+                  "waiting_for_ai"
                 ],
                 "type": "string"
               },
@@ -1780,7 +1806,7 @@
                 "type": "null"
               }
             ],
-            "description": "Where the file's current version is in the project's Knowledge: `queued` or `running` (being added); `created` (added: Knowledge was built from it, the finished state); `incomplete` (only part of its changes were saved; a retry resumes it); `failed`; `stale` (an older version is in Knowledge, or the file changed since); `skipped` (read, with nothing to add); `waiting_for_person` (held until a person approves it). Null when it was never sent to Knowledge.",
+            "description": "Where the file's current version is in the project's Knowledge: `queued` or `running` (being added); `created` (added: Knowledge was built from it, the finished state); `incomplete` (only part of its changes were saved; a retry resumes it); `failed`; `stale` (an older version is in Knowledge, or the file changed since); `skipped` (read, with nothing to add); `waiting_for_person` (held until a person approves it); `waiting_for_ai` (automatically retried after AI is enabled). Null when it was never sent to Knowledge.",
             "title": "Knowledge Status"
           },
           "knowledge_version_id": {
@@ -2049,7 +2075,7 @@
                 "type": "null"
               }
             ],
-            "description": "Where the file is in reaching the project's Knowledge: `queued`, `running`, `created`, `failed`, `stale`, `incomplete` or `skipped`; null when Knowledge was not requested for it.",
+            "description": "Where the file is in reaching the project's Knowledge: `queued`, `running`, `created`, `failed`, `stale`, `incomplete`, `waiting_for_ai` or `skipped`; null when Knowledge was not requested for it.",
             "title": "Knowledge Status"
           },
           "path": {
@@ -2434,7 +2460,7 @@
           },
           "ready": {
             "default": true,
-            "description": "True when none of the batch's files is queued or running for Knowledge.",
+            "description": "True when none of the batch's files is queued, running, or waiting for AI for Knowledge.",
             "title": "Ready",
             "type": "boolean"
           },
@@ -2448,6 +2474,12 @@
             "default": 0,
             "description": "Files that finished without producing Knowledge (nothing to add).",
             "title": "Skipped",
+            "type": "integer"
+          },
+          "waiting_for_ai": {
+            "default": 0,
+            "description": "Files waiting for AI processing to be enabled.",
+            "title": "Waiting For Ai",
             "type": "integer"
           }
         },
@@ -8314,6 +8346,17 @@
             },
             "title": "Skipped",
             "type": "array"
+          },
+          "triage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TriageOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the flags asked about were chosen, when Beakr judged them: it reads more open flags than an interview can ask about and keeps the ones a person's answer would settle. Null when the judgment did not run (it is off for the organization, you named the flags, or there was nothing to choose between)."
           }
         },
         "required": [
@@ -13692,7 +13735,7 @@
           },
           "ready": {
             "default": true,
-            "description": "True when nothing is queued or running for Knowledge.",
+            "description": "True when nothing is queued, running, or waiting for AI for Knowledge.",
             "title": "Ready",
             "type": "boolean"
           },
@@ -13700,6 +13743,12 @@
             "default": 0,
             "description": "Files being added to Knowledge right now.",
             "title": "Running",
+            "type": "integer"
+          },
+          "waiting_for_ai": {
+            "default": 0,
+            "description": "Files waiting for AI processing to be enabled.",
+            "title": "Waiting For Ai",
             "type": "integer"
           }
         },
@@ -14070,7 +14119,7 @@
         "type": "object"
       },
       "ProjectKnowledgeStatusResponse": {
-        "description": "A project's Knowledge status: coverage counts, readiness and the files that failed.\n\nCounts cover the files the caller can read. ``queued``, ``running``,\n``failed`` and ``incomplete`` break the coverage counts down further:\n``queued + running`` is ``syncing``, and ``failed`` and ``incomplete`` are\nparts of ``eligible``.",
+        "description": "A project's Knowledge status: coverage counts, readiness and the files that failed.\n\nCounts cover the files the caller can read. ``queued``, ``running``,\n``failed`` and ``incomplete`` break the coverage counts down further:\n``queued + running + waiting_for_ai`` is ``syncing``, and ``failed`` and ``incomplete`` are\nparts of ``eligible``.",
         "properties": {
           "eligible": {
             "default": 0,
@@ -14137,7 +14186,7 @@
           },
           "ready": {
             "default": true,
-            "description": "True when nothing is queued or running, so answers from this project's Knowledge reflect every file that will be added. Failed and incomplete files do not make it false; check `failed` and `incomplete`.",
+            "description": "True when nothing is queued, running, or waiting for AI, so answers from this project's Knowledge reflect every file that will be added. Failed and incomplete files do not make it false; check `failed` and `incomplete`.",
             "title": "Ready",
             "type": "boolean"
           },
@@ -14163,6 +14212,12 @@
             "default": 0,
             "description": "The total count.",
             "title": "Total",
+            "type": "integer"
+          },
+          "waiting_for_ai": {
+            "default": 0,
+            "description": "Files with recoverable Knowledge processing waiting for AI to be enabled. Included in syncing; these files may already have retained Knowledge.",
+            "title": "Waiting For Ai",
             "type": "integer"
           }
         },
@@ -15707,6 +15762,18 @@
             ],
             "description": "The flagged section, when it names one.",
             "title": "Section Id"
+          },
+          "triage_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One line on what an answer to this flag would settle, written when Beakr judged which flags were worth asking about (see `triage`). Null when it did not run.",
+            "title": "Triage Reason"
           },
           "written_by": {
             "description": "`model` when Beakr's model wrote the question, `template` when it was built from the flag because no model answer covered it.",
@@ -17717,6 +17784,18 @@
       "SkippedFlagOut": {
         "description": "A flag that was not asked about, and why.",
         "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the flag was left out, for the two reasons Beakr judges (`not_worth_asking`, `same_dispute_as_another`). Null for every other reason.",
+            "title": "Note"
+          },
           "proposal_id": {
             "description": "Id of the flag.",
             "format": "uuid",
@@ -17724,12 +17803,14 @@
             "type": "string"
           },
           "reason": {
-            "description": "`not_found` (no such flag in this project, or not visible to you), `not_open` (already resolved or dismissed), `not_a_review_flag` (another kind of proposal), `over_question_limit` (an open flag left out because the interview was full).",
+            "description": "`not_found` (no such flag in this project, or not visible to you), `not_open` (already resolved or dismissed), `not_a_review_flag` (another kind of proposal), `over_question_limit` (an open flag left out because the interview was full), `not_worth_asking` and `same_dispute_as_another` (Beakr judged this flag not worth a person's turn, or already covered by a question it did ask; `note` says why, and naming the flag in `proposal_ids` asks about it anyway).",
             "enum": [
               "not_found",
               "not_open",
               "not_a_review_flag",
-              "over_question_limit"
+              "over_question_limit",
+              "not_worth_asking",
+              "same_dispute_as_another"
             ],
             "title": "Reason",
             "type": "string"
@@ -20137,6 +20218,37 @@
           "matched"
         ],
         "title": "TrackedItemsPage",
+        "type": "object"
+      },
+      "TriageOut": {
+        "description": "Beakr's judgment of which open flags were worth asking about.",
+        "properties": {
+          "asked": {
+            "description": "Flags a question was written for.",
+            "title": "Asked",
+            "type": "integer"
+          },
+          "considered": {
+            "description": "Open flags read and judged, which is more than one interview can ask.",
+            "title": "Considered",
+            "type": "integer"
+          },
+          "judged_by": {
+            "description": "`model` when the judgment chose the questions, `recency` when it was unavailable and the newest flags were asked about, as they always were.",
+            "enum": [
+              "model",
+              "recency"
+            ],
+            "title": "Judged By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "judged_by",
+          "considered",
+          "asked"
+        ],
+        "title": "TriageOut",
         "type": "object"
       },
       "UnlistedCardType": {
@@ -29798,7 +29910,8 @@
                       "suggest_parent",
                       "help",
                       "query",
-                      "orient"
+                      "orient",
+                      "find"
                     ],
                     "type": "string"
                   },
@@ -29953,9 +30066,21 @@
                     "description": "log, proposals: a parent session id, exactly (a swarm's workers).",
                     "type": "string"
                   },
+                  "per_card": {
+                    "description": "find: the most facts from one card per need (default 3, at most 12).",
+                    "type": "integer"
+                  },
                   "prefix": {
                     "description": "Title prefix (for completions).",
                     "type": "string"
+                  },
+                  "queries": {
+                    "description": "find: what you need, in plain words, up to 8 needs in one call (or `query` for one). Each is answered on its own.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "type": "array"
                   },
                   "query": {
                     "description": "For grep: the pattern. text mode matches a literal case-insensitive SUBSTRING, so a distinctive term or exact phrase hits and a natural-language question does not; regex mode is POSIX and matches per line, so `^` and `$` anchor to line starts and ends. For sections: the semantic query. For rows: words across cells, not meaning.",

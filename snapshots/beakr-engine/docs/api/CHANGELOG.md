@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=fe855ee1211d3dc9a537ed3503cfaa2bbc72be027a7605271a3a9438a37d269e changelog sha256=f3a413802d4693dee839ee8ef8b3894d57cc745c6991acf01f38cda2a575e2d5 -->
+<!-- contract-stamp: public-openapi sha256=57c3e645b980dd28dc7f08e56b59569763064021840c68b3e89d95e0f889cab0 changelog sha256=a7bab7aa1e61920ac8c686537754a4a7d5277b9ef6bde75e1d84aa1743873f07 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -26,6 +26,34 @@ The first public version.
   - `invitations:respond`: see the invitations sent to you (each with an
     `accept_url` where you accept it in the browser), and decline one.
   The `scopes` list of `POST /v1/me/api-keys` now accepts up to 27 entries.
+- `POST /v1/knowledge/wiki/command`: new read command `find`. Send `queries`,
+  up to 8 things you need in plain words, or `query` for one. The reply lists
+  the facts that answer each, best first and one per line: the card and line
+  it comes from, the field and value, its date and source, whether a source
+  disputes it, and other values the card records for that field. `limit` sets
+  the facts per need (default 18, at most 60) and `per_card` the facts from one
+  card (default 3, at most 12). With `page`, only that card is read. Use `grep`
+  for an exact id or phrase and `sections` for a whole passage.
+- File responses from `GET /v1/artifacts`, `GET /v1/artifacts/{artifact_id}`,
+  and `GET /v1/artifacts/{artifact_id}/knowledge` can report
+  `knowledge_status: "waiting_for_ai"`. The saved source will be retried
+  automatically after its applicable AI restrictions are removed.
+- File responses expose `knowledge_present` independently of the latest
+  processing attempt. Existing Knowledge remains present while an update waits
+  for AI. Project Knowledge summaries include `waiting_for_ai` within `syncing`
+  and remain not ready until waiting work settles. `knowledge_present: null`
+  means presence information is unavailable, not that Knowledge is absent.
+  Retained Knowledge may include partial writes or an earlier source version;
+  a file counted in `waiting_for_ai` can still have this existing Knowledge.
+- `GET /v1/bulk/{batch_id}/status` reports `waiting_for_ai` for policy-blocked
+  indexing and includes waiting Knowledge compilation in its readiness summary.
+  Status follows the newest attempt for the current source version, so automatic
+  recovery clears the previous attempt’s error. Ordinary cancelled attempts are
+  terminal and report error code `cancelled`.
+- AI operations can return `403` with error code `ai_disabled` while an
+  organization, administrator, or personal restriction blocks processing.
+  Existing files remain available. After restrictions are removed, start a new
+  request; a cancelled attempt does not resume automatically.
 
 - `POST /v1/knowledge/research` with `mode: "list"`, `"evidence"` or
   `"challenge"`:
@@ -349,6 +377,19 @@ The first public version.
   `status.changed_since_cited` are unchanged. A write still drops
   `(unverified)`, `(paraphrase)` and `(human asserted)` pasted after a
   citation.
+- An interview drafted from a project's review flags
+  (`POST /v1/projects/{project_id}/interviews/from-reviews`) can be drafted
+  from the flags an answer would settle rather than the newest ones. Where it
+  is turned on for your organization, Beakr reads more open flags than the
+  interview can ask about and keeps the ones worth a person's time. New
+  response field `triage` (`judged_by`, `considered`, `asked`), null when the
+  judgment did not run; each question carries `triage_reason`, one line on what
+  an answer to it would settle; and `skipped[]` has two new reasons,
+  `not_worth_asking` and `same_dispute_as_another` (another question already
+  covers that disagreement), each with the new `note` saying why. Naming flags
+  in `proposal_ids` asks about them whatever the judgment would say, and
+  `max_questions` still caps the questions. Clients that ignore the new fields
+  are unaffected.
 - An interview drafted from a project's review flags
   (`POST /v1/projects/{project_id}/interviews/from-reviews`) no longer has its
   transcript compiled into Knowledge when it finishes. The transcript is kept
