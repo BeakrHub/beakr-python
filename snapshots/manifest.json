@@ -2,7 +2,7 @@
   "sources": {
     "beakr-engine": {
       "repository": "BeakrHub/beakr-engine",
-      "commit": "ab6aa04c37028cc9e1d6d31f9923dd7fa2a0543a",
+      "commit": "e3b9ca040f07fd01e2b1d4e91086cd91bbe7fafe",
       "uncommitted_changes": false,
       "files": {
         "beakr/api/public/compat.py": "sha256:1b89503c00b6e5451ff3ad02e8e8b8016d4dd0a5f9220717d1649d52e6deb7ee",
