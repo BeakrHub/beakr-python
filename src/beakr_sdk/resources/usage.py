@@ -20,10 +20,17 @@ def _group_by(group_by: str | Sequence[str]) -> str:
 
 
 def _when(value: str | date | datetime | None, *, end: bool = False) -> str | None:
-    """An ISO bound. A plain ``date`` as ``end`` includes that day (the API's ``to`` is
-    exclusive); a naive ``datetime`` is read as UTC."""
-    if value is None or isinstance(value, str):
-        return value
+    """An ISO bound. A day as ``end`` (a ``date``, or a ``YYYY-MM-DD`` string)
+    includes that day, since the API's ``to`` is exclusive; a naive time is UTC."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        if not end or len(value) != 10:
+            return value
+        try:
+            value = date.fromisoformat(value)
+        except ValueError:
+            return value
     if end and not isinstance(value, datetime):
         return (value + timedelta(days=1)).isoformat()
     return value.isoformat()
@@ -39,8 +46,8 @@ class Usage(Resource[M]):
     ``cost_usd``. ``scope="org"`` reports everyone (organization admins).
 
     ``start`` and ``end`` take a ``date``, a ``datetime`` (naive means UTC) or an
-    ISO string; the window is whole UTC days, and an ``end`` given as a ``date``
-    includes that day.
+    ISO string; the window is whole UTC days, and an ``end`` given as a day (a
+    ``date`` or ``"2026-12-07"``) includes that day.
     """
 
     def _call(
