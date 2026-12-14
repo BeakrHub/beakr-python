@@ -60,3 +60,17 @@ def test_export_csv_returns_the_text():
         text = _client().usage.export_csv(group_by="user", scope="org")
     assert text == body
     assert route.calls[0].request.url.params["format"] == "csv"
+
+
+def test_an_end_date_includes_its_day():
+    from datetime import date
+
+    with respx.mock(base_url=BASE) as router:
+        route = router.get("/v1/usage").mock(
+            return_value=httpx.Response(
+                200, json={"data": [], "next_cursor": None, "has_more": False, "total": {}}
+            )
+        )
+        _client().usage.report(start=date(2026, 12, 7), end=date(2026, 12, 7))
+    params = route.calls[0].request.url.params
+    assert (params["from"], params["to"]) == ("2026-12-07", "2026-12-08")
