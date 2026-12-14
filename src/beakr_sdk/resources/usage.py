@@ -28,9 +28,10 @@ def _when(value: str | date | datetime | None, *, end: bool = False) -> str | No
         if not end or len(value) != 10:
             return value
         try:
-            value = date.fromisoformat(value)
+            day = date.fromisoformat(value)
         except ValueError:
             return value
+        return (day + timedelta(days=1)).isoformat()
     if end and not isinstance(value, datetime):
         return (value + timedelta(days=1)).isoformat()
     return value.isoformat()
