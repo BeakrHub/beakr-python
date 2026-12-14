@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 import httpx
 import respx
@@ -28,7 +28,7 @@ def test_report_sends_the_dimensions_comma_separated_and_the_window():
         client = _client()
         client.usage.report(
             group_by=["user", "project", "day"],
-            start=datetime(2026, 12, 1, tzinfo=UTC),
+            start=datetime(2026, 12, 1, tzinfo=timezone.utc),
             scope="org",
             project_id="p1",
         )
