@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=79e23b0bbf2ea14da1f398055c9adb0fda9c87d7015b106cb4f13d004a35855f changelog sha256=6e56f7cb1cd7501b07100274d5c3c557bb5b60662dc363fcdfb5f488d6b8b9d7 -->
+<!-- contract-stamp: public-openapi sha256=4a1d33b9bf1c4f6038d107afa21ba4716364d7d1f3068ba25cf2cb8dfa8b6db7 changelog sha256=00f09fc4cad58beaa53d17555ede3b4b40fdcaa1ffc4ae7f02f01917647c06bc -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -29,6 +29,151 @@ The first public version.
   are revoked. A key that reaches more projects than the one that opened the
   session is refused with `403 session_opened_by_another_key`; start a new
   session.
+- `POST /v1/knowledge/research` with `mode: "list"`, `"evidence"` or
+  `"challenge"`:
+  - List and evidence now follow Knowledge links one step, both ways, from
+    every card the screen keeps; links from the entities the question names are
+    also read both ways, and a named entity no card has exactly is looked up by
+    title. The screen and the source check
+    see each card's links, so a criterion about how an item relates to another
+    record (included in a package, reported by a review) is met by the link
+    when the item's own source does not say it. An evidence row that relied on
+    a link carries it in the new `via_links`.
+  - The screen is shown the Facts rows that mention the question, not a card's
+    first rows, and the source check reads the card's document whose name and
+    cited passages best match the question; when it does not fit and the card
+    has another readable document, that one is checked too.
+  - New response fields: `stages` (the count at each step, from searches to
+    sources checked and rows not shown), `rejected` (evidence: the cards whose
+    source was read and judged not to fit, with the reason) and
+    `research_set_id`.
+  - New request fields `research_set_id` and `offset`: a later list or evidence
+    call continues from a set without searching again. With `mode: "evidence"`
+    it checks the sources of the set's cards not checked yet; with
+    `mode: "list"` it returns the set's cards from `offset`. `query` may be left
+    out then. Sets are kept 24 hours for the person who made them; an unknown
+    or expired one is 404 `research_set_not_found` and is not charged. Misuse
+    is refused with `research_set_needs_mode`, `invalid_research_set_id`,
+    `offset_needs_research_set`, `invalid_offset` or `offset_not_read_by_mode`.
+  - `mode: "challenge"`: a Facts row giving the claim's attribute for a
+    different condition, subgroup, population, version or time is listed apart,
+    as `stance: "qualified"` with its `condition`, instead of against the claim.
+
+- `POST /v1/knowledge/research` with `mode: "evidence"`: a card whose sources
+  are connected items (a Slack channel, a calendar event, meeting notes) is now
+  checked too. Beakr does not keep a connected item's text, so the check reads
+  the passages the card cites from one such item (the source's own words, at
+  most 12), where it used to skip the card as having no readable text. Such a
+  row has the item as `source_name`, cites the card's own citation of the
+  passage, and `quote_verified` still means the quote occurs in the text that
+  was read. `answer` says how many rows rest on a connected item, `checked`
+  counts documents and connected items apart, and `not_checked` names those
+  rows and says that only the cited passages were read, not the whole item. A
+  connected item is read only through a project of the run that tracks it. No
+  field was added or removed.
+- `POST /v1/knowledge/research`: the new optional `mode` does the search work
+  for a question whose answer is a list of items, in one call. It runs many
+  narrow searches over Knowledge, follows links from the entities the question
+  names (up to 3,000 linked cards each) and screens every candidate card, first
+  on its title and then on its facts. `mode: "list"`
+  returns the cards that could fit as rows within about 75 seconds, with no
+  source read; `mode: "evidence"` also reads each kept card's source document
+  and returns one row per source that fits, with what the source says and one
+  sentence quoted from it (up to 150 seconds). The rows are a table in `answer`
+  and `text` and objects in the new `evidence` field (`title`, `page_id`,
+  `page_type`, `fits`, `citation_key`; a list row adds `sources`, an evidence
+  row adds `source_name`, `finding`, `quote` and `quote_verified`).
+  `quote_verified` is false, and `quote` empty, when the quoted sentence does
+  not occur in the source text that was read. `checked`, `not_checked` and
+  `stopped_early` say what was searched, screened and read and what was not;
+  the list may be incomplete. `engine` is `research_list` or
+  `research_evidence`. `mode` cannot be sent with `quick` (422
+  `mode_conflicts_with_quick`), an unknown value is 422 `invalid_mode`, and an
+  organization without the feature gets 422 `mode_unavailable`. A request
+  without `mode` is unchanged, and a `mode` call uses one research credit like
+  any other.
+- `POST /v1/knowledge/research`: with `mode`, the new optional `have` is a list
+  of what the caller already has (card titles or page ids, and source file
+  names; at most 500 entries of 300 characters). A card named there, or resting
+  on a source named there, is left out of the rows and counted in `checked`, so
+  the call returns what the caller has not seen. Names are matched exactly,
+  ignoring case. In `evidence` no source is read for a card named there, and a
+  source file named there is not checked and does not count toward the limit
+  on sources checked. A malformed list is 422 `invalid_have`, and `have`
+  without `mode` is 422 `have_needs_mode`. A long `have` is not repeated in the
+  reply's `next_calls`.
+- `POST /v1/knowledge/research` with `mode`: an `evidence` row whose card holds a
+  Facts value a source disputes carries `disputed`, a list of `Field: value`
+  (at most four), and `answer` names those cards after the table. A row with no
+  disputed value has no `disputed` key.
+- `POST /v1/knowledge/research` with `mode: "challenge"`: when the card records
+  that a source contradicts the row that states the claim, the row that source
+  backs is now always listed `against`, with the new `stance_from` on that
+  `evidence` row: `card_record` when the row, read on its own, was not judged
+  to oppose the claim (it then has no `quote`), or `reading_and_card_record`
+  when it was. `stance_from` is absent on a row whose stance comes from reading
+  it alone. `checked` and `answer` say how many rows are listed on the card's
+  record. A claim that names a row's attribute in its own words is now checked
+  against that attribute's rows even when the claim does not quote a value
+  word for word.
+- `POST /v1/knowledge/research`: `mode` has a third value, `challenge`, for
+  checking a claim. Send the claim as `query` (name its card by title and state
+  the value as the card writes it). The reply lists the Facts rows that state
+  the claim and the ones that give a different value for the same attribute,
+  newest first, within about 30 seconds; it lists both sides and does not
+  decide between them. Each `evidence` row carries `stance` (`for` or
+  `against`), `on_claim_card` (false for a row on another card the search
+  found, which may concern a different subject), `field`, `value`, `date` when
+  the row is dated, `source_name` and `quote` when the card records them, and
+  `citation_key`. The new `contradiction_flags` lists the open contradiction
+  flags on the claim's card (`title`, `page_id`, `reason`) that the caller may
+  see. Only Facts rows are judged and no source document is opened;
+  `not_checked` says so. `engine` is `research_challenge`. `have` is not read
+  by this mode (422 `have_not_read_by_mode`), and an organization without the
+  feature gets 422 `mode_unavailable`.
+- Review flags have one more kind, `notable`: a result worth a second look that
+  asks for no decision (the wiki compiler raises it when an organization has the
+  feature). It is returned wherever a flag's `kind` is: the `kind` of a review
+  flag and the `flags` of a research row. Review interviews never ask about a
+  notable flag, and its `conflict_kind` is `review`.
+- `POST /v1/knowledge/research` with `mode`: a row in `evidence` whose card has open
+  review flags carries `flags`, a list of `{kind, reason}` (at most four, oldest
+  first). `kind` is `contradiction`, `unverifiable`, `likely_error`, `ambiguity`,
+  `review` for an older flag that names none, or a kind added later. Filter rows
+  on `kind` to read the result as a view, for example the cards a question
+  reaches that carry a contradiction. A card with no open flag has no `flags` key.
+- `POST /v1/knowledge/wiki/command`, commands `log` and `proposals`: new options
+  `run` (the run a write recorded, matched exactly) and `parent_session` (writes
+  whose session runs under this full session id, matched exactly), and `session`
+  is now declared: a full session id, the short label as printed (a prefix, or
+  the last 8 hex characters of a UUIDv7 id), or `current`. `since` and `until`
+  also take a span back from now (`24h`, `7d`, `2w`). `via` matches every
+  spelling of a known agent (`claude_code`, `claude-code`, `Claude Code`).
+  Command `log` takes `view: "sessions"`: one line per person, agent and
+  session, with its first and last write, its applied and pending changes, the
+  projects it wrote to and its parent session, newest first. Attribution lines
+  print the whole session id and name how the write came ("via Beakr CLI",
+  "via Connector", "via SDK", "via API key").
+- `POST /v1/runs`: a new `client_context.dashboard_selection` names the
+  dashboard widgets a message is about: `{canvas_id, dashboard?, widgets:
+  [{widget_id, title?, type?}]}`, on one dashboard. The agent treats them as what
+  "this" means in the message. Widgets past the first 10, repeated ones and ones
+  without a usable `widget_id` are ignored, and a `canvas_id` that is not a UUID
+  makes the whole selection ignored; neither is an error.
+  `GET /v1/threads/{thread_id}`: a user message sent with one carries the new
+  `dashboard_selection` field (the dashboard's `canvas_id` and title, and each
+  widget's `widget_id`, `title` and `type`); it is null on every other message.
+- `POST /v1/knowledge/wiki/command`, command `rows`: new options
+  `changed_since` (`YYYY-MM-DD`) and `change` (`added`, `ended` or `any`, the
+  default). With `changed_since`, `rows` returns only the rows that changed on
+  their cards on or after that day: rows that first appeared there (`added`), or
+  rows whose When gained an end or, on facts, that a newer value replaced
+  (`ended`). Each returned row carries a `change` column saying how it changed.
+  The options combine with every other `rows` filter. `change: ended` is refused
+  on `table: findings`, and `changed_since` is refused with `view: fields`,
+  `view: groups` and `view: conflicts`. Rows already on a card before this
+  release are not reported as added. When the scope's rows index is not ready,
+  `changed_since` returns the error code `index_unavailable`; retry shortly.
 - `POST /v1/knowledge/wiki/command`, command `links`: `direction` takes the
   new value `both`, which lists the first page of links into the page and then
   of links from it (`offset` is refused with `both`; page one direction at a
