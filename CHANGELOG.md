@@ -38,6 +38,25 @@ Each release lists the public API changes it supports, taken from the API change
   every page; `format=csv` answers every row as a CSV file. Needs the
   `usage:read` scope. Page views count each page once per person, key and UTC
   day; reads are counted from this release on.
+- **Changed: an interview link to a member is theirs by default.** When the
+  participant of `POST /v1/projects/{project_id}/interviews/from-reviews` or the
+  recipient of `POST /v1/interview/links` is an active member of your
+  organization other than you (by `user_id`, or an `email` that is a member's
+  login email), the link now opens only for them, once they sign in to Beakr,
+  and they get a Beakr notification with it; the interview and its answers are
+  recorded as theirs. Before, such a link opened for anyone holding it. Set
+  `participant.members_only` or `recipient.members_only` to `false` to keep a
+  link anyone holding it can open; `true` still requires a member. A person
+  who is not an active member (outside your organization, suspended, or a
+  guest) gets a link anyone holding it can open, as before.
+  - A members-only link is taken by the first of its members to start the
+    interview or send a file, not the first to open the page; another member
+    who only opened it can still take it until then, and afterwards answers
+    403 `link_taken`.
+  - Answers on review flags (`interview_answers` on
+    `GET /v1/knowledge/wiki/proposals/{proposal_id}`) carry `answered_by_verified`:
+    `true` when the member signed in, `false` when `answered_by` is only the
+    name and email the sender gave.
 - Members-only interview links. A link anyone holding it can open is unchanged;
   a link can now instead open only for named members of your organization, once
   they sign in to Beakr, and its interview and answers are recorded as theirs:

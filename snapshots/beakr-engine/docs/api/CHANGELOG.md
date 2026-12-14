@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=7527140a3efb3d394f419fa24041d3bbd4c0cd528bab3891b19c5f88b6f67004 changelog sha256=84571c39d56efb68b597e7ff45d23d94301d697a7eb3975c23cc9fa15955a89c -->
+<!-- contract-stamp: public-openapi sha256=e71bc74031ca45efac7e8a748b7140dd5678c144b214b5e20f5f7739668780ae changelog sha256=d8ac5662afd44edd2240e17d49b25657dd5a5f718aa7664a9f0aebd69e8dd5df -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -48,6 +48,25 @@ The first public version.
   `usage:read` scope. Page views count each page once per person, key and UTC
   day; reads are counted from this release on.
 
+- **Changed: an interview link to a member is theirs by default.** When the
+  participant of `POST /v1/projects/{project_id}/interviews/from-reviews` or the
+  recipient of `POST /v1/interview/links` is an active member of your
+  organization other than you (by `user_id`, or an `email` that is a member's
+  login email), the link now opens only for them, once they sign in to Beakr,
+  and they get a Beakr notification with it; the interview and its answers are
+  recorded as theirs. Before, such a link opened for anyone holding it. Set
+  `participant.members_only` or `recipient.members_only` to `false` to keep a
+  link anyone holding it can open; `true` still requires a member. A person
+  who is not an active member (outside your organization, suspended, or a
+  guest) gets a link anyone holding it can open, as before.
+  - A members-only link is taken by the first of its members to start the
+    interview or send a file, not the first to open the page; another member
+    who only opened it can still take it until then, and afterwards answers
+    403 `link_taken`.
+  - Answers on review flags (`interview_answers` on
+    `GET /v1/knowledge/wiki/proposals/{proposal_id}`) carry `answered_by_verified`:
+    `true` when the member signed in, `false` when `answered_by` is only the
+    name and email the sender gave.
 - Members-only interview links. A link anyone holding it can open is unchanged;
   a link can now instead open only for named members of your organization, once
   they sign in to Beakr, and its interview and answers are recorded as theirs:
