@@ -46,6 +46,7 @@ CORE_RESOURCES = {
     "runs",
     "skills",
     "threads",
+    "usage",
 }
 
 #: Resources over unlisted routes only: on the private client, never the public one.
@@ -65,7 +66,6 @@ UNLISTED_RESOURCES = {
     "sharing",
     "templates",
     "trace",
-    "usage",
     "workflows",
 }
 

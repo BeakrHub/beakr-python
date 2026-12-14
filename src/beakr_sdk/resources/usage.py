@@ -1,0 +1,128 @@
+"""Usage by person, project, model, day and key (``GET /v1/usage``)."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import replace
+from datetime import date, datetime
+from typing import Any, Literal
+
+from beakr_sdk._generated import operations as ops
+from beakr_sdk._resource import M
+from beakr_sdk.resources._base import Resource
+
+#: The dimensions ``group_by`` combines.
+Dimension = Literal["user", "project", "model", "day", "key"]
+
+
+def _group_by(group_by: str | Sequence[str]) -> str:
+    return group_by if isinstance(group_by, str) else ",".join(group_by)
+
+
+def _when(value: str | date | datetime | None) -> str | None:
+    if value is None or isinstance(value, str):
+        return value
+    return value.isoformat()
+
+
+class Usage(Resource[M]):
+    """Who used Beakr, where and how much: reads, Knowledge writes, model calls and cost.
+
+    Each row is one combination of the ``group_by`` dimensions (``user``,
+    ``project``, ``model``, ``day``, ``key``; several together, as
+    ``["user", "project", "day"]`` or ``"user,project,day"``) with
+    ``active_users``, ``reads``, ``writes``, ``calls``, ``tokens`` and
+    ``cost_usd``. ``scope="org"`` reports everyone (organization admins).
+    """
+
+    def _call(
+        self,
+        *,
+        group_by: str | Sequence[str],
+        start: str | date | datetime | None,
+        end: str | date | datetime | None,
+        scope: Literal["self", "org"] | None,
+        project_id: str | None,
+        format: Literal["json", "csv"] | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+    ) -> Any:
+        return ops.build_usage_get_usage(
+            group_by=_group_by(group_by),
+            from_=_when(start),
+            to=_when(end),
+            scope=scope,
+            project_id=project_id,
+            format=format,
+            limit=limit,
+            cursor=cursor,
+        )
+
+    def report(
+        self,
+        *,
+        group_by: str | Sequence[str] = "day",
+        start: str | date | datetime | None = None,
+        end: str | date | datetime | None = None,
+        scope: Literal["self", "org"] | None = None,
+        project_id: str | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+    ) -> Any:
+        """One page of rows, with ``total`` over the whole window (default the last 30 days)."""
+        return self._run(
+            self._call(
+                group_by=group_by,
+                start=start,
+                end=end,
+                scope=scope,
+                project_id=project_id,
+                limit=limit,
+                cursor=cursor,
+            )
+        )
+
+    def rows(
+        self,
+        *,
+        group_by: str | Sequence[str] = "day",
+        start: str | date | datetime | None = None,
+        end: str | date | datetime | None = None,
+        scope: Literal["self", "org"] | None = None,
+        project_id: str | None = None,
+        page_size: int | None = None,
+    ) -> Any:
+        """Every row, following the cursor (an iterator; async on ``AsyncBeakr``)."""
+        return self._iter(
+            self._call(
+                group_by=group_by,
+                start=start,
+                end=end,
+                scope=scope,
+                project_id=project_id,
+                limit=page_size,
+            )
+        )
+
+    def export_csv(
+        self,
+        *,
+        group_by: str | Sequence[str] = "day",
+        start: str | date | datetime | None = None,
+        end: str | date | datetime | None = None,
+        scope: Literal["self", "org"] | None = None,
+        project_id: str | None = None,
+    ) -> Any:
+        """Every row as CSV text (``format=csv``), one line per row after a header."""
+        call = self._call(
+            group_by=group_by,
+            start=start,
+            end=end,
+            scope=scope,
+            project_id=project_id,
+            format="csv",
+        )
+        return self._run(replace(call, response="text"))
+
+
+__all__ = ["Dimension", "Usage"]
