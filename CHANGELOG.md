@@ -20,6 +20,21 @@ Each release lists the public API changes it supports, taken from the API change
   are revoked. A key that reaches more projects than the one that opened the
   session is refused with `403 session_opened_by_another_key`; start a new
   session.
+- `GET /v1/usage` is documented: usage by person, project, model, day and key.
+  `group_by` takes several dimensions, comma-separated (`user,project,day`).
+  Each row holds `active_users`; `reads` (`searches`, `page_views`,
+  `research_runs`); `writes` (`proposals`, `facts_added`, `accepts`, `edits`);
+  and the model `calls`, `tokens` and `cost_usd` credited to the people in it,
+  including Ask turns in the web app and work a person started, such as a
+  compile of a file they uploaded. Rows grouped by `user` carry `user_name` and
+  `user_email`, by `project` `project_name`. `project_id` limits the report to
+  one project, and a key limited to projects sees usage in those projects
+  only. `scope=org` (organization admins) reports everyone. The window is whole
+  UTC days (`from` rounded down, `to` up). Rows now come a page at a time
+  (`cursor`, `limit`, default 50; `next_cursor`, `has_more`), and `total` covers
+  every page; `format=csv` answers every row as a CSV file. Needs the
+  `usage:read` scope. Page views count each page once per person, key and UTC
+  day; reads are counted from this release on.
 - `POST /v1/knowledge/research` with `mode: "list"`, `"evidence"` or
   `"challenge"`:
   - List and evidence now follow Knowledge links one step, both ways, from
@@ -188,6 +203,11 @@ Each release lists the public API changes it supports, taken from the API change
   projects than the key that opened it. Start a new session.
 - The tracked-items docs list `read_failed`: Beakr could not read the item
   from its source.
+- `client.usage` (sync and async): `report(group_by=..., start=, end=, scope=,
+  project_id=, limit=, cursor=)` returns one page of `GET /v1/usage`, with
+  `group_by` a list of dimensions or a comma-separated string; `rows(...)`
+  iterates every row (200 a page by default); `export_csv(...)` returns the rows
+  as CSV text.
 
 ## beakr-sdk 0.5.0 (2026-11-26)
 

@@ -411,6 +411,7 @@ MAPPING: list[tuple[str, Callable[[Beakr], Any]]] = [
     ("POST /v1/me/skills/proposals/{}/accept", lambda c: c.skills.proposals.accept("sp1")),
     ("POST /v1/me/skills/proposals/{}/dismiss", lambda c: c.skills.proposals.dismiss("sp1")),
     ("GET /v1/labels", lambda c: c.labels.list()),
+    ("GET /v1/usage", lambda c: c.usage.report(group_by=["user", "project", "day"], scope="org")),
     ("POST /v1/labels", lambda c: c.labels.create("Grants")),
     ("DELETE /v1/labels/{}", lambda c: c.labels.delete("lb1")),
     ("GET /v1/labels/{}", lambda c: c.labels.get("lb1")),
