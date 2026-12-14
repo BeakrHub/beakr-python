@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=12768db163d44177611682dd2480ae308f34b14e1fa82bb1baf990a675e6f6db changelog sha256=358d3d916b27bf4bf2613e3b2c9bf42dcf17eb08f0944c41f2c312c297ee5c3f -->
+<!-- contract-stamp: public-openapi sha256=a2f2502cd0f87daa27d1467dfa65fe8bc2cfd34a67d90e2d0fce7dd7863c74f2 changelog sha256=a91f947ca01065d1f1873bcfb1f69175f8ff06503e595bc5be4cb26fa0f3a656 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -32,6 +32,26 @@ The first public version.
   `usage:read` scope. Page views count each page once per person, key and UTC
   day; reads are counted from this release on.
 
+- Members-only interview links. A link anyone holding it can open is unchanged;
+  a link can now instead open only for named members of your organization, once
+  they sign in to Beakr, and its interview and answers are recorded as theirs:
+  - `POST /v1/interview/sendables/{sendable_id}/links`: new `members`, up to 20
+    members, each a `user_id` or an `email` that is a member's login email. A
+    person who is not an active member answers 404 `member_not_found`.
+  - `POST /v1/interview/links`: new `recipient.user_id` and
+    `recipient.members_only`, which limits the link to that recipient; the
+    response says `members_only`.
+  - `POST /v1/projects/{project_id}/interviews/from-reviews`: new
+    `participant.members_only` for a participant given by `user_id` or `email`;
+    `link.members_only` in the response.
+  - `GET /v1/interview/sendables` (each link) and
+    `GET /v1/interview/sendables/links/{link_id}/result`: new `members_only`,
+    `members` and `taken_by`, the member who signed in and took the link.
+  - Answers a members-only link lands on review flags
+    (`interview_answers` on `GET /v1/knowledge/wiki/proposals/{proposal_id}`)
+    name that member in `answered_by` and carry their `answered_by_user_id`; on
+    a link anyone can open, `answered_by` stays the link's label and
+    `answered_by_user_id` is null.
 - `POST /v1/knowledge/wiki/command`: new read command `find`. Send `queries`,
   up to 8 things you need in plain words, or `query` for one. The reply lists
   the facts that answer each, best first and one per line: the card and line
