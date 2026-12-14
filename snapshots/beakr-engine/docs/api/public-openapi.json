@@ -23251,6 +23251,343 @@
         "title": "UploadedPartOut",
         "type": "object"
       },
+      "UsageReads": {
+        "properties": {
+          "page_views": {
+            "description": "Knowledge pages opened, in the web app or with `cat`. A page one person opens several times in a UTC day with one key (or in the web app) counts once.",
+            "title": "Page Views",
+            "type": "integer"
+          },
+          "research_runs": {
+            "description": "Research runs (`research`), in any mode.",
+            "title": "Research Runs",
+            "type": "integer"
+          },
+          "searches": {
+            "description": "Knowledge searches: `knowledge_base` `sections`, `grep`, `rows`, `query` and `completions` calls, from Ask and from agents.",
+            "title": "Searches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "searches",
+          "page_views",
+          "research_runs"
+        ],
+        "title": "UsageReads",
+        "type": "object"
+      },
+      "UsageReport": {
+        "properties": {
+          "data": {
+            "description": "One row per combination of the dimensions that has any usage.",
+            "items": {
+              "$ref": "#/components/schemas/UsageRow"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "dimensions": {
+            "description": "The dimensions grouped by, in order.",
+            "items": {
+              "enum": [
+                "user",
+                "project",
+                "model",
+                "day",
+                "key"
+              ],
+              "type": "string"
+            },
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "from": {
+            "description": "Start of the window (ISO 8601, UTC).",
+            "title": "From",
+            "type": "string"
+          },
+          "group_by": {
+            "description": "The dimensions grouped by, comma-separated.",
+            "title": "Group By",
+            "type": "string"
+          },
+          "has_more": {
+            "description": "True when more rows follow this page.",
+            "examples": [
+              false
+            ],
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pass as `cursor` for the next page of rows; null on the last page.",
+            "examples": [
+              null
+            ],
+            "title": "Next Cursor"
+          },
+          "scope": {
+            "description": "`self`: the caller's own usage. `org`: everyone's in the organization.",
+            "enum": [
+              "self",
+              "org"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "to": {
+            "description": "End of the window (ISO 8601, UTC).",
+            "title": "To",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/UsageTotals",
+            "description": "The whole window's totals, over every page."
+          }
+        },
+        "required": [
+          "group_by",
+          "dimensions",
+          "from",
+          "to",
+          "scope",
+          "data",
+          "has_more",
+          "total"
+        ],
+        "title": "UsageReport",
+        "type": "object"
+      },
+      "UsageRow": {
+        "properties": {
+          "active_users": {
+            "description": "People (and service accounts) with any read, write or model call here.",
+            "title": "Active Users",
+            "type": "integer"
+          },
+          "calls": {
+            "description": "Model calls.",
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "description": "Model cost in US dollars, at Beakr's model prices.",
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`day` grouping: the UTC day, `YYYY-MM-DD`.",
+            "title": "Day"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`key` grouping: the API key or token the usage came with. Null in a web session, for accepts and edits, and for background work no key started.",
+            "title": "Key"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`model` grouping: the model id. Null for reads and writes, which use none.",
+            "title": "Model"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`project` grouping: the project id. Null for usage in no single project (a search across projects, organization-wide work).",
+            "title": "Project"
+          },
+          "project_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`project` grouping: the project's name.",
+            "title": "Project Name"
+          },
+          "reads": {
+            "$ref": "#/components/schemas/UsageReads",
+            "description": "Reads, by kind."
+          },
+          "tokens": {
+            "description": "Model tokens, input and output together.",
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`user` grouping: the person's (or service account's) user id. Null for work Beakr did on its own.",
+            "title": "User"
+          },
+          "user_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`user` grouping: the person's email.",
+            "title": "User Email"
+          },
+          "user_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`user` grouping: the person's name.",
+            "title": "User Name"
+          },
+          "writes": {
+            "$ref": "#/components/schemas/UsageWrites",
+            "description": "Knowledge writes, by kind."
+          }
+        },
+        "required": [
+          "active_users",
+          "reads",
+          "writes",
+          "calls",
+          "tokens",
+          "cost_usd"
+        ],
+        "title": "UsageRow",
+        "type": "object"
+      },
+      "UsageTotals": {
+        "properties": {
+          "active_users": {
+            "description": "People (and service accounts) with any read, write or model call here.",
+            "title": "Active Users",
+            "type": "integer"
+          },
+          "calls": {
+            "description": "Model calls.",
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "description": "Model cost in US dollars, at Beakr's model prices.",
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "reads": {
+            "$ref": "#/components/schemas/UsageReads",
+            "description": "Reads, by kind."
+          },
+          "tokens": {
+            "description": "Model tokens, input and output together.",
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "writes": {
+            "$ref": "#/components/schemas/UsageWrites",
+            "description": "Knowledge writes, by kind."
+          }
+        },
+        "required": [
+          "active_users",
+          "reads",
+          "writes",
+          "calls",
+          "tokens",
+          "cost_usd"
+        ],
+        "title": "UsageTotals",
+        "type": "object"
+      },
+      "UsageWrites": {
+        "properties": {
+          "accepts": {
+            "description": "Proposals a person accepted, on the day accepted. Auto-approved proposals are not counted.",
+            "title": "Accepts",
+            "type": "integer"
+          },
+          "edits": {
+            "description": "Knowledge pages a person edited directly, not by proposal.",
+            "title": "Edits",
+            "type": "integer"
+          },
+          "facts_added": {
+            "description": "Of those proposals, `add_fact` rows that landed.",
+            "title": "Facts Added",
+            "type": "integer"
+          },
+          "proposals": {
+            "description": "Knowledge writes filed as proposals, landed or not, on the day filed.",
+            "title": "Proposals",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "proposals",
+          "facts_added",
+          "accepts",
+          "edits"
+        ],
+        "title": "UsageWrites",
+        "type": "object"
+      },
       "UserOut": {
         "description": "Serialized representation of a user record.\n\nAttributes:\n    id: Internal Beakr user identifier.\n    identity_name: Name of the external identity provider.\n    identity_id: Provider-issued identifier for the user.\n    primary_email: Primary email address used for authentication and contact.\n    display_name: Optional display name rendered in the UI.\n    is_site_admin: Whether user has site-wide admin privileges.\n    admission_status: pending | active | deactivated (access-code admission).\n    access_expires_at: When active access lapses; null means no deadline.\n    deactivated_at: When the account was switched off; null while usable.\n    deactivation_reason: Why it was switched off, so the client can say\n        whether an admin did it or the access window simply ran out.\n    updated_at: Timestamp of the most recent update to the user record.",
         "properties": {
@@ -45978,6 +46315,208 @@
         ],
         "x-beakr-scope": "uploads:write"
       }
+    },
+    "/v1/usage": {
+      "get": {
+        "description": "Usage by person, project, model, day or key.\n\nEach row is one combination of the `group_by` dimensions: the people active in\nit, their reads (searches, page views, research runs), their Knowledge writes\n(proposals, facts added, accepts, edits) and the model calls, tokens and cost\ncredited to them. A credential limited to projects sees usage in those\nprojects only. The window is whole UTC days. Rows come in dimension order, a\npage at a time; `total` is the whole window's, and every page of one report\nreads the window its first page did.",
+        "operationId": "get_usage_v1_usage_get",
+        "parameters": [
+          {
+            "description": "Dimensions to group by, comma-separated and combinable: `user`, `project`, `model`, `day`, `key` (for example `user,project,day`).",
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "description": "Dimensions to group by, comma-separated and combinable: `user`, `project`, `model`, `day`, `key` (for example `user,project,day`).",
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of the window (ISO 8601), rounded down to a UTC day; default 30 days ago.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of the window (ISO 8601), rounded down to a UTC day; default 30 days ago.",
+              "title": "From"
+            }
+          },
+          {
+            "description": "End of the window (ISO 8601), rounded up to a UTC day; default now. At most 92 days after `from`.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End of the window (ISO 8601), rounded up to a UTC day; default now. At most 92 days after `from`.",
+              "title": "To"
+            }
+          },
+          {
+            "description": "`self`: your own usage. `org`: everyone's, for organization admins.",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "self",
+              "description": "`self`: your own usage. `org`: everyone's, for organization admins.",
+              "enum": [
+                "self",
+                "org"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only usage in this project.",
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only usage in this project.",
+              "examples": [
+                "9d8e4c1a-6b2f-4a3e-8c7d-5e0f1a2b3c4d"
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "description": "`csv` answers every row as a CSV file instead of a page of JSON.",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "description": "`csv` answers every row as a CSV file instead of a page of JSON.",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous page's `next_cursor`.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from a previous page's `next_cursor`.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "Page size, 1 to 200.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "description": "Page size, 1 to 200.",
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageReport"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error: `error.details.errors` lists every failing field."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request was refused; `error.code` says why."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Server error; retry with backoff and quote `error.request_id` if it persists."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report usage by person and project",
+        "tags": [
+          "public",
+          "usage"
+        ],
+        "x-beakr-scope": "usage:read"
+      }
     }
   },
   "security": [
@@ -46020,6 +46559,11 @@
       "description": "Groups of people and projects, managed together.",
       "name": "labels",
       "x-displayName": "Labels"
+    },
+    {
+      "description": "Who used Beakr, where and how much: reads, writes, model calls and cost.",
+      "name": "usage",
+      "x-displayName": "Usage"
     },
     {
       "description": "Projects, their members and invitations.",
@@ -46111,7 +46655,8 @@
       "tags": [
         "organizations",
         "service-accounts",
-        "labels"
+        "labels",
+        "usage"
       ]
     },
     {

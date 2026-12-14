@@ -70,6 +70,7 @@ if TYPE_CHECKING:
     from beakr_sdk.resources.runs import Runs, Threads
     from beakr_sdk.resources.sessions import Sessions
     from beakr_sdk.resources.skills import Skills
+    from beakr_sdk.resources.usage import Usage
 
 
 class _LockAcquisition:
@@ -134,6 +135,7 @@ class AsyncBeakr(BaseClient):
     org: OrgAdmin[Async]
     external_users: ExternalUsers[Async]
     labels: Labels[Async]
+    usage: Usage[Async]
     end_user_tokens: EndUserTokens[Async]
     sessions: Sessions[Async]
     project_isolation: ProjectIsolation[Async]

@@ -31,6 +31,7 @@ from beakr_sdk.resources.projects import Projects
 from beakr_sdk.resources.runs import Runs, Threads
 from beakr_sdk.resources.sessions import Sessions
 from beakr_sdk.resources.skills import Skills
+from beakr_sdk.resources.usage import Usage
 
 __all__ = ["attach_resources"]
 
@@ -49,6 +50,8 @@ def attach_resources(client: Any) -> None:
     # and the short-lived tokens you mint for them.
     client.external_users = ExternalUsers(client)
     client.labels = Labels(client)
+    # Who used Beakr, where and how much (GET /v1/usage).
+    client.usage = Usage(client)
     client.end_user_tokens = EndUserTokens(client)
     # Agent sessions confined to the projects a person chooses.
     client.sessions = Sessions(client)

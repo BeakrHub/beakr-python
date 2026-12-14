@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=4a1d33b9bf1c4f6038d107afa21ba4716364d7d1f3068ba25cf2cb8dfa8b6db7 changelog sha256=00f09fc4cad58beaa53d17555ede3b4b40fdcaa1ffc4ae7f02f01917647c06bc -->
+<!-- contract-stamp: public-openapi sha256=be0bb57282549f0bb9ccc54628d532ae094ca76c0f10941cfc619f3db3209562 changelog sha256=65c0a1fc8f877b9aa1a5fae2376a32b68cced9a4e3f16aed41be98fbbf00b470 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -29,6 +29,21 @@ The first public version.
   are revoked. A key that reaches more projects than the one that opened the
   session is refused with `403 session_opened_by_another_key`; start a new
   session.
+- `GET /v1/usage` is documented: usage by person, project, model, day and key.
+  `group_by` takes several dimensions, comma-separated (`user,project,day`).
+  Each row holds `active_users`; `reads` (`searches`, `page_views`,
+  `research_runs`); `writes` (`proposals`, `facts_added`, `accepts`, `edits`);
+  and the model `calls`, `tokens` and `cost_usd` credited to the people in it,
+  including Ask turns in the web app and work a person started, such as a
+  compile of a file they uploaded. Rows grouped by `user` carry `user_name` and
+  `user_email`, by `project` `project_name`. `project_id` limits the report to
+  one project, and a key limited to projects sees usage in those projects
+  only. `scope=org` (organization admins) reports everyone. The window is whole
+  UTC days (`from` rounded down, `to` up). Rows now come a page at a time
+  (`cursor`, `limit`, default 50; `next_cursor`, `has_more`), and `total` covers
+  every page; `format=csv` answers every row as a CSV file. Needs the
+  `usage:read` scope. Page views count each page once per person, key and UTC
+  day; reads are counted from this release on.
 - `POST /v1/knowledge/research` with `mode: "list"`, `"evidence"` or
   `"challenge"`:
   - List and evidence now follow Knowledge links one step, both ways, from
