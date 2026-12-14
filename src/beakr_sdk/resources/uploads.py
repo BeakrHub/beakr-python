@@ -70,6 +70,8 @@ class Uploads(Resource[M]):
         artifact_id: str | None = None,
         authored_by: Authors | None = None,
         authored_at: str | None = None,
+        origin_url: str | None = None,
+        origin_title: str | None = None,
     ) -> Any:
         """Assemble the parts and create the file. Omit ``parts`` to use every part S3 holds.
 
@@ -77,7 +79,8 @@ class Uploads(Resource[M]):
         version of the file already at its path; ``"new"`` creates a separate file.
         ``written_by_agent`` marks the upload as an agent's work. ``artifact_id``
         adds the upload as a new version of that file instead. ``authored_by`` and
-        ``authored_at`` record who wrote the file and when (``files.upload``).
+        ``authored_at`` record who wrote the file and when, and ``origin_url`` and
+        ``origin_title`` the record it was made from (``files.upload``).
         """
         body = clean_body(
             {
@@ -90,6 +93,8 @@ class Uploads(Resource[M]):
                 "artifact_id": artifact_id,
                 "authored_by": _authors(authored_by),
                 "authored_at": authored_at,
+                "origin_url": origin_url,
+                "origin_title": origin_title,
             }
         )
         return self._run(ops.build_uploads_complete_upload(upload_id, body=body))

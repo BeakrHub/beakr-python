@@ -32,6 +32,7 @@ wherever the source came from::
       "cited_passages": 3,                   # compact reads: passages of it the page cites
       "filed_by": {"user_name", "agent", "client", "run", "session", "text"},
       "written_by": {"authors": [{"name", "org_member"}], "by_agent", "text"},  # recorded authors
+      "origin_record": {"url", "title"},    # the record an uploaded file was made from
       "retrieval": {"tool": "granola_get_note", "arguments": {"note_id": "not_..."}},
     }
 
@@ -66,7 +67,9 @@ from before the field sends neither, and the record then leaves it out.
 page sources route keeps in ``meta.filed_by``. ``written_by`` names who wrote a
 file that records its authors (``authored_by`` on the upload): ``authors`` (each
 ``name`` and ``org_member``), ``by_agent`` (an agent wrote it for them) and a
-``text`` line ("Jane Doe and Bob Smith").
+``text`` line ("Jane Doe and Bob Smith"). ``origin_record`` links the record an uploaded
+file was made from in another system (``origin_url`` on the upload): its ``url``
+(always http or https; anything else is dropped) and ``title``.
 
 Empty fields are left out. Backend row fields (internal unit, connector or
 version ids, hashes) are never forwarded.
@@ -74,8 +77,10 @@ version ids, hashes) are never forwarded.
 
 from __future__ import annotations
 
+import unicodedata
 from pathlib import PurePosixPath
 from typing import Any
+from urllib.parse import urlsplit
 
 __all__ = ["UPLOAD_PROVIDER", "download_hint", "public_source", "read_call", "source_where"]
 
@@ -172,6 +177,35 @@ def _public_written_by(value: Any) -> dict[str, Any] | None:
     if value.get("text"):
         public["text"] = str(value["text"])
     return public if authors or public.get("text") else None
+
+
+def _public_origin(value: Any) -> dict[str, str] | None:
+    """``origin_record`` as ``{url, title?}`` (``SourceOriginRecord``), when an http(s) link.
+
+    None for anything else.
+
+    The engine checks it before sending; this checks again, so a link a caller
+    renders can never be ``javascript:`` or another scheme.
+    """
+    if not isinstance(value, dict) or not isinstance(value.get("url"), str):
+        return None
+    url = value["url"].strip()
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return None
+    if (
+        parts.scheme.lower() not in ("http", "https")
+        or not parts.hostname
+        or "@" in parts.netloc
+        or "\\" in url
+        or any(char.isspace() or unicodedata.category(char) in ("Cc", "Cf") for char in url)
+    ):
+        return None
+    public = {"url": url}
+    if isinstance(value.get("title"), str) and value["title"].strip():
+        public["title"] = " ".join(value["title"].split())
+    return public
 
 
 def public_source(source: dict[str, Any], *, citation_key: str | None = None) -> dict[str, Any]:
@@ -297,6 +331,10 @@ def public_source(source: dict[str, Any], *, citation_key: str | None = None) ->
     written_by = _public_written_by(first("written_by"))
     if written_by:
         item["written_by"] = written_by
+    # The record an uploaded file was made from; a page sources row carries it in ``meta``.
+    origin = _public_origin(first("origin_record"))
+    if origin:
+        item["origin_record"] = origin
     return {key: value for key, value in item.items() if value not in (None, "")}
 
 
