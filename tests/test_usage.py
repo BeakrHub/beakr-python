@@ -60,3 +60,35 @@ def test_export_csv_returns_the_text():
         text = _client().usage.export_csv(group_by="user", scope="org")
     assert text == body
     assert route.calls[0].request.url.params["format"] == "csv"
+
+
+def test_an_end_date_includes_its_day():
+    from datetime import date
+
+    with respx.mock(base_url=BASE) as router:
+        route = router.get("/v1/usage").mock(
+            return_value=httpx.Response(
+                200, json={"data": [], "next_cursor": None, "has_more": False, "total": {}}
+            )
+        )
+        _client().usage.report(start=date(2026, 12, 7), end=date(2026, 12, 7))
+    params = route.calls[0].request.url.params
+    assert (params["from"], params["to"]) == ("2026-12-07", "2026-12-08")
+
+
+def test_a_day_string_end_includes_its_day_and_a_time_end_is_sent_as_is():
+    from datetime import datetime, timezone
+
+    sent = []
+    with respx.mock(base_url=BASE) as router:
+        route = router.get("/v1/usage").mock(
+            return_value=httpx.Response(
+                200, json={"data": [], "next_cursor": None, "has_more": False, "total": {}}
+            )
+        )
+        client = _client()
+        client.usage.report(start="2026-12-07", end="2026-12-07")
+        client.usage.report(end=datetime(2026, 12, 7, 15, tzinfo=timezone.utc))
+        client.usage.report(end="2026-12-07T15:00:00Z")
+        sent = [call.request.url.params.get("to") for call in route.calls]
+    assert sent == ["2026-12-08", "2026-12-07T15:00:00+00:00", "2026-12-07T15:00:00Z"]

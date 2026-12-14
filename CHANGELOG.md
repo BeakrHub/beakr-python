@@ -99,7 +99,9 @@ Each release lists the public API changes it supports, taken from the API change
   project_id=, limit=, cursor=)` returns one page of `GET /v1/usage`, with
   `group_by` a list of dimensions or a comma-separated string; `rows(...)`
   iterates every row (200 a page by default); `export_csv(...)` returns the rows
-  as CSV text.
+  as CSV text. `start`/`end` take a date, a datetime (naive is UTC) or an ISO
+  string, and an `end` given as a day (a date or `"2026-12-07"`) includes that
+  day.
 
 ## beakr-sdk 0.9.0 (2026-12-06)
 
