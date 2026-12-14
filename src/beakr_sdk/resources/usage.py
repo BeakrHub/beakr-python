@@ -8,7 +8,7 @@ from datetime import date, datetime
 from typing import Any, Literal
 
 from beakr_sdk._generated import operations as ops
-from beakr_sdk._resource import M
+from beakr_sdk._resource import MAX_PAGE_SIZE, M
 from beakr_sdk.resources._base import Resource
 
 #: The dimensions ``group_by`` combines.
@@ -92,7 +92,11 @@ class Usage(Resource[M]):
         project_id: str | None = None,
         page_size: int | None = None,
     ) -> Any:
-        """Every row, following the cursor (an iterator; async on ``AsyncBeakr``)."""
+        """Every row, following the cursor (an iterator; async on ``AsyncBeakr``).
+
+        Each later page reads the window the first one resolved (the cursor
+        carries it), so rows added meanwhile neither repeat nor go missing.
+        """
         return self._iter(
             self._call(
                 group_by=group_by,
@@ -100,7 +104,7 @@ class Usage(Resource[M]):
                 end=end,
                 scope=scope,
                 project_id=project_id,
-                limit=page_size,
+                limit=page_size or MAX_PAGE_SIZE,
             )
         )
 

@@ -3,7 +3,7 @@
 Releases of `beakr-sdk`, the Beakr Python SDK (`import beakr_sdk`).
 Each release lists the public API changes it supports, taken from the API changelog.
 
-## beakr-sdk 0.9.0 (2026-12-06)
+## beakr-sdk 0.10.0 (2026-12-14)
 
 ### Changes
 
@@ -16,10 +16,12 @@ Each release lists the public API changes it supports, taken from the API change
   compile of a file they uploaded. Rows grouped by `user` carry `user_name` and
   `user_email`, by `project` `project_name`. `project_id` limits the report to
   one project, and a key limited to projects sees usage in those projects
-  only. `scope=org` (organization admins) reports everyone. `format=csv`
-  answers the rows as a CSV file. Needs the `usage:read` scope. Page views
-  count each page once per person per UTC day; reads are counted from this
-  release on.
+  only. `scope=org` (organization admins) reports everyone. The window is whole
+  UTC days (`from` rounded down, `to` up). Rows now come a page at a time
+  (`cursor`, `limit`, default 50; `next_cursor`, `has_more`), and `total` covers
+  every page; `format=csv` answers every row as a CSV file. Needs the
+  `usage:read` scope. Page views count each page once per person, key and UTC
+  day; reads are counted from this release on.
 - `POST /v1/knowledge/wiki/command`: new read command `find`. Send `queries`,
   up to 8 things you need in plain words, or `query` for one. The reply lists
   the facts that answer each, best first and one per line: the card and line
@@ -77,6 +79,32 @@ Each release lists the public API changes it supports, taken from the API change
   - `mode: "challenge"`: a Facts row giving the claim's attribute for a
     different condition, subgroup, population, version or time is listed apart,
     as `stance: "qualified"` with its `condition`, instead of against the claim.
+- An interview drafted from a project's review flags
+  (`POST /v1/projects/{project_id}/interviews/from-reviews`) can be drafted
+  from the flags an answer would settle rather than the newest ones. Where it
+  is turned on for your organization, Beakr reads more open flags than the
+  interview can ask about and keeps the ones worth a person's time. New
+  response field `triage` (`judged_by`, `considered`, `asked`), null when the
+  judgment did not run; each question carries `triage_reason`, one line on what
+  an answer to it would settle; and `skipped[]` has two new reasons,
+  `not_worth_asking` and `same_dispute_as_another` (another question already
+  covers that disagreement), each with the new `note` saying why. Naming flags
+  in `proposal_ids` asks about them whatever the judgment would say, and
+  `max_questions` still caps the questions. Clients that ignore the new fields
+  are unaffected.
+
+### Client changes
+
+- `client.usage` (sync and async): `report(group_by=..., start=, end=, scope=,
+  project_id=, limit=, cursor=)` returns one page of `GET /v1/usage`, with
+  `group_by` a list of dimensions or a comma-separated string; `rows(...)`
+  iterates every row (200 a page by default); `export_csv(...)` returns the rows
+  as CSV text.
+
+## beakr-sdk 0.9.0 (2026-12-06)
+
+### Changes
+
 - `POST /v1/knowledge/research` with `mode: "evidence"`: a card whose sources
   are connected items (a Slack channel, a calendar event, meeting notes) is now
   checked too. Beakr does not keep a connected item's text, so the check reads
@@ -99,27 +127,6 @@ Each release lists the public API changes it supports, taken from the API change
   record. A claim that names a row's attribute in its own words is now checked
   against that attribute's rows even when the claim does not quote a value
   word for word.
-- An interview drafted from a project's review flags
-  (`POST /v1/projects/{project_id}/interviews/from-reviews`) can be drafted
-  from the flags an answer would settle rather than the newest ones. Where it
-  is turned on for your organization, Beakr reads more open flags than the
-  interview can ask about and keeps the ones worth a person's time. New
-  response field `triage` (`judged_by`, `considered`, `asked`), null when the
-  judgment did not run; each question carries `triage_reason`, one line on what
-  an answer to it would settle; and `skipped[]` has two new reasons,
-  `not_worth_asking` and `same_dispute_as_another` (another question already
-  covers that disagreement), each with the new `note` saying why. Naming flags
-  in `proposal_ids` asks about them whatever the judgment would say, and
-  `max_questions` still caps the questions. Clients that ignore the new fields
-  are unaffected.
-
-### Client changes
-
-- `client.usage` (sync and async): `report(group_by=..., start=, end=, scope=,
-  project_id=, limit=, cursor=)` returns one page of `GET /v1/usage`, with
-  `group_by` a list of dimensions or a comma-separated string; `rows(...)`
-  iterates every row; `export_csv(...)` returns the rows as CSV text.
-
 ## beakr-sdk 0.8.0 (2026-12-06)
 
 ### Changes

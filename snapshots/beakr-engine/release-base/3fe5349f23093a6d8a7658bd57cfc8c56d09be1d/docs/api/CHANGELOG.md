@@ -11,11 +11,23 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=e90e5befed4b9306bd5b7e9fae4e1fd5cb29ddd4f450c24604b991f062315ce2 changelog sha256=cd77b08dd19dc71002edc93cd90e89d62d261adf1a27accb1486c1070fb26f9d -->
+<!-- contract-stamp: public-openapi sha256=e52b3fba98eec675e5a01e3f84583d69788545c2dc665b1741045344b06bb233 changelog sha256=76bf4f2eb0c4516f2829cfa5cfc52af5184585ec161035e624287743c39954eb -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `POST /v1/knowledge/research` with `mode: "evidence"`: a card whose sources
+  are connected items (a Slack channel, a calendar event, meeting notes) is now
+  checked too. Beakr does not keep a connected item's text, so the check reads
+  the passages the card cites from one such item (the source's own words, at
+  most 12), where it used to skip the card as having no readable text. Such a
+  row has the item as `source_name`, cites the card's own citation of the
+  passage, and `quote_verified` still means the quote occurs in the text that
+  was read. `answer` says how many rows rest on a connected item, `checked`
+  counts documents and connected items apart, and `not_checked` names those
+  rows and says that only the cited passages were read, not the whole item. A
+  connected item is read only through a project of the run that tracks it. No
+  field was added or removed.
 - `POST /v1/knowledge/research`: the new optional `mode` does the search work
   for a question whose answer is a list of items, in one call. It runs many
   narrow searches over Knowledge, follows links from the entities the question
@@ -51,6 +63,16 @@ The first public version.
   Facts value a source disputes carries `disputed`, a list of `Field: value`
   (at most four), and `answer` names those cards after the table. A row with no
   disputed value has no `disputed` key.
+- `POST /v1/knowledge/research` with `mode: "challenge"`: when the card records
+  that a source contradicts the row that states the claim, the row that source
+  backs is now always listed `against`, with the new `stance_from` on that
+  `evidence` row: `card_record` when the row, read on its own, was not judged
+  to oppose the claim (it then has no `quote`), or `reading_and_card_record`
+  when it was. `stance_from` is absent on a row whose stance comes from reading
+  it alone. `checked` and `answer` say how many rows are listed on the card's
+  record. A claim that names a row's attribute in its own words is now checked
+  against that attribute's rows even when the claim does not quote a value
+  word for word.
 - `POST /v1/knowledge/research`: `mode` has a third value, `challenge`, for
   checking a claim. Send the claim as `query` (name its card by title and state
   the value as the card writes it). The reply lists the Facts rows that state

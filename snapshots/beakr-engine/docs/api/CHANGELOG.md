@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=405f2bb1b46392a5af60c0f04692a2f7762646310e991fac4adc7dcffa50b503 changelog sha256=cb605aa6d8f0163522d6339131ad3c979bea7efe91fdf968a5a978c411a146d8 -->
+<!-- contract-stamp: public-openapi sha256=12768db163d44177611682dd2480ae308f34b14e1fa82bb1baf990a675e6f6db changelog sha256=358d3d916b27bf4bf2613e3b2c9bf42dcf17eb08f0944c41f2c312c297ee5c3f -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -25,10 +25,12 @@ The first public version.
   compile of a file they uploaded. Rows grouped by `user` carry `user_name` and
   `user_email`, by `project` `project_name`. `project_id` limits the report to
   one project, and a key limited to projects sees usage in those projects
-  only. `scope=org` (organization admins) reports everyone. `format=csv`
-  answers the rows as a CSV file. Needs the `usage:read` scope. Page views
-  count each page once per person per UTC day; reads are counted from this
-  release on.
+  only. `scope=org` (organization admins) reports everyone. The window is whole
+  UTC days (`from` rounded down, `to` up). Rows now come a page at a time
+  (`cursor`, `limit`, default 50; `next_cursor`, `has_more`), and `total` covers
+  every page; `format=csv` answers every row as a CSV file. Needs the
+  `usage:read` scope. Page views count each page once per person, key and UTC
+  day; reads are counted from this release on.
 
 - `POST /v1/knowledge/wiki/command`: new read command `find`. Send `queries`,
   up to 8 things you need in plain words, or `query` for one. The reply lists
