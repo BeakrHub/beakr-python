@@ -7,6 +7,30 @@ Each release lists the public API changes it supports, taken from the API change
 
 ### Changes
 
+- An upload can link the record it was made from in another system.
+  `POST /v1/uploads/{upload_id}/complete` and each `files[]` item of
+  `POST /v1/bulk/complete` take `origin_url` (an http or https link, at most
+  2,048 characters, with no user name or password) and `origin_title` (the
+  record's short name, at most 300 characters; needs `origin_url`). The
+  version the upload lands on keeps them, and the file keeps the latest one
+  stated: `ArtifactOut`, `CreatedArtifactOut` and `ArtifactVersionOut` return
+  `origin_url` and `origin_title`. A version uploaded without them keeps the
+  file's. `GET /v1/artifacts/{artifact_id}/versions` reports each version's
+  own. Every citation Knowledge compiles from such a file carries
+  `origin_record` (`SourceOriginRecord`: `url`, `title`) on its source record,
+  so a reader can open the original record as well as the uploaded copy;
+  Knowledge compiled before the link was stated (bytes the file already has
+  are not compiled again) carries it from the file's next compile. The link is
+  stored as given and never fetched; a backslash or an invisible or control
+  character is refused.
+- `POST /v1/knowledge/wiki/command`: new read command `find`. Send `queries`,
+  up to 8 things you need in plain words, or `query` for one. The reply lists
+  the facts that answer each, best first and one per line: the card and line
+  it comes from, the field and value, its date and source, whether a source
+  disputes it, and other values the card records for that field. `limit` sets
+  the facts per need (default 18, at most 60) and `per_card` the facts from one
+  card (default 3, at most 12). With `page`, only that card is read. Use `grep`
+  for an exact id or phrase and `sections` for a whole passage.
 - `GET /v1/usage` is documented: usage by person, project, model, day and key.
   `group_by` takes several dimensions, comma-separated (`user,project,day`).
   Each row holds `active_users`; `reads` (`searches`, `page_views`,
@@ -22,6 +46,45 @@ Each release lists the public API changes it supports, taken from the API change
   every page; `format=csv` answers every row as a CSV file. Needs the
   `usage:read` scope. Page views count each page once per person, key and UTC
   day; reads are counted from this release on.
+- **Changed: an interview link to a member is theirs by default.** When the
+  participant of `POST /v1/projects/{project_id}/interviews/from-reviews` or the
+  recipient of `POST /v1/interview/links` is an active member of your
+  organization other than you (by `user_id`, or an `email` that is a member's
+  login email), the link now opens only for them, once they sign in to Beakr,
+  and they get a Beakr notification with it; the interview and its answers are
+  recorded as theirs. Before, such a link opened for anyone holding it. Set
+  `participant.members_only` or `recipient.members_only` to `false` to keep a
+  link anyone holding it can open; `true` still requires a member. A person
+  who is not an active member (outside your organization, suspended, or a
+  guest) gets a link anyone holding it can open, as before.
+  - A members-only link is taken by the first of its members to start the
+    interview or send a file, not the first to open the page; another member
+    who only opened it can still take it until then, and afterwards answers
+    403 `link_taken`.
+  - Answers on review flags (`interview_answers` on
+    `GET /v1/knowledge/wiki/proposals/{proposal_id}`) carry `answered_by_verified`:
+    `true` when the member signed in, `false` when `answered_by` is only the
+    name and email the sender gave.
+- Members-only interview links. A link anyone holding it can open is unchanged;
+  a link can now instead open only for named members of your organization, once
+  they sign in to Beakr, and its interview and answers are recorded as theirs:
+  - `POST /v1/interview/sendables/{sendable_id}/links`: new `members`, up to 20
+    members, each a `user_id` or an `email` that is a member's login email. A
+    person who is not an active member answers 404 `member_not_found`.
+  - `POST /v1/interview/links`: new `recipient.user_id` and
+    `recipient.members_only`, which limits the link to that recipient; the
+    response says `members_only`.
+  - `POST /v1/projects/{project_id}/interviews/from-reviews`: new
+    `participant.members_only` for a participant given by `user_id` or `email`;
+    `link.members_only` in the response.
+  - `GET /v1/interview/sendables` (each link) and
+    `GET /v1/interview/sendables/links/{link_id}/result`: new `members_only`,
+    `members` and `taken_by`, the member who signed in and took the link.
+  - Answers a members-only link lands on review flags
+    (`interview_answers` on `GET /v1/knowledge/wiki/proposals/{proposal_id}`)
+    name that member in `answered_by` and carry their `answered_by_user_id`; on
+    a link anyone can open, `answered_by` stays the link's label and
+    `answered_by_user_id` is null.
 - `POST /v1/knowledge/research` with `mode: "list"`, `"evidence"` or
   `"challenge"`:
   - List and evidence now follow Knowledge links one step, both ways, from
@@ -166,6 +229,15 @@ Each release lists the public API changes it supports, taken from the API change
   `view: groups` and `view: conflicts`. Rows already on a card before this
   release are not reported as added. When the scope's rows index is not ready,
   `changed_since` returns the error code `index_unavailable`; retry shortly.
+
+### Client changes
+
+- `files.upload`, `files.resume_upload` and `files.uploads.complete` take
+  `origin_url` and `origin_title`; `files.upload_many` takes `origins`, a map
+  from each file's local path to its `origin_url` or to
+  `{"origin_url": ..., "origin_title": ...}`. `public_source` keeps a citation's
+  `origin_record` (`url`, `title`) only when its link is http or https.
+
 ## beakr-sdk 0.6.0 (2026-12-13)
 
 ### Changes
