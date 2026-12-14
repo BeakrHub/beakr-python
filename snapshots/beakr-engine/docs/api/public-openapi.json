@@ -8396,6 +8396,12 @@
             "title": "Link Id",
             "type": "string"
           },
+          "members_only": {
+            "default": false,
+            "description": "The link opens only for the recipient, signed in to Beakr.",
+            "title": "Members Only",
+            "type": "boolean"
+          },
           "result_url": {
             "description": "The URL of this link's result (`GET`, with the same credential).",
             "title": "Result Url",
@@ -8431,7 +8437,7 @@
                 "type": "null"
               }
             ],
-            "description": "The link to give the participant. Anyone holding it can take the interview, so treat it as a secret. Shown on the first response only; absent from an idempotent replay.",
+            "description": "The link to give the participant. Anyone holding it can take the interview (a members-only link opens only for its member, signed in), so treat it as a secret. Shown on the first response only; absent from an idempotent replay.",
             "title": "Url"
           }
         },
@@ -8470,6 +8476,12 @@
             "title": "Link Id",
             "type": "string"
           },
+          "members_only": {
+            "default": false,
+            "description": "The link opens only for the participant, signed in to Beakr (`participant.members_only`).",
+            "title": "Members Only",
+            "type": "boolean"
+          },
           "result_url": {
             "anyOf": [
               {
@@ -8493,7 +8505,7 @@
       },
       "InterviewLinkRecipient": {
         "additionalProperties": false,
-        "description": "Who the link is for. A label only: Beakr never contacts them.",
+        "description": "Who the link is for. A label only, unless the link is members-only; Beakr never contacts them.",
         "properties": {
           "email": {
             "anyOf": [
@@ -8505,11 +8517,17 @@
                 "type": "null"
               }
             ],
-            "description": "The person's email, shown beside the link in Beakr. Beakr sends nothing to it and never matches it to an account.",
+            "description": "The person's email, shown beside the link in Beakr. Beakr sends nothing to it. It is matched to an account only with `members_only`.",
             "examples": [
               "dana@example.com"
             ],
             "title": "Email"
+          },
+          "members_only": {
+            "default": false,
+            "description": "Make the link open only for this person, signed in to Beakr as themself; it never opens for anyone else holding it. They must be an active member of your organization, given by `user_id` or by `email` (their login email). The interview and its answers are then recorded as theirs, by account. Off: anyone holding the link can open it, and the name and email are only a label.",
+            "title": "Members Only",
+            "type": "boolean"
           },
           "name": {
             "anyOf": [
@@ -8523,6 +8541,19 @@
             ],
             "description": "The person's name, shown beside the link in Beakr. Never contacted.",
             "title": "Name"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A member of your organization (user id); their name and email label the link.",
+            "title": "User Id"
           }
         },
         "title": "InterviewLinkRecipient",
@@ -10743,6 +10774,86 @@
         "title": "LinkKnowledgeOut",
         "type": "object"
       },
+      "LinkMemberIn": {
+        "additionalProperties": false,
+        "description": "A member of your organization a members-only link opens for: a user id or an email.",
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "format": "email",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member's login email; it must be an active member's.",
+            "examples": [
+              "dana@example.com"
+            ],
+            "title": "Email"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member's user id.",
+            "title": "User Id"
+          }
+        },
+        "title": "LinkMemberIn",
+        "type": "object"
+      },
+      "LinkMemberOut": {
+        "description": "A member of the organization, as a members-only link names or records them.",
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member's login email.",
+            "examples": [
+              "dana@example.com"
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member's name in Beakr.",
+            "title": "Name"
+          },
+          "user_id": {
+            "description": "The member's user id.",
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "LinkMemberOut",
+        "type": "object"
+      },
       "LinkResultOut": {
         "description": "Where one link's interview is, and everything it produced so far.",
         "examples": [
@@ -10822,6 +10933,20 @@
             ],
             "title": "Link Id"
           },
+          "members": {
+            "description": "The members a members-only link opens for.",
+            "items": {
+              "$ref": "#/components/schemas/LinkMemberOut"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "members_only": {
+            "default": false,
+            "description": "The link opens only for the members in `members`, signed in to Beakr. False: anyone holding it can open it.",
+            "title": "Members Only",
+            "type": "boolean"
+          },
           "status": {
             "description": "`not_started`, `in_progress`, `completed`, `revoked` or `expired`. A completed interview stays `completed` after its link expires or is revoked.",
             "title": "Status",
@@ -10839,6 +10964,17 @@
             ],
             "description": "The structured summary recorded when the interview finished: `takeaway`, `sections` (each with `heading` and `items`) and `notes`; each item's `event_ids` point at the moments it rests on. Null until the interview finishes.",
             "title": "Summary"
+          },
+          "taken_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkMemberOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who took the interview: the member who signed in to a members-only link. Its transcript, write-up and the answers it lands on review flags are recorded as theirs. Null on an open link, whose participant Beakr does not know, or before a member opens it."
           },
           "transcript": {
             "description": "The questions asked and the answers given, in order. Grows while in progress.",
@@ -12833,6 +12969,12 @@
               "dana@example.com"
             ],
             "title": "Email"
+          },
+          "members_only": {
+            "default": false,
+            "description": "Make the participant's link open only for them, signed in to Beakr as themself; it never opens for anyone else holding it. They must be an active member of your organization, given by `user_id` or by `email` (their login email). The interview and the answers it lands on the flags are then recorded as theirs, by account (`answered_by_user_id` on each answer). Off: anyone holding the link can take the interview, and the name and email only label it.",
+            "title": "Members Only",
+            "type": "boolean"
           },
           "name": {
             "anyOf": [
@@ -16848,6 +16990,15 @@
             "description": "Who it is for (display only).",
             "title": "Label"
           },
+          "members": {
+            "description": "Make the link members-only: it opens only for one of these members of your organization (each a `user_id`, or an `email` that is a member's login email), signed in to Beakr as themself, and never for anyone else holding it. The first of them to open it takes it, and its interview and answers are recorded as theirs (`taken_by`). Up to 20. Omitted: anyone holding the link can open it, and `label` is only a label.",
+            "items": {
+              "$ref": "#/components/schemas/LinkMemberIn"
+            },
+            "maxItems": 20,
+            "title": "Members",
+            "type": "array"
+          },
           "password": {
             "anyOf": [
               {
@@ -16955,6 +17106,20 @@
             "title": "Link Id",
             "type": "string"
           },
+          "members": {
+            "description": "The members a members-only link opens for.",
+            "items": {
+              "$ref": "#/components/schemas/LinkMemberOut"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "members_only": {
+            "default": false,
+            "description": "The link opens only for the members in `members`, signed in to Beakr. False: anyone holding it can open it, and `label` is only a label.",
+            "title": "Members Only",
+            "type": "boolean"
+          },
           "recipient_email": {
             "anyOf": [
               {
@@ -16984,6 +17149,17 @@
             "description": "Current status of the sendable link.",
             "title": "Status",
             "type": "string"
+          },
+          "taken_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkMemberOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member who signed in and took a members-only link: its interview and answers are recorded as theirs. Null on an open link, or until one of its members opens it."
           }
         },
         "required": [
@@ -29059,7 +29235,7 @@
     },
     "/v1/interview/links": {
       "post": {
-        "description": "Create an interview and one link to it, in one call.\n\nGive what to find out (`goal`, `questions`, or both); get back a `url` anyone\ncan open to take the interview, in the browser, by voice or text, with no\nBeakr account. Beakr does not send it: deliver it however you like. The\n`recipient` is a label shown beside the link in Beakr, nothing more.\n\nThe interview and link are the same ones the app makes: follow progress and\nread the answers with `GET /v1/interview/sendables/links/{link_id}/result`,\nstop the link with `POST /v1/interview/sendables/links/{link_id}/revoke`.\nNo model is called. An `expires_at` outside 5 minutes to 90 days from now\nis refused (422 `expires_at_invalid`); PHI organizations cannot make\ninterview links (403 `outside_interviews_unavailable`). One caller may make\nat most 50 links in any 24 hours (429 `interview_link_limit`).\n\nAn interview link belongs to no project, so a credential restricted to\nprojects is refused (403 `insufficient_scope`): make links with an\nunrestricted key, such as a service account's. The participant's answers\nreach a project's Knowledge only when you send the finished interview there\nwith `POST /v1/interview/sendables/links/{link_id}/knowledge`.",
+        "description": "Create an interview and one link to it, in one call.\n\nGive what to find out (`goal`, `questions`, or both); get back a `url` anyone\ncan open to take the interview, in the browser, by voice or text, with no\nBeakr account. Beakr does not send it: deliver it however you like. The\n`recipient` is a label shown beside the link in Beakr, nothing more.\n\nWith `recipient.members_only`, the link opens only for that person, a member\nof your organization (`recipient.user_id`, or `recipient.email` as their login\nemail), once they sign in to Beakr; anyone else holding it is refused. The\ninterview and its answers are then recorded as theirs, by account\n(`taken_by` on the result). A person who is not an active member is refused\n(404 `member_not_found`) and nothing is saved.\n\nThe interview and link are the same ones the app makes: follow progress and\nread the answers with `GET /v1/interview/sendables/links/{link_id}/result`,\nstop the link with `POST /v1/interview/sendables/links/{link_id}/revoke`.\nNo model is called. An `expires_at` outside 5 minutes to 90 days from now\nis refused (422 `expires_at_invalid`); PHI organizations cannot make\ninterview links (403 `outside_interviews_unavailable`). One caller may make\nat most 50 links in any 24 hours (429 `interview_link_limit`).\n\nAn interview link belongs to no project, so a credential restricted to\nprojects is refused (403 `insufficient_scope`): make links with an\nunrestricted key, such as a service account's. The participant's answers\nreach a project's Knowledge only when you send the finished interview there\nwith `POST /v1/interview/sendables/links/{link_id}/knowledge`.",
         "operationId": "create_interview_link_v1_interview_links_post",
         "requestBody": {
           "content": {
@@ -29378,7 +29554,7 @@
     },
     "/v1/interview/sendables/links/{link_id}/result": {
       "get": {
-        "description": "The state of one link's interview (`status`, `completed_at`, `expires_at`), the questions and answers so far (`transcript`), and, once the respondent finishes, its `summary` and `write_up`, plus any files they sent back (`uploads`). Poll it until `status` is `completed`. The answers reach a project's Knowledge only when you send the finished interview there with `POST /v1/interview/sendables/links/{link_id}/knowledge`; `knowledge` lists where it was sent and how each ingest is going. Nothing is proposed or written to Knowledge on its own.",
+        "description": "The state of one link's interview (`status`, `completed_at`, `expires_at`), the questions and answers so far (`transcript`), and, once the respondent finishes, its `summary` and `write_up`, plus any files they sent back (`uploads`). On a members-only link, `taken_by` names the member who signed in and took it. Poll it until `status` is `completed`. The answers reach a project's Knowledge only when you send the finished interview there with `POST /v1/interview/sendables/links/{link_id}/knowledge`; `knowledge` lists where it was sent and how each ingest is going. Nothing is proposed or written to Knowledge on its own.",
         "operationId": "link_result_v1_interview_sendables_links__link_id__result_get",
         "parameters": [
           {
@@ -29520,7 +29696,7 @@
     },
     "/v1/interview/sendables/{sendable_id}/links": {
       "post": {
-        "description": "Create an interview link. Create a link that lets one respondent take the interview, optionally with a password and an expiry. The link `token` and `path` are shown once; a replay of this request omits them.",
+        "description": "Create an interview link. Create a link that lets one respondent take the interview, optionally with a password and an expiry. Anyone holding the link can open it, unless you name `members`: then it opens only for one of those members of your organization, signed in to Beakr as themself, and its interview and answers are recorded as theirs (`taken_by` on the result). A member who is not an active member of the organization answers 404 `member_not_found`. The link `token` and `path` are shown once; a replay of this request omits them.",
         "operationId": "create_link_v1_interview_sendables__sendable_id__links_post",
         "parameters": [
           {
@@ -38031,7 +38207,7 @@
     },
     "/v1/projects/{project_id}/interviews/from-reviews": {
       "post": {
-        "description": "Draft an interview from review flags.\n\nBeakr writes one plain-language key question per open review flag in the\nproject, naming its specifics (the values that disagree, the cards, the\ndates, where each came from), and saves them as an interview; the\ninterviewer gets each flag's background (`supporting_info`). By default it\nasks about every open review flag (contradictions, ambiguities and the\nrest), newest first, up to `max_questions` (30, the interview's cap); flags\npast it come back in `skipped` as `over_question_limit`. `kinds` narrows\nthe kinds, or `proposal_ids` names the flags.\n\nWith a `participant` (a member's `user_id`, or a name and/or email), the\ninterview also gets that person's link, made exactly as\n`POST /v1/interview/sendables/{sendable_id}/links` makes it: Beakr sends\nnothing, and `link_url` (shown once) is for you to deliver. So one call goes\nfrom open flags to a link, for example from a scheduled job with an API key.\nWithout one, it is a draft: a person edits it (`edit_url`) and sends it.\n\nEach flag records the question that asks about it. When a link of this\ninterview finishes, Beakr attaches each answer to its flag\n(`interview_answers` on `GET /v1/knowledge/wiki/proposals/{proposal_id}`),\nwith whether it settles the question (`decisive`), the drafted resolution\nit points to (`points_to_option`) and the passage of the transcript it\nquotes (`source`). The transcript is kept in the project as a file that is\nnot compiled into Knowledge: the answers reach Knowledge through their\nflags. An answer is a suggestion a person applies with the resolve routes,\nand resolving with the option an answer points to makes the changed row or\nsection cite that answer. Several answers accumulate on a flag;\n`interview_answers_note` says in one line when the decisive ones agree or\ndisagree, and when they disagree none is offered as the suggestion.\n\nBeakr applies an answer by itself in one case only: you drafted the\ninterview in your own signed-in session (the web app, not an API key, an\nagent's or the CLI's token), named yourself as the `participant` (your own\n`user_id`), answered your own interview, and the answer settles the\nquestion and matches a resolution Beakr checked against it. Then the page changes as that resolution says, as your own\nchange, citing your answer; the flag becomes `resolved` (its\n`resolved_by_change` says which answer and option); another open flag\nabout the same rows closes with it; and the answer reads\n`suggestion_status: applied`. An answer given through a link by anyone\nelse, a member of the project included, never changes a page by itself.\nNor does an unsure answer, one that another answer contradicts, one to a\npage that changed since, or any answer in a project that requires a person\nto commit Knowledge (`agent_proposals_need_a_person`);\n`auto_resolution.reason` on the answer says which. A question the\nparticipant skipped leaves its flag untouched.\n\nA project with nothing to ask about answers 200 with `interview: null` and\n`empty_reason`. One model call; when no model answers, each question is\nbuilt from its flag (`questions_written_by: template`). Needs the\n`interviews:write` and `kb:read` scopes. PHI organizations are refused\n(403 `outside_interviews_unavailable`); a `user_id` that is not a member\nanswers 404 `participant_not_found`; past the daily link limit, 429\n`interview_link_limit`.",
+        "description": "Draft an interview from review flags.\n\nBeakr writes one plain-language key question per open review flag in the\nproject, naming its specifics (the values that disagree, the cards, the\ndates, where each came from), and saves them as an interview; the\ninterviewer gets each flag's background (`supporting_info`). By default it\nasks about every open review flag (contradictions, ambiguities and the\nrest), newest first, up to `max_questions` (30, the interview's cap); flags\npast it come back in `skipped` as `over_question_limit`. `kinds` narrows\nthe kinds, or `proposal_ids` names the flags.\n\nWith a `participant` (a member's `user_id`, or a name and/or email), the\ninterview also gets that person's link, made exactly as\n`POST /v1/interview/sendables/{sendable_id}/links` makes it: Beakr sends\nnothing, and `link_url` (shown once) is for you to deliver. So one call goes\nfrom open flags to a link, for example from a scheduled job with an API key.\nWithout one, it is a draft: a person edits it (`edit_url`) and sends it.\n\nWith `participant.members_only`, the link opens only for that member (by\n`user_id`, or `email` as their login email), signed in to Beakr as\nthemself; anyone else holding it is refused. Their answers are then\nrecorded on the flags as theirs, by account (`answered_by` names them and\n`answered_by_user_id` is their user id), not as the link's label. Without\nit, anyone holding the link can take the interview and the name and email\nonly label it.\n\nEach flag records the question that asks about it. When a link of this\ninterview finishes, Beakr attaches each answer to its flag\n(`interview_answers` on `GET /v1/knowledge/wiki/proposals/{proposal_id}`),\nwith whether it settles the question (`decisive`), the drafted resolution\nit points to (`points_to_option`) and the passage of the transcript it\nquotes (`source`). The transcript is kept in the project as a file that is\nnot compiled into Knowledge: the answers reach Knowledge through their\nflags. An answer is a suggestion a person applies with the resolve routes,\nand resolving with the option an answer points to makes the changed row or\nsection cite that answer. Several answers accumulate on a flag;\n`interview_answers_note` says in one line when the decisive ones agree or\ndisagree, and when they disagree none is offered as the suggestion.\n\nBeakr applies an answer by itself in one case only: you drafted the\ninterview in your own signed-in session (the web app, not an API key, an\nagent's or the CLI's token), named yourself as the `participant` (your own\n`user_id`), answered your own interview, and the answer settles the\nquestion and matches a resolution Beakr checked against it. Then the page changes as that resolution says, as your own\nchange, citing your answer; the flag becomes `resolved` (its\n`resolved_by_change` says which answer and option); another open flag\nabout the same rows closes with it; and the answer reads\n`suggestion_status: applied`. An answer given through a link by anyone\nelse, a member of the project included, never changes a page by itself.\nNor does an unsure answer, one that another answer contradicts, one to a\npage that changed since, or any answer in a project that requires a person\nto commit Knowledge (`agent_proposals_need_a_person`);\n`auto_resolution.reason` on the answer says which. A question the\nparticipant skipped leaves its flag untouched.\n\nA project with nothing to ask about answers 200 with `interview: null` and\n`empty_reason`. One model call; when no model answers, each question is\nbuilt from its flag (`questions_written_by: template`). Needs the\n`interviews:write` and `kb:read` scopes. PHI organizations are refused\n(403 `outside_interviews_unavailable`); a `user_id` that is not a member\nanswers 404 `participant_not_found`; past the daily link limit, 429\n`interview_link_limit`.",
         "operationId": "draft_interview_from_reviews_v1_projects__project_id__interviews_from_reviews_post",
         "parameters": [
           {
