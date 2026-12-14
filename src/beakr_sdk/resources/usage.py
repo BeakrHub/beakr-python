@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import replace
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
 from beakr_sdk._generated import operations as ops
@@ -19,9 +19,13 @@ def _group_by(group_by: str | Sequence[str]) -> str:
     return group_by if isinstance(group_by, str) else ",".join(group_by)
 
 
-def _when(value: str | date | datetime | None) -> str | None:
+def _when(value: str | date | datetime | None, *, end: bool = False) -> str | None:
+    """An ISO bound. A plain ``date`` as ``end`` includes that day (the API's ``to`` is
+    exclusive); a naive ``datetime`` is read as UTC."""
     if value is None or isinstance(value, str):
         return value
+    if end and not isinstance(value, datetime):
+        return (value + timedelta(days=1)).isoformat()
     return value.isoformat()
 
 
@@ -33,6 +37,10 @@ class Usage(Resource[M]):
     ``["user", "project", "day"]`` or ``"user,project,day"``) with
     ``active_users``, ``reads``, ``writes``, ``calls``, ``tokens`` and
     ``cost_usd``. ``scope="org"`` reports everyone (organization admins).
+
+    ``start`` and ``end`` take a ``date``, a ``datetime`` (naive means UTC) or an
+    ISO string; the window is whole UTC days, and an ``end`` given as a ``date``
+    includes that day.
     """
 
     def _call(
@@ -50,7 +58,7 @@ class Usage(Resource[M]):
         return ops.build_usage_get_usage(
             group_by=_group_by(group_by),
             from_=_when(start),
-            to=_when(end),
+            to=_when(end, end=True),
             scope=scope,
             project_id=project_id,
             format=format,
