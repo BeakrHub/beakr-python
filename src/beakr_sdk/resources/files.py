@@ -99,6 +99,8 @@ class Files(Resource[M]):
         version_of: str | None = None,
         authored_by: Authors | None = None,
         authored_at: str | None = None,
+        origin_url: str | None = None,
+        origin_title: str | None = None,
     ) -> Any:
         """Upload one file; indexing starts on its own.
 
@@ -131,6 +133,13 @@ class Files(Resource[M]):
         ("Jane Doe and Bob Smith"). Its
         compile attributes what the file states to the author and dates its rows
         by ``authored_at`` when the text states no date of its own.
+
+        ``origin_url`` links the record the file was made from in another system
+        (an http or https URL), and ``origin_title`` names it (``"Batch 42"``).
+        The version keeps them, the file answers them (``origin_url``,
+        ``origin_title``), and every citation of the file links that record as
+        well as the uploaded copy. A later version uploaded without them keeps the
+        file's. Beakr never fetches the link.
         """
         file_path = Path(path)
         if not file_path.is_file():
@@ -150,6 +159,8 @@ class Files(Resource[M]):
                 version_of=version_of,
                 authored_by=authored_by,
                 authored_at=authored_at,
+                origin_url=origin_url,
+                origin_title=origin_title,
             )
         )
 
@@ -167,11 +178,14 @@ class Files(Resource[M]):
         version_of: str | None = None,
         authored_by: Authors | None = None,
         authored_at: str | None = None,
+        origin_url: str | None = None,
+        origin_title: str | None = None,
     ) -> Any:
         """Finish an interrupted resumable upload, sending only the parts S3 lacks.
 
         ``relative_path``, ``on_existing``, ``written_by_agent``, ``version_of``,
-        ``authored_by`` and ``authored_at`` are sent as in :meth:`upload`.
+        ``authored_by``, ``authored_at``, ``origin_url`` and ``origin_title`` are
+        sent as in :meth:`upload`.
         """
         file_path = Path(path)
         if not file_path.is_file():
@@ -192,6 +206,8 @@ class Files(Resource[M]):
                 version_of=version_of,
                 authored_by=authored_by,
                 authored_at=authored_at,
+                origin_url=origin_url,
+                origin_title=origin_title,
             )
         )
 
@@ -211,6 +227,7 @@ class Files(Resource[M]):
         authored_by: Authors | None = None,
         authored_at: str | None = None,
         authored: Mapping[str | Path, Mapping[str, Any]] | None = None,
+        origins: Mapping[str | Path, str | Mapping[str, Any]] | None = None,
     ) -> Any:
         """Upload several files, or whole directories, as one batch (``/v1/bulk``).
 
@@ -234,6 +251,11 @@ class Files(Resource[M]):
         ``authored_by`` and ``authored_at`` (as in :meth:`upload`) apply to every
         file; ``authored`` maps a file's local path to its own
         ``{"authored_by": ..., "authored_at": ...}``, which wins over them.
+
+        ``origins`` maps a file's local path to the record it was made from: its
+        ``origin_url``, or ``{"origin_url": ..., "origin_title": ...}`` (as in
+        :meth:`upload`). An ETL job uploading one file per record passes each
+        record's link here.
 
         Indexing runs as one job. ``wait=True`` (or ``"index"``) waits for it and
         adds its final state as ``job``, and the upload's outcome as ``status``.
@@ -269,6 +291,19 @@ class Files(Resource[M]):
             }
             if any(value is not None for value in fields.values()):
                 authored_by_name[name] = fields
+        origin_by_file = {
+            Path(key).resolve(): ({"origin_url": value} if isinstance(value, str) else dict(value))
+            for key, value in (origins or {}).items()
+            if value is not None
+        }
+        origin_by_name: dict[str, dict[str, Any]] = {}
+        for file_path, name in entries:
+            origin = origin_by_file.get(file_path.resolve())
+            if origin:
+                origin_by_name[name] = {
+                    "origin_url": origin.get("origin_url"),
+                    "origin_title": origin.get("origin_title"),
+                }
 
         def flow() -> Flow:
             completed = yield from upload_many_flow(
@@ -280,6 +315,7 @@ class Files(Resource[M]):
                 on_existing=on_existing,
                 written_by_agent=written_by_agent,
                 authored=authored_by_name,
+                origins=origin_by_name,
             )
             if not wait:
                 return completed

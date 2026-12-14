@@ -1183,6 +1183,32 @@
             "title": "Org Id",
             "type": "string"
           },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "readOnly": true,
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, as its latest upload stated it (`origin_url`); null when no upload stated one.",
+            "readOnly": true,
+            "title": "Origin Url"
+          },
           "owner_name": {
             "anyOf": [
               {
@@ -1322,6 +1348,8 @@
           "authored_by",
           "authored_by_user_id",
           "authored_at",
+          "origin_url",
+          "origin_title",
           "saved_to_files"
         ],
         "title": "ArtifactKnowledgeQueueResponse",
@@ -1426,6 +1454,8 @@
             "metadata": {},
             "mime_type": "application/pdf",
             "org_id": "4b1d0c7e-2f3a-4c55-9e1b-7a6d2c8f0e31",
+            "origin_title": null,
+            "origin_url": null,
             "owner_name": "Dana Reyes",
             "owner_user_id": "8f2c6a1e-5b3d-4e7f-a9c0-1d2e3f4a5b6c",
             "saved_to_files": true,
@@ -1867,6 +1897,32 @@
             "title": "Org Id",
             "type": "string"
           },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "readOnly": true,
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, as its latest upload stated it (`origin_url`); null when no upload stated one.",
+            "readOnly": true,
+            "title": "Origin Url"
+          },
           "owner_name": {
             "anyOf": [
               {
@@ -1989,6 +2045,8 @@
           "authored_by",
           "authored_by_user_id",
           "authored_at",
+          "origin_url",
+          "origin_title",
           "saved_to_files"
         ],
         "title": "ArtifactOut",
@@ -2306,6 +2364,30 @@
             ],
             "description": "The version's MIME type",
             "title": "Mime Type"
+          },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this version was made from, as its upload stated it (`origin_url`); null when that upload stated none (its citations then link the file's).",
+            "title": "Origin Url"
           },
           "size_bytes": {
             "anyOf": [
@@ -2628,6 +2710,32 @@
             ],
             "description": "This file's `on_existing`. Omit to follow the request's.",
             "title": "On Existing"
+          },
+          "origin_title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name there, such as `Batch 42` (at most 300 characters), shown as the link's text. Needs `origin_url`.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, in the system it lives in (an http or https URL, at most 2,048 characters, with no user name or password). The version this upload lands on keeps it, and every citation of the file names and links that record as well as the uploaded copy. Beakr stores it as given and never fetches it. A version uploaded without one keeps the file's. Knowledge compiled before the link was stated (an upload whose bytes the file already has is not compiled again) carries it from the file's next compile.",
+            "title": "Origin Url"
           },
           "path": {
             "description": "Same path as in prepare request",
@@ -4680,6 +4788,30 @@
               "a8c3d1e7-2f6b-4c59-8e0a-1b4d7f9c2e63"
             ],
             "title": "Job Id"
+          },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, as its latest upload stated it (`origin_url`); null when no upload stated one.",
+            "title": "Origin Url"
           },
           "path": {
             "description": "Path where it lives.",
@@ -8505,7 +8637,7 @@
       },
       "InterviewLinkRecipient": {
         "additionalProperties": false,
-        "description": "Who the link is for. A label only, unless the link is members-only; Beakr never contacts them.",
+        "description": "Who the link is for; a member's link opens only for them. Beakr never emails them.",
         "properties": {
           "email": {
             "anyOf": [
@@ -8517,17 +8649,23 @@
                 "type": "null"
               }
             ],
-            "description": "The person's email, shown beside the link in Beakr. Beakr sends nothing to it. It is matched to an account only with `members_only`.",
+            "description": "The person's email, shown beside the link in Beakr. Beakr sends nothing to it. When it is a member's login email, the link is tied to them (`members_only`).",
             "examples": [
               "dana@example.com"
             ],
             "title": "Email"
           },
           "members_only": {
-            "default": false,
-            "description": "Make the link open only for this person, signed in to Beakr as themself; it never opens for anyone else holding it. They must be an active member of your organization, given by `user_id` or by `email` (their login email). The interview and its answers are then recorded as theirs, by account. Off: anyone holding the link can open it, and the name and email are only a label.",
-            "title": "Members Only",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who the link opens for. Omitted (the default): when the recipient is an active member of your organization (`user_id`, or an `email` that is a member's login email) other than you, the link is tied to them: it opens only for them, signed in to Beakr, and the interview and its answers are recorded as theirs. Anyone else gets a link anyone holding it can open, with the name and email recorded as stated. `true`: the recipient must be a member. `false`: a link anyone holding it can open, whoever the recipient is.",
+            "title": "Members Only"
           },
           "name": {
             "anyOf": [
@@ -12971,10 +13109,16 @@
             "title": "Email"
           },
           "members_only": {
-            "default": false,
-            "description": "Make the participant's link open only for them, signed in to Beakr as themself; it never opens for anyone else holding it. They must be an active member of your organization, given by `user_id` or by `email` (their login email). The interview and the answers it lands on the flags are then recorded as theirs, by account (`answered_by_user_id` on each answer). Off: anyone holding the link can take the interview, and the name and email only label it.",
-            "title": "Members Only",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who the participant's link opens for. Omitted (the default): when the participant is an active member of your organization (`user_id`, or an `email` that is a member's login email) other than you, the link is tied to them: it opens only for them, signed in to Beakr, and the interview and the answers it lands on the flags are recorded as theirs (`answered_by_user_id`); anyone else gets a link anyone holding it can open, with the name and email recorded as stated, unverified. `true`: the participant must be a member. `false`: a link anyone holding it can open, whoever the participant is.",
+            "title": "Members Only"
           },
           "name": {
             "anyOf": [
@@ -18344,6 +18488,40 @@
         "title": "SourceLocation",
         "type": "object"
       },
+      "SourceOriginRecord": {
+        "additionalProperties": true,
+        "description": "The record a cited file was made from, as its upload stated it (`origin_url`).",
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The record's short name there, when given.",
+            "title": "Title"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "An http or https link to the original record in the system it lives in. Stored as the upload gave it; Beakr never fetches it.",
+            "title": "Url"
+          }
+        },
+        "title": "SourceOriginRecord",
+        "type": "object"
+      },
       "SourceReadIn": {
         "description": "One thing the session read: a Knowledge page (with the revision read), a\ndocument (with the stored version read), or a source from a Knowledge read by\nits ``source_ref``. Exactly one of ``page_id``, ``document_id`` and ``source_ref``.",
         "properties": {
@@ -18689,6 +18867,18 @@
             "default": null,
             "description": "Name of the source record.",
             "title": "Name"
+          },
+          "origin_record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOriginRecord"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "On a citation of an uploaded file whose upload stated `origin_url`: the record the file was made from, in the system it lives in, to link beside the file."
           },
           "provider": {
             "anyOf": [
@@ -20477,6 +20667,8 @@
           {
             "artifact_type": "protocol",
             "on_existing": "version",
+            "origin_title": "Protocol P-42",
+            "origin_url": "https://lims.example.com/protocols/P-42",
             "title": "protocol.pdf",
             "written_by_agent": false
           }
@@ -20559,6 +20751,32 @@
             "title": "On Existing",
             "type": "string"
           },
+          "origin_title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name there, such as `Batch 42` (at most 300 characters), shown as the link's text. Needs `origin_url`.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, in the system it lives in (an http or https URL, at most 2,048 characters, with no user name or password). The version this upload lands on keeps it, and every citation of the file names and links that record as well as the uploaded copy. Beakr stores it as given and never fetches it. A version uploaded without one keeps the file's. Knowledge compiled before the link was stated (an upload whose bytes the file already has is not compiled again) carries it from the file's next compile.",
+            "title": "Origin Url"
+          },
           "parts": {
             "anyOf": [
               {
@@ -20620,6 +20838,8 @@
               "id": "3f6a1c2e-7b4d-4e9a-9c1f-2d8e5b7a6c40",
               "ingest_to_wiki": true,
               "job_id": "a8c3d1e7-2f6b-4c59-8e0a-1b4d7f9c2e63",
+              "origin_title": "Protocol P-42",
+              "origin_url": "https://lims.example.com/protocols/P-42",
               "path": "protocol.pdf",
               "title": "protocol.pdf",
               "version_id": "c1a7e5d2-4b9f-4f38-a612-7d0e9b3c5f81"
@@ -26820,7 +27040,7 @@
     },
     "/v1/artifacts/{artifact_id}/versions": {
       "get": {
-        "description": "A file's versions, oldest first, one page at a time: each version's number, size, type, content hash, when it was added, and whether it is marked as an agent's work (`written_by_agent`). A file is given a new version by uploading to its path or with `artifact_id` on `POST /v1/uploads/{upload_id}/complete`. A file the caller cannot see, or that does not exist, answers `404`.",
+        "description": "A file's versions, oldest first, one page at a time: each version's number, size, type, content hash, when it was added, whether it is marked as an agent's work (`written_by_agent`), and the record its upload linked it to (`origin_url`, `origin_title`). A file is given a new version by uploading to its path or with `artifact_id` on `POST /v1/uploads/{upload_id}/complete`. A file the caller cannot see, or that does not exist, answers `404`.",
         "operationId": "list_artifact_versions_route_v1_artifacts__artifact_id__versions_get",
         "parameters": [
           {
@@ -29235,7 +29455,7 @@
     },
     "/v1/interview/links": {
       "post": {
-        "description": "Create an interview and one link to it, in one call.\n\nGive what to find out (`goal`, `questions`, or both); get back a `url` anyone\ncan open to take the interview, in the browser, by voice or text, with no\nBeakr account. Beakr does not send it: deliver it however you like. The\n`recipient` is a label shown beside the link in Beakr, nothing more.\n\nWith `recipient.members_only`, the link opens only for that person, a member\nof your organization (`recipient.user_id`, or `recipient.email` as their login\nemail), once they sign in to Beakr; anyone else holding it is refused. The\ninterview and its answers are then recorded as theirs, by account\n(`taken_by` on the result). A person who is not an active member is refused\n(404 `member_not_found`) and nothing is saved.\n\nThe interview and link are the same ones the app makes: follow progress and\nread the answers with `GET /v1/interview/sendables/links/{link_id}/result`,\nstop the link with `POST /v1/interview/sendables/links/{link_id}/revoke`.\nNo model is called. An `expires_at` outside 5 minutes to 90 days from now\nis refused (422 `expires_at_invalid`); PHI organizations cannot make\ninterview links (403 `outside_interviews_unavailable`). One caller may make\nat most 50 links in any 24 hours (429 `interview_link_limit`).\n\nAn interview link belongs to no project, so a credential restricted to\nprojects is refused (403 `insufficient_scope`): make links with an\nunrestricted key, such as a service account's. The participant's answers\nreach a project's Knowledge only when you send the finished interview there\nwith `POST /v1/interview/sendables/links/{link_id}/knowledge`.",
+        "description": "Create an interview and one link to it, in one call.\n\nGive what to find out (`goal`, `questions`, or both); get back a `url` anyone\ncan open to take the interview, in the browser, by voice or text, with no\nBeakr account. Beakr does not email it: deliver it however you like. For\nsomeone who is not a member, the `recipient` is a label shown beside the\nlink in Beakr.\n\nA link to a member of your organization (`recipient.user_id`, or\n`recipient.email` as their login email) is tied to them by default: it opens\nonly for them, once they sign in to Beakr, they get a Beakr notification\nwith it, and the interview and its answers are recorded as theirs, by\naccount (`taken_by` on the result). `recipient.members_only: false` keeps a\nlink anyone holding it can open; `true` requires a member, and a person who\nis not an active member is then refused (404 `member_not_found`) with\nnothing saved.\n\nThe interview and link are the same ones the app makes: follow progress and\nread the answers with `GET /v1/interview/sendables/links/{link_id}/result`,\nstop the link with `POST /v1/interview/sendables/links/{link_id}/revoke`.\nNo model is called. An `expires_at` outside 5 minutes to 90 days from now\nis refused (422 `expires_at_invalid`); PHI organizations cannot make\ninterview links (403 `outside_interviews_unavailable`). One caller may make\nat most 50 links in any 24 hours (429 `interview_link_limit`).\n\nAn interview link belongs to no project, so a credential restricted to\nprojects is refused (403 `insufficient_scope`): make links with an\nunrestricted key, such as a service account's. The participant's answers\nreach a project's Knowledge only when you send the finished interview there\nwith `POST /v1/interview/sendables/links/{link_id}/knowledge`.",
         "operationId": "create_interview_link_v1_interview_links_post",
         "requestBody": {
           "content": {
@@ -38207,7 +38427,7 @@
     },
     "/v1/projects/{project_id}/interviews/from-reviews": {
       "post": {
-        "description": "Draft an interview from review flags.\n\nBeakr writes one plain-language key question per open review flag in the\nproject, naming its specifics (the values that disagree, the cards, the\ndates, where each came from), and saves them as an interview; the\ninterviewer gets each flag's background (`supporting_info`). By default it\nasks about every open review flag (contradictions, ambiguities and the\nrest), newest first, up to `max_questions` (30, the interview's cap); flags\npast it come back in `skipped` as `over_question_limit`. `kinds` narrows\nthe kinds, or `proposal_ids` names the flags.\n\nWith a `participant` (a member's `user_id`, or a name and/or email), the\ninterview also gets that person's link, made exactly as\n`POST /v1/interview/sendables/{sendable_id}/links` makes it: Beakr sends\nnothing, and `link_url` (shown once) is for you to deliver. So one call goes\nfrom open flags to a link, for example from a scheduled job with an API key.\nWithout one, it is a draft: a person edits it (`edit_url`) and sends it.\n\nWith `participant.members_only`, the link opens only for that member (by\n`user_id`, or `email` as their login email), signed in to Beakr as\nthemself; anyone else holding it is refused. Their answers are then\nrecorded on the flags as theirs, by account (`answered_by` names them and\n`answered_by_user_id` is their user id), not as the link's label. Without\nit, anyone holding the link can take the interview and the name and email\nonly label it.\n\nEach flag records the question that asks about it. When a link of this\ninterview finishes, Beakr attaches each answer to its flag\n(`interview_answers` on `GET /v1/knowledge/wiki/proposals/{proposal_id}`),\nwith whether it settles the question (`decisive`), the drafted resolution\nit points to (`points_to_option`) and the passage of the transcript it\nquotes (`source`). The transcript is kept in the project as a file that is\nnot compiled into Knowledge: the answers reach Knowledge through their\nflags. An answer is a suggestion a person applies with the resolve routes,\nand resolving with the option an answer points to makes the changed row or\nsection cite that answer. Several answers accumulate on a flag;\n`interview_answers_note` says in one line when the decisive ones agree or\ndisagree, and when they disagree none is offered as the suggestion.\n\nBeakr applies an answer by itself in one case only: you drafted the\ninterview in your own signed-in session (the web app, not an API key, an\nagent's or the CLI's token), named yourself as the `participant` (your own\n`user_id`), answered your own interview, and the answer settles the\nquestion and matches a resolution Beakr checked against it. Then the page changes as that resolution says, as your own\nchange, citing your answer; the flag becomes `resolved` (its\n`resolved_by_change` says which answer and option); another open flag\nabout the same rows closes with it; and the answer reads\n`suggestion_status: applied`. An answer given through a link by anyone\nelse, a member of the project included, never changes a page by itself.\nNor does an unsure answer, one that another answer contradicts, one to a\npage that changed since, or any answer in a project that requires a person\nto commit Knowledge (`agent_proposals_need_a_person`);\n`auto_resolution.reason` on the answer says which. A question the\nparticipant skipped leaves its flag untouched.\n\nA project with nothing to ask about answers 200 with `interview: null` and\n`empty_reason`. One model call; when no model answers, each question is\nbuilt from its flag (`questions_written_by: template`). Needs the\n`interviews:write` and `kb:read` scopes. PHI organizations are refused\n(403 `outside_interviews_unavailable`); a `user_id` that is not a member\nanswers 404 `participant_not_found`; past the daily link limit, 429\n`interview_link_limit`.",
+        "description": "Draft an interview from review flags.\n\nBeakr writes one plain-language key question per open review flag in the\nproject, naming its specifics (the values that disagree, the cards, the\ndates, where each came from), and saves them as an interview; the\ninterviewer gets each flag's background (`supporting_info`). By default it\nasks about every open review flag (contradictions, ambiguities and the\nrest), newest first, up to `max_questions` (30, the interview's cap); flags\npast it come back in `skipped` as `over_question_limit`. `kinds` narrows\nthe kinds, or `proposal_ids` names the flags.\n\nWith a `participant` (a member's `user_id`, or a name and/or email), the\ninterview also gets that person's link, made exactly as\n`POST /v1/interview/sendables/{sendable_id}/links` makes it: Beakr sends\nnothing outside Beakr, and `link_url` (shown once) is for you to deliver.\nSo one call goes from open flags to a link, for example from a scheduled\njob with an API key. Without one, it is a draft: a person edits it\n(`edit_url`) and sends it.\n\nA participant who is an active member of your organization other than you\n(`user_id`, or an `email` that is a member's login email) gets a link that\nis theirs: it opens only for them, signed in to Beakr, they get a Beakr\nnotification with it, and their answers are recorded on the flags as\ntheirs, by account (`answered_by` names them, `answered_by_user_id` is\ntheir user id, `answered_by_verified` is true). `participant.members_only:\nfalse` keeps a link anyone holding it can open; `true` requires a member.\nAnyone else's link opens for whoever holds it, and the name and email are\nrecorded as given (`answered_by_verified` false).\n\nEach flag records the question that asks about it. When a link of this\ninterview finishes, Beakr attaches each answer to its flag\n(`interview_answers` on `GET /v1/knowledge/wiki/proposals/{proposal_id}`),\nwith whether it settles the question (`decisive`), the drafted resolution\nit points to (`points_to_option`) and the passage of the transcript it\nquotes (`source`). The transcript is kept in the project as a file that is\nnot compiled into Knowledge: the answers reach Knowledge through their\nflags. An answer is a suggestion a person applies with the resolve routes,\nand resolving with the option an answer points to makes the changed row or\nsection cite that answer. Several answers accumulate on a flag;\n`interview_answers_note` says in one line when the decisive ones agree or\ndisagree, and when they disagree none is offered as the suggestion.\n\nBeakr applies an answer by itself in one case only: you drafted the\ninterview in your own signed-in session (the web app, not an API key, an\nagent's or the CLI's token), named yourself as the `participant` (your own\n`user_id`), answered your own interview, and the answer settles the\nquestion and matches a resolution Beakr checked against it. Then the page changes as that resolution says, as your own\nchange, citing your answer; the flag becomes `resolved` (its\n`resolved_by_change` says which answer and option); another open flag\nabout the same rows closes with it; and the answer reads\n`suggestion_status: applied`. An answer given through a link by anyone\nelse, a member of the project included, never changes a page by itself.\nNor does an unsure answer, one that another answer contradicts, one to a\npage that changed since, or any answer in a project that requires a person\nto commit Knowledge (`agent_proposals_need_a_person`);\n`auto_resolution.reason` on the answer says which. A question the\nparticipant skipped leaves its flag untouched.\n\nA project with nothing to ask about answers 200 with `interview: null` and\n`empty_reason`. One model call; when no model answers, each question is\nbuilt from its flag (`questions_written_by: template`). Needs the\n`interviews:write` and `kb:read` scopes. PHI organizations are refused\n(403 `outside_interviews_unavailable`); a `user_id` that is not a member\nanswers 404 `participant_not_found`; past the daily link limit, 429\n`interview_link_limit`.",
         "operationId": "draft_interview_from_reviews_v1_projects__project_id__interviews_from_reviews_post",
         "parameters": [
           {
@@ -42059,7 +42279,7 @@
     },
     "/v1/uploads/{upload_id}/complete": {
       "post": {
-        "description": "Assemble the parts and create the file, or add it as a version.\n\nWhen the upload's folder already holds a file with the name this file would\nget, ``on_existing`` (default ``version``) adds the upload to that file as a\nnew version and updates the Knowledge built from it, instead of creating a\nsecond file; ``new`` always creates one. ``result`` says which happened\n(``created``, ``versioned``, ``restored`` or ``unchanged``). Several files of\nthat name in the folder answer ``409 ambiguous_path``, and a file the caller\ncannot change answers ``403 file_not_writable``; either way nothing is created\nand the upload stays open to complete again. ``artifact_id`` instead names\nthe file to add the upload to as a new version. ``written_by_agent`` marks\nthe upload as an agent's work. Answers with the file's indexing job.",
+        "description": "Assemble the parts and create the file, or add it as a version.\n\nWhen the upload's folder already holds a file with the name this file would\nget, ``on_existing`` (default ``version``) adds the upload to that file as a\nnew version and updates the Knowledge built from it, instead of creating a\nsecond file; ``new`` always creates one. ``result`` says which happened\n(``created``, ``versioned``, ``restored`` or ``unchanged``). Several files of\nthat name in the folder answer ``409 ambiguous_path``, and a file the caller\ncannot change answers ``403 file_not_writable``; either way nothing is created\nand the upload stays open to complete again. ``artifact_id`` instead names\nthe file to add the upload to as a new version. ``written_by_agent`` marks\nthe upload as an agent's work. ``origin_url`` (and ``origin_title``) link the\nrecord the file was made from in another system; its citations link it too.\nAnswers with the file's indexing job.",
         "operationId": "complete_upload_v1_uploads__upload_id__complete_post",
         "parameters": [
           {
@@ -42417,7 +42637,7 @@
             }
           },
           {
-            "description": "Start of the window (ISO 8601), rounded down to a UTC day; default 30 days ago.",
+            "description": "Start of the window (ISO 8601), rounded down to a UTC day; default 30 days before `to`. No earlier than 1970-01-01.",
             "in": "query",
             "name": "from",
             "required": false,
@@ -42431,12 +42651,12 @@
                   "type": "null"
                 }
               ],
-              "description": "Start of the window (ISO 8601), rounded down to a UTC day; default 30 days ago.",
+              "description": "Start of the window (ISO 8601), rounded down to a UTC day; default 30 days before `to`. No earlier than 1970-01-01.",
               "title": "From"
             }
           },
           {
-            "description": "End of the window (ISO 8601), rounded up to a UTC day; default now. At most 92 days after `from`.",
+            "description": "End of the window (ISO 8601), rounded up to a UTC day; default now. At most 92 days after `from`, and no later than the end of tomorrow (UTC).",
             "in": "query",
             "name": "to",
             "required": false,
@@ -42450,7 +42670,7 @@
                   "type": "null"
                 }
               ],
-              "description": "End of the window (ISO 8601), rounded up to a UTC day; default now. At most 92 days after `from`.",
+              "description": "End of the window (ISO 8601), rounded up to a UTC day; default now. At most 92 days after `from`, and no later than the end of tomorrow (UTC).",
               "title": "To"
             }
           },

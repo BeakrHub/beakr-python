@@ -79,6 +79,8 @@ def upload_flow(
     version_of: str | None = None,
     authored_by: Authors | None = None,
     authored_at: str | None = None,
+    origin_url: str | None = None,
+    origin_title: str | None = None,
 ) -> Flow:
     """Upload one file; returns ``{"artifact", "upload", "folders", "job_id", "status_url", ...}``.
 
@@ -109,6 +111,8 @@ def upload_flow(
             version_of=version_of,
             authored_by=authored_by,
             authored_at=authored_at,
+            origin_url=origin_url,
+            origin_title=origin_title,
         )
     )
 
@@ -339,6 +343,7 @@ def upload_many_flow(
     on_existing: str | None = "version",
     written_by_agent: bool | None = None,
     authored: Mapping[str, Mapping[str, Any]] | None = None,
+    origins: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> Flow:
     """Upload ``entries`` as one ``/v1/bulk`` batch; returns the batch's completion.
 
@@ -347,7 +352,9 @@ def upload_many_flow(
     ``on_existing`` (``"version"`` here, as a single upload does; the route's own
     default is ``"new"``) and ``written_by_agent`` are sent on ``complete``; None
     leaves them out. ``authored`` maps an entry's path in Beakr to its
-    ``authored_by`` and ``authored_at``, sent with that file on ``complete``.
+    ``authored_by`` and ``authored_at``, sent with that file on ``complete``, and
+    ``origins`` to its ``origin_url`` and ``origin_title`` (the record it was made
+    from), sent the same way.
 
     ``prepare`` creates the folders the paths name and a presigned URL per
     file, each file's bytes are PUT there (no Beakr credential), and
@@ -404,6 +411,8 @@ def upload_many_flow(
                     "relative_path": (relative_paths or {}).get(name),
                     "authored_by": _authors((authored or {}).get(name, {}).get("authored_by")),
                     "authored_at": (authored or {}).get(name, {}).get("authored_at"),
+                    "origin_url": (origins or {}).get(name, {}).get("origin_url"),
+                    "origin_title": (origins or {}).get(name, {}).get("origin_title"),
                 }
             )
         )

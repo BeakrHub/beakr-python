@@ -90,6 +90,8 @@ def multipart_upload_flow(
     version_of: str | None = None,
     authored_by: Authors | None = None,
     authored_at: str | None = None,
+    origin_url: str | None = None,
+    origin_title: str | None = None,
 ) -> Flow:
     """Upload (or, with ``upload_id``, resume) one large file.
 
@@ -99,7 +101,8 @@ def multipart_upload_flow(
     ``on_existing`` (``"version"``, the server's default, or ``"new"``) and
     ``written_by_agent`` are sent on ``complete`` as given; None leaves them out.
     So are ``authored_by`` (who wrote the file: a name, ``Name <email>`` or an
-    email) and ``authored_at`` (when: a date or an ISO 8601 date-time).
+    email) and ``authored_at`` (when: a date or an ISO 8601 date-time), and
+    ``origin_url``/``origin_title`` (the record the file was made from).
     ``version_of`` (a file id) is sent as ``artifact_id``: the upload becomes a
     new version of that file.
 
@@ -169,6 +172,8 @@ def multipart_upload_flow(
                     "artifact_id": version_of,
                     "authored_by": _authors(authored_by),
                     "authored_at": authored_at,
+                    "origin_url": origin_url,
+                    "origin_title": origin_title,
                 }
             ),
         )

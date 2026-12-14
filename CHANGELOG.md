@@ -7,6 +7,22 @@ Each release lists the public API changes it supports, taken from the API change
 
 ### Changes
 
+- An upload can link the record it was made from in another system.
+  `POST /v1/uploads/{upload_id}/complete` and each `files[]` item of
+  `POST /v1/bulk/complete` take `origin_url` (an http or https link, at most
+  2,048 characters, with no user name or password) and `origin_title` (the
+  record's short name, at most 300 characters; needs `origin_url`). The
+  version the upload lands on keeps them, and the file keeps the latest one
+  stated: `ArtifactOut`, `CreatedArtifactOut` and `ArtifactVersionOut` return
+  `origin_url` and `origin_title`. A version uploaded without them keeps the
+  file's. `GET /v1/artifacts/{artifact_id}/versions` reports each version's
+  own. Every citation Knowledge compiles from such a file carries
+  `origin_record` (`SourceOriginRecord`: `url`, `title`) on its source record,
+  so a reader can open the original record as well as the uploaded copy;
+  Knowledge compiled before the link was stated (bytes the file already has
+  are not compiled again) carries it from the file's next compile. The link is
+  stored as given and never fetched; a backslash or an invisible or control
+  character is refused.
 - `GET /v1/usage` is documented: usage by person, project, model, day and key.
   `group_by` takes several dimensions, comma-separated (`user,project,day`).
   Each row holds `active_users`; `reads` (`searches`, `page_views`,
@@ -17,11 +33,34 @@ Each release lists the public API changes it supports, taken from the API change
   `user_email`, by `project` `project_name`. `project_id` limits the report to
   one project, and a key limited to projects sees usage in those projects
   only. `scope=org` (organization admins) reports everyone. The window is whole
-  UTC days (`from` rounded down, `to` up). Rows now come a page at a time
+  UTC days (`from` rounded down, `to` up), at most 92 of them, from 1970-01-01
+  at the earliest to the end of tomorrow (UTC) at the latest; a window outside
+  that, or a `from` that is not before `to`, answers `422 validation_error`
+  for JSON and CSV alike. Rows now come a page at a time
   (`cursor`, `limit`, default 50; `next_cursor`, `has_more`), and `total` covers
   every page; `format=csv` answers every row as a CSV file. Needs the
   `usage:read` scope. Page views count each page once per person, key and UTC
   day; reads are counted from this release on.
+
+- **Changed: an interview link to a member is theirs by default.** When the
+  participant of `POST /v1/projects/{project_id}/interviews/from-reviews` or the
+  recipient of `POST /v1/interview/links` is an active member of your
+  organization other than you (by `user_id`, or an `email` that is a member's
+  login email), the link now opens only for them, once they sign in to Beakr,
+  and they get a Beakr notification with it; the interview and its answers are
+  recorded as theirs. Before, such a link opened for anyone holding it. Set
+  `participant.members_only` or `recipient.members_only` to `false` to keep a
+  link anyone holding it can open; `true` still requires a member. A person
+  who is not an active member (outside your organization, suspended, or a
+  guest) gets a link anyone holding it can open, as before.
+  - A members-only link is taken by the first of its members to start the
+    interview or send a file, not the first to open the page; another member
+    who only opened it can still take it until then, and afterwards answers
+    403 `link_taken`.
+  - Answers on review flags (`interview_answers` on
+    `GET /v1/knowledge/wiki/proposals/{proposal_id}`) carry `answered_by_verified`:
+    `true` when the member signed in, `false` when `answered_by` is only the
+    name and email the sender gave.
 - Members-only interview links. A link anyone holding it can open is unchanged;
   a link can now instead open only for named members of your organization, once
   they sign in to Beakr, and its interview and answers are recorded as theirs:
@@ -115,6 +154,11 @@ Each release lists the public API changes it supports, taken from the API change
 
 ### Client changes
 
+- `files.upload`, `files.resume_upload` and `files.uploads.complete` take
+  `origin_url` and `origin_title`; `files.upload_many` takes `origins`, a map
+  from each file's local path to its `origin_url` or to
+  `{"origin_url": ..., "origin_title": ...}`. `public_source` keeps a citation's
+  `origin_record` (`url`, `title`) only when its link is http or https.
 - `client.usage` (sync and async): `report(group_by=..., start=, end=, scope=,
   project_id=, limit=, cursor=)` returns one page of `GET /v1/usage`, with
   `group_by` a list of dimensions or a comma-separated string; `rows(...)`
