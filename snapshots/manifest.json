@@ -9,9 +9,9 @@
         "derived/replaying-creates.json": "sha256:0b4c0617a81947580fdbd2c5b01b41161cb166c74375dfea28fedda820ae9b37",
         "docs/api/CHANGELOG.md": "sha256:351b63b7eaeb4fdb97068c8dc1704799fb9e53df8a7331ac1f57d297c69b9df7",
         "docs/api/public-openapi.json": "sha256:be0bb57282549f0bb9ccc54628d532ae094ca76c0f10941cfc619f3db3209562",
-        "docs/api/still-served-openapi.json": "sha256:930379974feded8d1ddf48233d4721b2f7fa18c16f4e78e4a7b18c1923fc9d7e",
-        "release-base/afd7c880c1662a346b05f5b1b549f36640e4cbe7/docs/api/CHANGELOG.md": "sha256:905d2bd6335f054df8ac240873dd9210e08434e69e7bd0c7186a2f78bdefb97d",
-        "release-base/afd7c880c1662a346b05f5b1b549f36640e4cbe7/docs/api/public-openapi.json": "sha256:72f465b078e3235fd62edc9b46024141d67dfb191e49beb0374ecd5119ba9fae"
+        "docs/api/still-served-openapi.json": "sha256:168518e0d3b4eca9510f08f8ac0365e2313483f9088262723a7687f920018ef0",
+        "release-base/de43e2c36a38ac3002be3853669ba00011077efe/docs/api/CHANGELOG.md": "sha256:55a76020575baf6fed8720ecb2fa945670b78387bf183a4de1e37fb6d56f1e65",
+        "release-base/de43e2c36a38ac3002be3853669ba00011077efe/docs/api/public-openapi.json": "sha256:79e23b0bbf2ea14da1f398055c9adb0fda9c87d7015b106cb4f13d004a35855f"
       }
     },
     "beakr-typescript": {
