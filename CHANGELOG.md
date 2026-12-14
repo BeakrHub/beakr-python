@@ -33,11 +33,15 @@ Each release lists the public API changes it supports, taken from the API change
   `user_email`, by `project` `project_name`. `project_id` limits the report to
   one project, and a key limited to projects sees usage in those projects
   only. `scope=org` (organization admins) reports everyone. The window is whole
-  UTC days (`from` rounded down, `to` up). Rows now come a page at a time
+  UTC days (`from` rounded down, `to` up), at most 92 of them, from 1970-01-01
+  at the earliest to the end of tomorrow (UTC) at the latest; a window outside
+  that, or a `from` that is not before `to`, answers `422 validation_error`
+  for JSON and CSV alike. Rows now come a page at a time
   (`cursor`, `limit`, default 50; `next_cursor`, `has_more`), and `total` covers
   every page; `format=csv` answers every row as a CSV file. Needs the
   `usage:read` scope. Page views count each page once per person, key and UTC
   day; reads are counted from this release on.
+
 - **Changed: an interview link to a member is theirs by default.** When the
   participant of `POST /v1/projects/{project_id}/interviews/from-reviews` or the
   recipient of `POST /v1/interview/links` is an active member of your

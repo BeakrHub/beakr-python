@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=e71bc74031ca45efac7e8a748b7140dd5678c144b214b5e20f5f7739668780ae changelog sha256=d8ac5662afd44edd2240e17d49b25657dd5a5f718aa7664a9f0aebd69e8dd5df -->
+<!-- contract-stamp: public-openapi sha256=2e985a2d8420b5e325771fd453e4823443c6d9c1e03a2b739c65f98da358d4b7 changelog sha256=e668fef25f267ece705fd2ab65c5934fed6b153a888db2f140c624f57d6c6dce -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -42,7 +42,10 @@ The first public version.
   `user_email`, by `project` `project_name`. `project_id` limits the report to
   one project, and a key limited to projects sees usage in those projects
   only. `scope=org` (organization admins) reports everyone. The window is whole
-  UTC days (`from` rounded down, `to` up). Rows now come a page at a time
+  UTC days (`from` rounded down, `to` up), at most 92 of them, from 1970-01-01
+  at the earliest to the end of tomorrow (UTC) at the latest; a window outside
+  that, or a `from` that is not before `to`, answers `422 validation_error`
+  for JSON and CSV alike. Rows now come a page at a time
   (`cursor`, `limit`, default 50; `next_cursor`, `has_more`), and `total` covers
   every page; `format=csv` answers every row as a CSV file. Needs the
   `usage:read` scope. Page views count each page once per person, key and UTC
