@@ -1183,6 +1183,32 @@
             "title": "Org Id",
             "type": "string"
           },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "readOnly": true,
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, as its latest upload stated it (`origin_url`); null when no upload stated one.",
+            "readOnly": true,
+            "title": "Origin Url"
+          },
           "owner_name": {
             "anyOf": [
               {
@@ -1322,6 +1348,8 @@
           "authored_by",
           "authored_by_user_id",
           "authored_at",
+          "origin_url",
+          "origin_title",
           "saved_to_files"
         ],
         "title": "ArtifactKnowledgeQueueResponse",
@@ -1426,6 +1454,8 @@
             "metadata": {},
             "mime_type": "application/pdf",
             "org_id": "4b1d0c7e-2f3a-4c55-9e1b-7a6d2c8f0e31",
+            "origin_title": null,
+            "origin_url": null,
             "owner_name": "Dana Reyes",
             "owner_user_id": "8f2c6a1e-5b3d-4e7f-a9c0-1d2e3f4a5b6c",
             "saved_to_files": true,
@@ -1867,6 +1897,32 @@
             "title": "Org Id",
             "type": "string"
           },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "readOnly": true,
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, as its latest upload stated it (`origin_url`); null when no upload stated one.",
+            "readOnly": true,
+            "title": "Origin Url"
+          },
           "owner_name": {
             "anyOf": [
               {
@@ -1989,6 +2045,8 @@
           "authored_by",
           "authored_by_user_id",
           "authored_at",
+          "origin_url",
+          "origin_title",
           "saved_to_files"
         ],
         "title": "ArtifactOut",
@@ -2306,6 +2364,30 @@
             ],
             "description": "The version's MIME type",
             "title": "Mime Type"
+          },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this version was made from, as its upload stated it (`origin_url`); null when that upload stated none (its citations then link the file's).",
+            "title": "Origin Url"
           },
           "size_bytes": {
             "anyOf": [
@@ -2628,6 +2710,32 @@
             ],
             "description": "This file's `on_existing`. Omit to follow the request's.",
             "title": "On Existing"
+          },
+          "origin_title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name there, such as `Batch 42` (at most 300 characters), shown as the link's text. Needs `origin_url`.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, in the system it lives in (an http or https URL, at most 2,048 characters, with no user name or password). The version this upload lands on keeps it, and every citation of the file names and links that record as well as the uploaded copy. Beakr stores it as given and never fetches it. A version uploaded without one keeps the file's.",
+            "title": "Origin Url"
           },
           "path": {
             "description": "Same path as in prepare request",
@@ -4680,6 +4788,30 @@
               "a8c3d1e7-2f6b-4c59-8e0a-1b4d7f9c2e63"
             ],
             "title": "Job Id"
+          },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, as its latest upload stated it (`origin_url`); null when no upload stated one.",
+            "title": "Origin Url"
           },
           "path": {
             "description": "Path where it lives.",
@@ -18344,6 +18476,40 @@
         "title": "SourceLocation",
         "type": "object"
       },
+      "SourceOriginRecord": {
+        "additionalProperties": true,
+        "description": "The record a cited file was made from, as its upload stated it (`origin_url`).",
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The record's short name there, when given.",
+            "title": "Title"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "An http or https link to the original record in the system it lives in. Stored as the upload gave it; Beakr never fetches it.",
+            "title": "Url"
+          }
+        },
+        "title": "SourceOriginRecord",
+        "type": "object"
+      },
       "SourceReadIn": {
         "description": "One thing the session read: a Knowledge page (with the revision read), a\ndocument (with the stored version read), or a source from a Knowledge read by\nits ``source_ref``. Exactly one of ``page_id``, ``document_id`` and ``source_ref``.",
         "properties": {
@@ -18689,6 +18855,18 @@
             "default": null,
             "description": "Name of the source record.",
             "title": "Name"
+          },
+          "origin_record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOriginRecord"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "On a citation of an uploaded file whose upload stated `origin_url`: the record the file was made from, in the system it lives in, to link beside the file."
           },
           "provider": {
             "anyOf": [
@@ -20477,6 +20655,8 @@
           {
             "artifact_type": "protocol",
             "on_existing": "version",
+            "origin_title": "Protocol P-42",
+            "origin_url": "https://lims.example.com/protocols/P-42",
             "title": "protocol.pdf",
             "written_by_agent": false
           }
@@ -20559,6 +20739,32 @@
             "title": "On Existing",
             "type": "string"
           },
+          "origin_title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name there, such as `Batch 42` (at most 300 characters), shown as the link's text. Needs `origin_url`.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, in the system it lives in (an http or https URL, at most 2,048 characters, with no user name or password). The version this upload lands on keeps it, and every citation of the file names and links that record as well as the uploaded copy. Beakr stores it as given and never fetches it. A version uploaded without one keeps the file's.",
+            "title": "Origin Url"
+          },
           "parts": {
             "anyOf": [
               {
@@ -20620,6 +20826,8 @@
               "id": "3f6a1c2e-7b4d-4e9a-9c1f-2d8e5b7a6c40",
               "ingest_to_wiki": true,
               "job_id": "a8c3d1e7-2f6b-4c59-8e0a-1b4d7f9c2e63",
+              "origin_title": "Protocol P-42",
+              "origin_url": "https://lims.example.com/protocols/P-42",
               "path": "protocol.pdf",
               "title": "protocol.pdf",
               "version_id": "c1a7e5d2-4b9f-4f38-a612-7d0e9b3c5f81"
@@ -26820,7 +27028,7 @@
     },
     "/v1/artifacts/{artifact_id}/versions": {
       "get": {
-        "description": "A file's versions, oldest first, one page at a time: each version's number, size, type, content hash, when it was added, and whether it is marked as an agent's work (`written_by_agent`). A file is given a new version by uploading to its path or with `artifact_id` on `POST /v1/uploads/{upload_id}/complete`. A file the caller cannot see, or that does not exist, answers `404`.",
+        "description": "A file's versions, oldest first, one page at a time: each version's number, size, type, content hash, when it was added, whether it is marked as an agent's work (`written_by_agent`), and the record its upload linked it to (`origin_url`, `origin_title`). A file is given a new version by uploading to its path or with `artifact_id` on `POST /v1/uploads/{upload_id}/complete`. A file the caller cannot see, or that does not exist, answers `404`.",
         "operationId": "list_artifact_versions_route_v1_artifacts__artifact_id__versions_get",
         "parameters": [
           {
@@ -42059,7 +42267,7 @@
     },
     "/v1/uploads/{upload_id}/complete": {
       "post": {
-        "description": "Assemble the parts and create the file, or add it as a version.\n\nWhen the upload's folder already holds a file with the name this file would\nget, ``on_existing`` (default ``version``) adds the upload to that file as a\nnew version and updates the Knowledge built from it, instead of creating a\nsecond file; ``new`` always creates one. ``result`` says which happened\n(``created``, ``versioned``, ``restored`` or ``unchanged``). Several files of\nthat name in the folder answer ``409 ambiguous_path``, and a file the caller\ncannot change answers ``403 file_not_writable``; either way nothing is created\nand the upload stays open to complete again. ``artifact_id`` instead names\nthe file to add the upload to as a new version. ``written_by_agent`` marks\nthe upload as an agent's work. Answers with the file's indexing job.",
+        "description": "Assemble the parts and create the file, or add it as a version.\n\nWhen the upload's folder already holds a file with the name this file would\nget, ``on_existing`` (default ``version``) adds the upload to that file as a\nnew version and updates the Knowledge built from it, instead of creating a\nsecond file; ``new`` always creates one. ``result`` says which happened\n(``created``, ``versioned``, ``restored`` or ``unchanged``). Several files of\nthat name in the folder answer ``409 ambiguous_path``, and a file the caller\ncannot change answers ``403 file_not_writable``; either way nothing is created\nand the upload stays open to complete again. ``artifact_id`` instead names\nthe file to add the upload to as a new version. ``written_by_agent`` marks\nthe upload as an agent's work. ``origin_url`` (and ``origin_title``) link the\nrecord the file was made from in another system; its citations link it too.\nAnswers with the file's indexing job.",
         "operationId": "complete_upload_v1_uploads__upload_id__complete_post",
         "parameters": [
           {
