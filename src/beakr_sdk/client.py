@@ -60,6 +60,7 @@ if TYPE_CHECKING:
     from beakr_sdk.resources.projects import Projects
     from beakr_sdk.resources.runs import Runs, Threads
     from beakr_sdk.resources.skills import Skills
+    from beakr_sdk.resources.usage import Usage
 
 
 class Beakr(BaseClient):
@@ -107,6 +108,7 @@ class Beakr(BaseClient):
     org: OrgAdmin[Sync]
     external_users: ExternalUsers[Sync]
     labels: Labels[Sync]
+    usage: Usage[Sync]
     end_user_tokens: EndUserTokens[Sync]
     projects: Projects[Sync]
     files: Files[Sync]
