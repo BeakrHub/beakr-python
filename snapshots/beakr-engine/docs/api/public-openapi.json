@@ -2734,7 +2734,7 @@
                 "type": "null"
               }
             ],
-            "description": "A link to the record this file was made from, in the system it lives in (an http or https URL, at most 2,048 characters, with no user name or password). The version this upload lands on keeps it, and every citation of the file names and links that record as well as the uploaded copy. Beakr stores it as given and never fetches it. A version uploaded without one keeps the file's.",
+            "description": "A link to the record this file was made from, in the system it lives in (an http or https URL, at most 2,048 characters, with no user name or password). The version this upload lands on keeps it, and every citation of the file names and links that record as well as the uploaded copy. Beakr stores it as given and never fetches it. A version uploaded without one keeps the file's. Knowledge compiled before the link was stated (an upload whose bytes the file already has is not compiled again) carries it from the file's next compile.",
             "title": "Origin Url"
           },
           "path": {
@@ -20762,7 +20762,7 @@
                 "type": "null"
               }
             ],
-            "description": "A link to the record this file was made from, in the system it lives in (an http or https URL, at most 2,048 characters, with no user name or password). The version this upload lands on keeps it, and every citation of the file names and links that record as well as the uploaded copy. Beakr stores it as given and never fetches it. A version uploaded without one keeps the file's.",
+            "description": "A link to the record this file was made from, in the system it lives in (an http or https URL, at most 2,048 characters, with no user name or password). The version this upload lands on keeps it, and every citation of the file names and links that record as well as the uploaded copy. Beakr stores it as given and never fetches it. A version uploaded without one keeps the file's. Knowledge compiled before the link was stated (an upload whose bytes the file already has is not compiled again) carries it from the file's next compile.",
             "title": "Origin Url"
           },
           "parts": {

@@ -294,6 +294,7 @@ class Files(Resource[M]):
         origin_by_file = {
             Path(key).resolve(): ({"origin_url": value} if isinstance(value, str) else dict(value))
             for key, value in (origins or {}).items()
+            if value is not None
         }
         origin_by_name: dict[str, dict[str, Any]] = {}
         for file_path, name in entries:

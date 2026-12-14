@@ -81,6 +81,8 @@ def test_a_source_record_keeps_the_original_record_as_a_link_only() -> None:
         {"url": "data:text/html,x"},
         {"url": "https://user:pw@lims.example.com/x"},
         {"url": "/relative/path"},
+        {"url": "https://lims.example.com/\u202ex"},
+        {"url": "https://evil.example\\.lims.example.com/x"},
         {"title": "no link"},
         "upload",
     ):

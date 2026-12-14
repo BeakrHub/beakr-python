@@ -77,6 +77,7 @@ version ids, hashes) are never forwarded.
 
 from __future__ import annotations
 
+import unicodedata
 from pathlib import PurePosixPath
 from typing import Any
 from urllib.parse import urlsplit
@@ -197,7 +198,8 @@ def _public_origin(value: Any) -> dict[str, str] | None:
         parts.scheme.lower() not in ("http", "https")
         or not parts.hostname
         or "@" in parts.netloc
-        or any(char.isspace() or ord(char) < 32 for char in url)
+        or "\\" in url
+        or any(char.isspace() or unicodedata.category(char) in ("Cc", "Cf") for char in url)
     ):
         return None
     public = {"url": url}

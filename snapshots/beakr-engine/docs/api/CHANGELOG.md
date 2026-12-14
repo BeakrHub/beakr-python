@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=529e24a39a0bb9beac975ee967f1f0ff52a5355c7c4411aed3596721944d223c changelog sha256=d146c81b08d41924506f91e8462edf444c3f6af27c96a99928d58da7bf86d125 -->
+<!-- contract-stamp: public-openapi sha256=7527140a3efb3d394f419fa24041d3bbd4c0cd528bab3891b19c5f88b6f67004 changelog sha256=84571c39d56efb68b597e7ff45d23d94301d697a7eb3975c23cc9fa15955a89c -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -25,11 +25,13 @@ The first public version.
   stated: `ArtifactOut`, `CreatedArtifactOut` and `ArtifactVersionOut` return
   `origin_url` and `origin_title`. A version uploaded without them keeps the
   file's. `GET /v1/artifacts/{artifact_id}/versions` reports each version's
-  own. Every citation of such a file carries `origin_record`
-  (`SourceOriginRecord`:
-  `url`, `title`) on its source record, so a reader can open the original
-  record as well as the uploaded copy. The link is stored as given and never
-  fetched.
+  own. Every citation Knowledge compiles from such a file carries
+  `origin_record` (`SourceOriginRecord`: `url`, `title`) on its source record,
+  so a reader can open the original record as well as the uploaded copy;
+  Knowledge compiled before the link was stated (bytes the file already has
+  are not compiled again) carries it from the file's next compile. The link is
+  stored as given and never fetched; a backslash or an invisible or control
+  character is refused.
 - `GET /v1/usage` is documented: usage by person, project, model, day and key.
   `group_by` takes several dimensions, comma-separated (`user,project,day`).
   Each row holds `active_users`; `reads` (`searches`, `page_views`,
