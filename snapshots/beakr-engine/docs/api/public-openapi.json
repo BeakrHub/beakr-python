@@ -11668,6 +11668,18 @@
             "description": "Status and activity updates recorded during the turn.",
             "title": "Status Messages"
           },
+          "stopped": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True on the reply that ends a turn stopped before its answer finished; null otherwise.",
+            "title": "Stopped"
+          },
           "text": {
             "description": "The text.",
             "title": "Text",
@@ -25309,6 +25321,23 @@
             "description": "Title of the wiki search hit.",
             "title": "Title",
             "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "When the page last changed (ISO 8601).",
+            "examples": [
+              "2026-10-03T09:15:42Z"
+            ],
+            "title": "Updated At"
           }
         },
         "required": [
