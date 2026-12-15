@@ -11,11 +11,17 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=3ed3b330eff7ee3309f7e577838f21d4ef29dcd52c5cc0c296f912932a64828d changelog sha256=db99e9e60c16e618b4bba99d8e09b9268dbe1b1bee5992d60477ef3932a3a792 -->
+<!-- contract-stamp: public-openapi sha256=29256f25887a4328847502b5708fdd66f53c2f371447190445b88fa523cb49e4 changelog sha256=3e79909003cb32d46a2f0e5a39c00c7b3ce29c1d28794896a9d5dfe429b35b0c -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `GET /v1/knowledge/wiki/search` returns `updated_at` on each `WikiSearchHit`:
+  when the page last changed, as `GET /v1/knowledge/wiki/pages` reports it.
+- `GET /v1/threads/{thread_id}` returns `stopped` on each `Message`: true on the assistant reply that ends a
+  turn stopped before its answer finished (the run was cancelled), null
+  otherwise. A reply whose answer had finished before the stop landed is not
+  marked.
 - An upload can link the record it was made from in another system.
   `POST /v1/uploads/{upload_id}/complete` and each `files[]` item of
   `POST /v1/bulk/complete` take `origin_url` (an http or https link, at most
