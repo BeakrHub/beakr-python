@@ -3,10 +3,16 @@
 Releases of `beakr-sdk`, the Beakr Python SDK (`import beakr_sdk`).
 Each release lists the public API changes it supports, taken from the API changelog.
 
-## beakr-sdk 0.10.0 (2026-12-14)
+## beakr-sdk 0.10.0 (2026-12-15)
 
 ### Changes
 
+- `GET /v1/knowledge/wiki/search` returns `updated_at` on each `WikiSearchHit`:
+  when the page last changed, as `GET /v1/knowledge/wiki/pages` reports it.
+- `GET /v1/threads/{thread_id}` returns `stopped` on each `Message`: true on the assistant reply that ends a
+  turn stopped before its answer finished (the run was cancelled), null
+  otherwise. A reply whose answer had finished before the stop landed is not
+  marked.
 - An upload can link the record it was made from in another system.
   `POST /v1/uploads/{upload_id}/complete` and each `files[]` item of
   `POST /v1/bulk/complete` take `origin_url` (an http or https link, at most
@@ -46,7 +52,6 @@ Each release lists the public API changes it supports, taken from the API change
   reports its `project` id with `project_name` null. Needs the `usage:read`
   scope. Page views count each page once per person, key and UTC day; reads
   are counted from this release on.
-
 - **Changed: an interview link to a member is theirs by default.** When the
   participant of `POST /v1/projects/{project_id}/interviews/from-reviews` or the
   recipient of `POST /v1/interview/links` is an active member of your
