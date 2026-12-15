@@ -46727,7 +46727,7 @@
     },
     "/v1/usage": {
       "get": {
-        "description": "Usage by person, project, model, day or key.\n\nEach row is one combination of the `group_by` dimensions: the people active in\nit, their reads (searches, page views, research runs), their Knowledge writes\n(proposals, facts added, accepts, edits) and the model calls, tokens and cost\ncredited to them. A credential limited to projects sees usage in those\nprojects only. The window is whole UTC days. Rows come in dimension order, a\npage at a time; `total` is the whole window's, and every page of one report\nreads the window its first page did.",
+        "description": "Usage by person, project, model, day or key.\n\nEach row is one combination of the `group_by` dimensions: the people active in\nit, their reads (searches, page views, research runs), their Knowledge writes\n(proposals, facts added, accepts, edits) and the model calls, tokens and cost\ncredited to them. A credential limited to projects sees usage in those\nprojects only. A project the caller can't open has no `project_name`. The\nwindow is whole UTC days. Rows come newest day first when `day` is grouped,\nthen by the other dimensions in `group_by` order (people and projects by\nname), in the same order on every page and in the CSV. They come a page at\na time; `total` is the whole window's, and every page of one report reads\nthe window its first page did. Usage recorded while you page can repeat a\nrow on the next page: tell rows apart by their dimension values.",
         "operationId": "get_usage_v1_usage_get",
         "parameters": [
           {
