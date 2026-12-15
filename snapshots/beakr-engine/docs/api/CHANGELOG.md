@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=0073a176bbf4d8f91f7116607b755dcb10784283c00f48f3873e25a927d03981 changelog sha256=5c64cbd4797fa051126e5bfbb9006eba5ad13da27f547c2a0674e270394f29e4 -->
+<!-- contract-stamp: public-openapi sha256=b0671d9fb673312f8e0886f92a0897c837c2875e46b442de928f0bfbec72c44d changelog sha256=44c5a4d678c9c05f72c41aca44d5d5cf7ffeba5771a2ad4cd236b44c728b5176 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -65,9 +65,14 @@ The first public version.
   only. `scope=org` (organization admins) reports everyone. The window is whole
   UTC days (`from` rounded down, `to` up). Rows now come a page at a time
   (`cursor`, `limit`, default 50; `next_cursor`, `has_more`), and `total` covers
-  every page; `format=csv` answers every row as a CSV file. Needs the
-  `usage:read` scope. Page views count each page once per person, key and UTC
-  day; reads are counted from this release on.
+  every page; `format=csv` answers every row as a CSV file. Rows come newest
+  day first when `day` is grouped, then by the other dimensions in `group_by`
+  order (people and projects by name), in the same order on every page and in
+  the CSV; usage recorded while you page can repeat a row on the next page, so
+  tell rows apart by their dimension values. A project the caller can't open
+  reports its `project` id with `project_name` null. Needs the `usage:read`
+  scope. Page views count each page once per person, key and UTC day; reads
+  are counted from this release on.
 - **Changed: an interview link to a member is theirs by default.** When the
   participant of `POST /v1/projects/{project_id}/interviews/from-reviews` or the
   recipient of `POST /v1/interview/links` is an active member of your
