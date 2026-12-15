@@ -38,9 +38,14 @@ Each release lists the public API changes it supports, taken from the API change
   that, or a `from` that is not before `to`, answers `422 validation_error`
   for JSON and CSV alike. Rows now come a page at a time
   (`cursor`, `limit`, default 50; `next_cursor`, `has_more`), and `total` covers
-  every page; `format=csv` answers every row as a CSV file. Needs the
-  `usage:read` scope. Page views count each page once per person, key and UTC
-  day; reads are counted from this release on.
+  every page; `format=csv` answers every row as a CSV file. Rows come newest
+  day first when `day` is grouped, then by the other dimensions in `group_by`
+  order (people and projects by name), in the same order on every page and in
+  the CSV; usage recorded while you page can repeat a row on the next page, so
+  tell rows apart by their dimension values. A project the caller can't open
+  reports its `project` id with `project_name` null. Needs the `usage:read`
+  scope. Page views count each page once per person, key and UTC day; reads
+  are counted from this release on.
 
 - **Changed: an interview link to a member is theirs by default.** When the
   participant of `POST /v1/projects/{project_id}/interviews/from-reviews` or the
