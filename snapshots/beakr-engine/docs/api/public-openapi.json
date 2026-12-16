@@ -19402,6 +19402,19 @@
             "description": "Id of the resume run.",
             "title": "Resume Run Id"
           },
+          "retry_of_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when this request retries a turn that ended without an answer: the id of that turn's run. If the run is still being resumed, it is returned and no new run starts. Retrying the same run again returns the run the first retry started.",
+            "title": "Retry Of Run Id"
+          },
           "scope": {
             "anyOf": [
               {
@@ -23025,6 +23038,19 @@
             "default": null,
             "description": "When it was added (ISO 8601, UTC), or null.",
             "title": "Added At"
+          },
+          "agent_written": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True when Beakr wrote the cited document (a workflow output or an agent's document): secondary material built from other sources, not primary evidence. Absent otherwise.",
+            "title": "Agent Written"
           },
           "block_id": {
             "anyOf": [
