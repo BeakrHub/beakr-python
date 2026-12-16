@@ -11,11 +11,19 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=29256f25887a4328847502b5708fdd66f53c2f371447190445b88fa523cb49e4 changelog sha256=3e79909003cb32d46a2f0e5a39c00c7b3ce29c1d28794896a9d5dfe429b35b0c -->
+<!-- contract-stamp: public-openapi sha256=23d95c1310dee10b769780a2875a5c09855dcf8564af72b51afe54bd75a6cbcb changelog sha256=efb9ad9ea4457b559aeaef0451aac1b7eb6e928ff579569cb5358f8cb73d07d9 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `GET /v1/runs/{run_id}` returns `recovery` on `RunStatusResponse`:
+  `reconnecting` or `resuming` while a `pending` or `running` run that lost
+  its server is being picked up again, null otherwise. Such a run continues on
+  its own and needs no new request.
+- `GET /v1/knowledge/wiki/pages/{page_id}/sources` returns `agent_written` on
+  each `WikiPageSource`: true when Beakr wrote the cited document (a workflow
+  output or an agent's document), so it can be told apart from primary
+  material. Absent otherwise.
 - `GET /v1/knowledge/wiki/search` returns `updated_at` on each `WikiSearchHit`:
   when the page last changed, as `GET /v1/knowledge/wiki/pages` reports it.
 - `GET /v1/threads/{thread_id}` returns `stopped` on each `Message`: true on the assistant reply that ends a

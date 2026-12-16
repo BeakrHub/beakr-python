@@ -16306,6 +16306,22 @@
             ],
             "description": "When the run is paused (`interrupted`, `interrupt_kind` `decision`) on a question for the person: the question. Answer it by starting a run on the same thread with the answer as `message` and `is_ask_user_response` true."
           },
+          "recovery": {
+            "anyOf": [
+              {
+                "enum": [
+                  "reconnecting",
+                  "resuming"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set while a `pending` or `running` run that lost its server is being picked up again: `reconnecting` while its server may still answer, `resuming` once it is being run again. The run continues on its own; it has not failed and needs no new request. Null otherwise.",
+            "title": "Recovery"
+          },
           "run_id": {
             "description": "Id of the run.",
             "examples": [
@@ -23025,6 +23041,19 @@
             "default": null,
             "description": "When it was added (ISO 8601, UTC), or null.",
             "title": "Added At"
+          },
+          "agent_written": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True when Beakr wrote the cited document (a workflow output or an agent's document): secondary material built from other sources, not primary evidence. Absent otherwise.",
+            "title": "Agent Written"
           },
           "block_id": {
             "anyOf": [
