@@ -3,16 +3,23 @@
 Releases of `beakr-sdk`, the Beakr Python SDK (`import beakr_sdk`).
 Each release lists the public API changes it supports, taken from the API changelog.
 
-## beakr-sdk 0.10.0 (2026-12-15)
+## beakr-sdk 0.10.0 (2026-12-18)
 
 ### Changes
 
+- `GET /v1/knowledge/wiki/pages/{page_id}/sources` returns `agent_written` on
+  each `WikiPageSource`: true when Beakr wrote the cited document (a workflow
+  output or an agent's document), so it can be told apart from primary
+  material. Absent otherwise.
 - `GET /v1/knowledge/wiki/search` returns `updated_at` on each `WikiSearchHit`:
   when the page last changed, as `GET /v1/knowledge/wiki/pages` reports it.
 - `GET /v1/threads/{thread_id}` returns `stopped` on each `Message`: true on the assistant reply that ends a
   turn stopped before its answer finished (the run was cancelled), null
   otherwise. A reply whose answer had finished before the stop landed is not
   marked.
+- `GET /v1/interview/sendables` includes nullable `draft_payload` on each
+  interview. Unfinished drafts retain working interview fields, a revision,
+  and uploaded evidence references; finalized interviews return null.
 - An upload can link the record it was made from in another system.
   `POST /v1/uploads/{upload_id}/complete` and each `files[]` item of
   `POST /v1/bulk/complete` take `origin_url` (an http or https link, at most

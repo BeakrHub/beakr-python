@@ -5603,6 +5603,37 @@
         "title": "DownloadUrl",
         "type": "object"
       },
+      "DraftEvidenceIn": {
+        "properties": {
+          "artifact_id": {
+            "description": "Uploaded file retained by this private draft, even while processing.",
+            "examples": [
+              "3f6a1c2e-7b4d-4e9a-9c1f-2d8e5b7a6c40"
+            ],
+            "format": "uuid",
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "title": {
+            "description": "Display name of the uploaded file.",
+            "maxLength": 500,
+            "title": "Title",
+            "type": "string"
+          },
+          "visible": {
+            "default": true,
+            "description": "Whether to share this evidence with participants after finalization.",
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "artifact_id",
+          "title"
+        ],
+        "title": "DraftEvidenceIn",
+        "type": "object"
+      },
       "DuplicateArtifactRef": {
         "description": "Pointer to an existing artifact when a duplicate upload is rejected.",
         "properties": {
@@ -8269,6 +8300,90 @@
           "name"
         ],
         "title": "IntegrationToolSource",
+        "type": "object"
+      },
+      "InterviewDraftIn": {
+        "properties": {
+          "files": {
+            "description": "Durable references to uploaded evidence awaiting finalization.",
+            "items": {
+              "$ref": "#/components/schemas/DraftEvidenceIn"
+            },
+            "maxItems": 10,
+            "title": "Files",
+            "type": "array"
+          },
+          "goals": {
+            "default": "",
+            "description": "Working interview goals.",
+            "maxLength": 4000,
+            "title": "Goals",
+            "type": "string"
+          },
+          "key_questions": {
+            "description": "Working questions in order.",
+            "items": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Key Questions",
+            "type": "array"
+          },
+          "kind": {
+            "default": "blank",
+            "description": "Interview template used for this draft.",
+            "enum": [
+              "blank",
+              "explore",
+              "brainstorm",
+              "offboarding",
+              "procedural"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "revision": {
+            "default": 0,
+            "description": "Last saved draft revision; zero creates a draft.",
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "supporting_info": {
+            "default": "",
+            "description": "Working context for the interviewer.",
+            "maxLength": 20000,
+            "title": "Supporting Info",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "description": "Working title; may be blank until finalization.",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          },
+          "voice": {
+            "default": "marin",
+            "description": "Voice to use after finalization.",
+            "enum": [
+              "marin",
+              "cedar",
+              "alloy",
+              "ash",
+              "ballad",
+              "coral",
+              "echo",
+              "sage",
+              "shimmer",
+              "verse"
+            ],
+            "title": "Voice",
+            "type": "string"
+          }
+        },
+        "title": "InterviewDraftIn",
         "type": "object"
       },
       "InterviewFromReviewsBody": {
@@ -17004,6 +17119,17 @@
             "title": "Created At",
             "type": "string"
           },
+          "draft_payload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterviewDraftIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Private unfinished draft, or null for an interview ready to send."
+          },
           "evidence": {
             "default": [],
             "description": "The evidence that supports it.",
@@ -23025,6 +23151,19 @@
             "default": null,
             "description": "When it was added (ISO 8601, UTC), or null.",
             "title": "Added At"
+          },
+          "agent_written": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True when Beakr wrote the cited document (a workflow output or an agent's document): secondary material built from other sources, not primary evidence. Absent otherwise.",
+            "title": "Agent Written"
           },
           "block_id": {
             "anyOf": [
