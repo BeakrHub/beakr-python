@@ -11,17 +11,24 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=29256f25887a4328847502b5708fdd66f53c2f371447190445b88fa523cb49e4 changelog sha256=3e79909003cb32d46a2f0e5a39c00c7b3ce29c1d28794896a9d5dfe429b35b0c -->
+<!-- contract-stamp: public-openapi sha256=b803ac37af46ac92ea090e11079815abe46c192c1d9bb731d19a1aae9febb4e8 changelog sha256=b64e54b43db09e377ca268cf4a0187579c2ab776098cd7e1181004bdbe33f6ea -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `GET /v1/knowledge/wiki/pages/{page_id}/sources` returns `agent_written` on
+  each `WikiPageSource`: true when Beakr wrote the cited document (a workflow
+  output or an agent's document), so it can be told apart from primary
+  material. Absent otherwise.
 - `GET /v1/knowledge/wiki/search` returns `updated_at` on each `WikiSearchHit`:
   when the page last changed, as `GET /v1/knowledge/wiki/pages` reports it.
 - `GET /v1/threads/{thread_id}` returns `stopped` on each `Message`: true on the assistant reply that ends a
   turn stopped before its answer finished (the run was cancelled), null
   otherwise. A reply whose answer had finished before the stop landed is not
   marked.
+- `GET /v1/interview/sendables` includes nullable `draft_payload` on each
+  interview. Unfinished drafts retain working interview fields, a revision,
+  and uploaded evidence references; finalized interviews return null.
 - An upload can link the record it was made from in another system.
   `POST /v1/uploads/{upload_id}/complete` and each `files[]` item of
   `POST /v1/bulk/complete` take `origin_url` (an http or https link, at most
