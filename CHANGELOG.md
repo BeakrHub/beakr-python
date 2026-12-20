@@ -7,6 +7,11 @@ Each release lists the public API changes it supports, taken from the API change
 
 ### Changes
 
+- `POST /v1/knowledge/research` takes `web_search` (default false): true lets a
+  full run also search and read the public web, citing each page by its address.
+  With `quick: true` or a `mode` it is refused with
+  `web_search_needs_full_research`; a value that is not true or false is refused
+  with `invalid_web_search`.
 - `GET /v1/knowledge/wiki/pages/{page_id}/sources` returns `agent_written` on
   each `WikiPageSource`: true when Beakr wrote the cited document (a workflow
   output or an agent's document), so it can be told apart from primary
