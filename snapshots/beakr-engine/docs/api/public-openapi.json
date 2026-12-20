@@ -30577,7 +30577,7 @@
     },
     "/v1/knowledge/research": {
       "post": {
-        "description": "A cited answer to `query`, researched across Knowledge, uploaded files and connected integrations. Pass `project_id` to research one project. Typical latency is 5 to 15 seconds, up to 45 when it reads documents from connected integrations. Pass `quick: true` for a short answer within 15 seconds from one search of Knowledge and uploaded files, without connected integrations. For a question whose answer is a list of items, pass `mode: \"list\"` (the Knowledge cards that could fit, as rows) or `mode: \"evidence\"` (one row per source that fits, with what it says and a quote checked against the source): one call runs many searches and reports what it covered in `checked` and `not_checked`. To check a claim, pass it as `query` with `mode: \"challenge\"`: the Facts rows that state it and the ones that state otherwise come back as rows. `text` cites each source by its readable reference in parentheses (`(memo.pdf \u203a p. 7)`), and `citations` lists the cited documents in order of first use. A credential limited to projects must pass one of its projects, and its research does not use connected integrations.",
+        "description": "A cited answer to `query`, researched across Knowledge, uploaded files and connected integrations. Pass `project_id` to research one project. Typical latency is 5 to 15 seconds, up to 45 when it reads documents from connected integrations. Pass `quick: true` for a short answer within 15 seconds from one search of Knowledge and uploaded files, without connected integrations. Pass `web_search: true` to let a full run also search the public web. For a question whose answer is a list of items, pass `mode: \"list\"` (the Knowledge cards that could fit, as rows) or `mode: \"evidence\"` (one row per source that fits, with what it says and a quote checked against the source): one call runs many searches and reports what it covered in `checked` and `not_checked`. To check a claim, pass it as `query` with `mode: \"challenge\"`: the Facts rows that state it and the ones that state otherwise come back as rows. `text` cites each source by its readable reference in parentheses (`(memo.pdf \u203a p. 7)`), and `citations` lists the cited documents in order of first use. A credential limited to projects must pass one of its projects, and its research does not use connected integrations.",
         "operationId": "research_v1_knowledge_research_post",
         "requestBody": {
           "content": {
@@ -30653,6 +30653,11 @@
                     "description": "With `mode` \"list\" or \"evidence\": the `research_set_id` an earlier list or evidence call returned. The call continues from that set's question, plan and kept cards without searching again (`query` may be left out): \"list\" returns the kept cards from `offset`, \"evidence\" checks the sources of the kept cards not checked yet. Sets are kept 24 hours; 404 `research_set_not_found` when you hold no such set.",
                     "format": "uuid",
                     "type": "string"
+                  },
+                  "web_search": {
+                    "default": false,
+                    "description": "Also search and read the public web, with each page used cited by its address. Off by default, because the searches are sent to a web search provider outside your organization. Only the full researcher has it: sent with `quick: true` or a `mode`, the request is refused with `web_search_needs_full_research`.",
+                    "type": "boolean"
                   }
                 },
                 "title": "ResearchRequest",

@@ -11,11 +11,16 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=b803ac37af46ac92ea090e11079815abe46c192c1d9bb731d19a1aae9febb4e8 changelog sha256=b64e54b43db09e377ca268cf4a0187579c2ab776098cd7e1181004bdbe33f6ea -->
+<!-- contract-stamp: public-openapi sha256=f29e80079902f57e356a1bbe96b95a60d5192fc15a603c606dd03f4a033d79e5 changelog sha256=6ae88d2691cbf04cae7c41693701baa6aaf731746026767960ee95c1c103bd8f -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `POST /v1/knowledge/research` takes `web_search` (default false): true lets a
+  full run also search and read the public web, citing each page by its address.
+  With `quick: true` or a `mode` it is refused with
+  `web_search_needs_full_research`; a value that is not true or false is refused
+  with `invalid_web_search`.
 - `GET /v1/knowledge/wiki/pages/{page_id}/sources` returns `agent_written` on
   each `WikiPageSource`: true when Beakr wrote the cited document (a workflow
   output or an agent's document), so it can be told apart from primary
