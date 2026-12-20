@@ -7,6 +7,30 @@ Each release lists the public API changes it supports, taken from the API change
 
 ### Changes
 
+- `POST /v1/knowledge/wiki/command` takes `search`: the facts and findings that
+  answer a need stated in words, one line each, best first. `find` is the same
+  command and keeps working. `queries` takes up to 8 needs in one call.
+- `POST /v1/knowledge/wiki/command` `cat` takes `row`, for organizations where
+  `search` returns addresses: the address a `search` reply gives to open a line, or
+  several separated by commas. It returns just those rows, with their column names,
+  date, dispute and sources. Elsewhere `row` is refused as an option `cat` does not take.
+- `POST /v1/knowledge/wiki/command`: for organizations where it is enabled,
+  `search` returns whole table rows, bullets and paragraphs, each with every
+  source it cites, a long one cut with the call that opens it; says how many
+  lines matched and how many are shown; and returns the same lines as data in
+  `results`, each value whole up to 1,200 characters and a longer one cut
+  with the `cat {row}` that opens it, and at most 12 `sources` with the number
+  left out in `more_sources`; `sections` shows the rows
+  of a Facts, Findings or Connections section that match your query and says how
+  many it left out; and `help` opens with the command to use for each need
+  (`topic: "all"` returns the whole guide).
+- Source records say when an agent supplied a cited passage. In `sources[]` of
+  `POST /v1/knowledge/wiki/command` and of research answers, `evidence` and each
+  `excerpts[]` item carry `by_agent: true` beside `excerpt_kind: person` when the
+  words came from an agent or another program (an MCP client, the CLI, an SDK or
+  an API call) rather than from a person in Beakr. Absent otherwise.
+  `excerpt_kind` keeps its three values. A citation of a file or connected item
+  in words that were not located in it now carries `filed_by` too.
 - `POST /v1/knowledge/research` takes `web_search` (default false): true lets a
   full run also search and read the public web, citing each page by its address.
   With `quick: true` or a `mode` it is refused with
