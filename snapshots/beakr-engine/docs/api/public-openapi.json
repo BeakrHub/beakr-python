@@ -9550,6 +9550,39 @@
         "title": "KnowledgeFailedFilePage",
         "type": "object"
       },
+      "KnowledgeOtherValue": {
+        "properties": {
+          "address": {
+            "description": "`cat` with `row` opens it.",
+            "title": "Address",
+            "type": "string"
+          },
+          "value": {
+            "description": "What the card records for the same field in this other row, cut at 130 characters in the same way.",
+            "title": "Value",
+            "type": "string"
+          },
+          "when": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "When it holds: a date or a period.",
+            "title": "When"
+          }
+        },
+        "required": [
+          "address",
+          "value"
+        ],
+        "title": "KnowledgeOtherValue",
+        "type": "object"
+      },
       "KnowledgeProfileOrganization": {
         "additionalProperties": false,
         "description": "An organization Knowledge should recognize and follow in this project.",
@@ -9999,6 +10032,116 @@
           "project_ids"
         ],
         "title": "KnowledgeScope",
+        "type": "object"
+      },
+      "KnowledgeSearchResult": {
+        "properties": {
+          "address": {
+            "description": "`cat` with `row` opens this row with its evidence.",
+            "title": "Address",
+            "type": "string"
+          },
+          "also_recorded": {
+            "description": "Other values the same card records for the field.",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeOtherValue"
+            },
+            "title": "Also Recorded",
+            "type": "array"
+          },
+          "disputed": {
+            "description": "Whether another source contradicts it.",
+            "title": "Disputed",
+            "type": "boolean"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The field a table row states; none for text.",
+            "title": "Field"
+          },
+          "more_sources": {
+            "default": 0,
+            "description": "How many more it cites; `cat` with `row` names them all.",
+            "title": "More Sources",
+            "type": "integer"
+          },
+          "need": {
+            "description": "The need it answers, as sent in `queries` or `query`.",
+            "title": "Need",
+            "type": "string"
+          },
+          "page_id": {
+            "description": "Id of the page.",
+            "examples": [
+              "9d2e41b7-5c3a-4f6e-8b10-6a7c2d9e0f14"
+            ],
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "page_type": {
+            "description": "The Knowledge page type.",
+            "title": "Page Type",
+            "type": "string"
+          },
+          "section_id": {
+            "description": "Id of the page section.",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "sources": {
+            "description": "The places it cites, as the text names them, at most 12.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "title": {
+            "description": "Title of the knowledge search.",
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "description": "The value, whole up to 1,200 characters, also where the text prints less of it. A longer one is cut around the words asked for and ends with `[cut: cat {row: \"...\"}]`, the call that opens the row in full.",
+            "title": "Value",
+            "type": "string"
+          },
+          "when": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "When it holds: a date or a period.",
+            "title": "When"
+          }
+        },
+        "required": [
+          "need",
+          "address",
+          "page_id",
+          "title",
+          "page_type",
+          "section_id",
+          "value",
+          "sources",
+          "disputed",
+          "also_recorded"
+        ],
+        "title": "KnowledgeSearchResult",
         "type": "object"
       },
       "LabelCreate": {
@@ -18285,6 +18428,19 @@
         "additionalProperties": true,
         "description": "What a citation quotes from its source.",
         "properties": {
+          "by_agent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True when the words of a `person` excerpt came from an agent or another program (an MCP client, the CLI, an SDK or an API call), not from a person in Beakr. Absent otherwise.",
+            "title": "By Agent"
+          },
           "context_excerpt": {
             "anyOf": [
               {
@@ -18326,7 +18482,7 @@
               }
             ],
             "default": null,
-            "description": "Whose words `excerpt` is. `quote`: the source's own words, the only kind to show in quotation marks. `description`: Beakr's own wording, such as a description of a figure or a computed value, and words that were not found in the source as written. `person`: a person's attribution, or the words its writer gave for a record in a system outside Beakr. Present whenever `excerpt` is.",
+            "description": "Whose words `excerpt` is. `quote`: the source's own words, the only kind to show in quotation marks. `description`: Beakr's own wording, such as a description of a figure or a computed value, and words that were not found in the source as written. `person`: words a person or an agent supplied with the citation, such as what was said in a conversation or the words given for a web page or a record in a system outside Beakr; `by_agent` is true when an agent supplied them. Present whenever `excerpt` is.",
             "title": "Excerpt Kind"
           },
           "locator": {
@@ -18363,6 +18519,19 @@
         "additionalProperties": true,
         "description": "One cited passage of a compact record's document.",
         "properties": {
+          "by_agent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True when an agent, not a person, supplied a `person` passage (see `evidence.by_agent`). Absent otherwise.",
+            "title": "By Agent"
+          },
           "citation_key": {
             "anyOf": [
               {
@@ -18438,7 +18607,7 @@
       },
       "SourceFiledBy": {
         "additionalProperties": true,
-        "description": "Who wrote an inline `conversation`, `agent_note` or `user_note` citation.",
+        "description": "Who wrote a citation whose words an API caller supplied.",
         "properties": {
           "agent": {
             "anyOf": [
@@ -18966,7 +19135,7 @@
               }
             ],
             "default": null,
-            "description": "On an inline citation of a caller's own conversation: the person, agent, client, run and session that wrote it."
+            "description": "On a citation whose words an API caller supplied (its own conversation, a web page, an outside record, or a file or item cited in words that were not located in it): the person, agent, client, run and session that wrote the citation."
           },
           "filename": {
             "anyOf": [
@@ -21525,7 +21694,7 @@
             "type": "integer"
           },
           "searches": {
-            "description": "Knowledge searches: `knowledge_base` `sections`, `grep`, `rows`, `query`, `find` and `completions` calls, from Ask and from agents.",
+            "description": "Knowledge searches: `knowledge_base` `sections`, `grep`, `rows`, `query`, `search` (or `find`) and `completions` calls, from Ask and from agents.",
             "title": "Searches",
             "type": "integer"
           }
@@ -22052,6 +22221,22 @@
             ],
             "default": null,
             "description": "`query` only: the spec that ran and the window as columns and rows."
+          },
+          "results": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KnowledgeSearchResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`search` only, where the organization has its fuller replies: the lines the text prints as data, in order, long values cut with the call that opens them.",
+            "title": "Results"
           },
           "sources": {
             "default": [],
@@ -30723,7 +30908,7 @@
     },
     "/v1/knowledge/wiki/command": {
       "post": {
-        "description": "Run one `knowledge_base` read command (`ls`, `cat`, `grep`, `sections` and the rest) over HTTP, with the same results Beakr's own agents get. The body is the command's arguments, for example `{\"command\": \"cat\", \"page\": \"...\"}`. Without `scope` the read covers everything the caller can see; pass `scope` (a project name or id) to narrow it.",
+        "description": "Run one `knowledge_base` read command (`search`, `cat`, `grep`, `rows` and the rest) over HTTP, with the same results Beakr's own agents get. The body is the command's arguments, for example `{\"command\": \"cat\", \"page\": \"...\"}`. Without `scope` the read covers everything the caller can see; pass `scope` (a project name or id) to narrow it. Start with `search` for anything you can put in words: `queries` takes several needs, and each result that is cut gives the address `cat` opens it by. Use `grep` for an exact name or phrase and `rows` for one field across cards. `find` is `search` by its first name.",
         "operationId": "run_wiki_command_v1_knowledge_wiki_command_post",
         "requestBody": {
           "content": {
@@ -30817,6 +31002,7 @@
                       "help",
                       "query",
                       "orient",
+                      "search",
                       "find"
                     ],
                     "type": "string"
@@ -30973,7 +31159,7 @@
                     "type": "string"
                   },
                   "per_card": {
-                    "description": "find: the most facts from one card per need (default 3, at most 12).",
+                    "description": "search: the most lines one card may give a need (default 3, max 12).",
                     "type": "integer"
                   },
                   "prefix": {
@@ -30981,7 +31167,7 @@
                     "type": "string"
                   },
                   "queries": {
-                    "description": "find: what you need, in plain words, up to 8 needs in one call (or `query` for one). Each is answered on its own.",
+                    "description": "search: up to 8 needs in plain words, answered one after another. `query` takes one.",
                     "items": {
                       "type": "string"
                     },
@@ -31007,6 +31193,10 @@
                   "rev2": {
                     "description": "Second revision number (for diff end). Defaults to current.",
                     "type": "integer"
+                  },
+                  "row": {
+                    "description": "cat: the address a search reply gives to open a line, or several separated by commas: just those rows, whole, with their evidence. Instead of `page`.",
+                    "type": "string"
                   },
                   "run": {
                     "description": "log, proposals: a run, exactly.",
