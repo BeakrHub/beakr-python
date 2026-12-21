@@ -7,6 +7,12 @@ Each release lists the public API changes it supports, taken from the API change
 
 ### Changes
 
+- `filed_by` on proposals (the proposals routes, and `proposal`/`proposals` in a
+  `POST /v1/knowledge/wiki/command` write reply) no longer carries `credential`,
+  the id of the sign-in or API key the proposal came through. `client`, `agent`,
+  `run` and `text` still say what filed it.
+- `POST /v1/knowledge/wiki/command` `search`: a result from a Findings section
+  gives the finding's date in `when`; it was null, with the date only in `value`.
 - `POST /v1/knowledge/wiki/command` takes `search`: the facts and findings that
   answer a need stated in words, one line each, best first. `find` is the same
   command and keeps working. `queries` takes up to 8 needs in one call.

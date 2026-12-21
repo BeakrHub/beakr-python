@@ -11,11 +11,17 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=77d07eaa329d1d90bdcdbc4f998a121893e6e89f07c05e103a1ed7fc4662abdb changelog sha256=153dc8b13f99382a6e63e23fb63fc33042010d2601ba19755d06607399899473 -->
+<!-- contract-stamp: public-openapi sha256=d4d36eeb0e90eece749c56b3e05df9f9c2db05c06069ea8163c36783a889e2bd changelog sha256=7865063d136b3ee4a7e113e059aa661e3919923e6a642e16969f74628da68ce9 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `filed_by` on proposals (the proposals routes, and `proposal`/`proposals` in a
+  `POST /v1/knowledge/wiki/command` write reply) no longer carries `credential`,
+  the id of the sign-in or API key the proposal came through. `client`, `agent`,
+  `run` and `text` still say what filed it.
+- `POST /v1/knowledge/wiki/command` `search`: a result from a Findings section
+  gives the finding's date in `when`; it was null, with the date only in `value`.
 - `POST /v1/knowledge/research` takes `web_search` (default false): true lets a
   full run also search and read the public web, citing each page by its address.
   With `quick: true` or a `mode` it is refused with

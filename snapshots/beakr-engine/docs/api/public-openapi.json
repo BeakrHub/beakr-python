@@ -15407,7 +15407,7 @@
         "type": "object"
       },
       "ProposalFiledBy": {
-        "description": "Who filed a proposal: the person, and the API credential, client and agent used.",
+        "description": "Who filed a proposal: the person, and the client and agent used.",
         "properties": {
           "agent": {
             "anyOf": [
@@ -15434,19 +15434,6 @@
             "default": null,
             "description": "The client that sent it, e.g. `beakr-mcp`.",
             "title": "Client"
-          },
-          "credential": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "The id of the API credential it came through, when it did.",
-            "title": "Credential"
           },
           "run": {
             "anyOf": [
