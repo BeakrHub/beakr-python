@@ -200,6 +200,9 @@ Each release lists the public API changes it supports, taken from the API change
 
 ### Client changes
 
+- `public_source` keeps `by_agent` on `evidence` and on each `excerpts[]` item
+  when it stands beside `excerpt_kind: person`, so words an agent or another
+  program supplied are no longer shown as a person's.
 - `files.upload`, `files.resume_upload` and `files.uploads.complete` take
   `origin_url` and `origin_title`; `files.upload_many` takes `origins`, a map
   from each file's local path to its `origin_url` or to

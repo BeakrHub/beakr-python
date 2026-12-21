@@ -95,3 +95,45 @@ def test_a_compact_records_excerpt_keeps_its_kind_only_when_not_a_quote() -> Non
         },
         {"citation_key": "artifact:a-u4", "text": QUOTE},
     ]
+
+
+def test_an_agents_words_stay_an_agents() -> None:
+    # The engine marks words an agent or another program supplied with ``by_agent``
+    # beside ``excerpt_kind: person``. Dropped here, the CLI's Sources list printed
+    # them as "Added by a person".
+    words = "The contract lab starts on 3 November."
+    record = public_source(
+        {
+            "name": "Call notes",
+            "evidence": {"excerpt": words, "excerpt_kind": "person", "by_agent": True},
+            "excerpts": [
+                {
+                    "citation_key": "conversation:call",
+                    "text": words,
+                    "excerpt_kind": "person",
+                    "by_agent": True,
+                }
+            ],
+        }
+    )
+    assert record["evidence"] == {"excerpt": words, "excerpt_kind": "person", "by_agent": True}
+    assert record["excerpts"] == [
+        {
+            "citation_key": "conversation:call",
+            "text": words,
+            "excerpt_kind": "person",
+            "by_agent": True,
+        }
+    ]
+
+
+def test_by_agent_is_kept_only_beside_a_persons_words() -> None:
+    record = public_source(
+        {
+            "name": "memo.pdf",
+            "evidence": {"excerpt": QUOTE, "excerpt_kind": "quote", "by_agent": True},
+            "excerpts": [{"text": QUOTE, "by_agent": True}],
+        }
+    )
+    assert record["evidence"] == {"excerpt": QUOTE, "excerpt_kind": "quote"}
+    assert record["excerpts"] == [{"text": QUOTE}]
