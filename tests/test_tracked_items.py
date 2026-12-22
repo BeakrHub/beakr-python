@@ -94,6 +94,18 @@ async def test_async_page(async_client) -> None:
     assert page["data"] == [LUNCH]
 
 
+@respx.mock
+def test_missing_items_asks_by_name_or_for_everything(client) -> None:
+    answer = {"code": "no_record", "title": "Budget", "text": "Beakr has no record."}
+    route = respx.get(f"{BASE}/v1/projects/p1/sources/s1/missing-items").respond(
+        200, json={"answer": answer, "items": []}
+    )
+    assert client.integrations.missing_items("p1", "s1", search="Budget")["answer"] == answer
+    assert dict(route.calls.last.request.url.params) == {"search": "Budget"}
+    client.integrations.missing_items("p1", "s1")
+    assert dict(route.calls.last.request.url.params) == {}
+
+
 FAILED = {
     **LUNCH,
     "external_id": "conn:t3",

@@ -11,11 +11,24 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=d4d36eeb0e90eece749c56b3e05df9f9c2db05c06069ea8163c36783a889e2bd changelog sha256=7865063d136b3ee4a7e113e059aa661e3919923e6a642e16969f74628da68ce9 -->
+<!-- contract-stamp: public-openapi sha256=52098e27cb9040720b234d410347ebc47a2bacf69c8708dc04adb3f2f188b36e changelog sha256=edd8593440217103ca099cb4b909e8f370f023999721862af32fba080e6f927e -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `GET /v1/projects/{project_id}/sources/{attachment_id}/missing-items`: new.
+  Explains why something from a source is not in the project. With `search` (a
+  name), `answer` gives a `code`, a sentence and a `next_step`: in Knowledge,
+  pending, skipped, failed, left out by a sync and why, or no record that Beakr
+  looked at it (`no_record`, which is not a rejection).
+  What a source's filter keeps out is not recorded.
+  Without it, `items` lists what the source's syncs left out (at most 200).
+  `counts` gives totals by recorded reason, and `truncated` says when there is more.
+  `automatic_search` says when Beakr last looked for new items, when its search
+  last ran and, if it repeats, may run again, and why the last look did not lead to one.
+  Names of left-out items go only to the person whose connection it is
+  (`names_visible`); a search by anyone else never says whether such an item
+  exists.
 - `filed_by` on proposals (the proposals routes, and `proposal`/`proposals` in a
   `POST /v1/knowledge/wiki/command` write reply) no longer carries `credential`,
   the id of the sign-in or API key the proposal came through. `client`, `agent`,

@@ -319,6 +319,10 @@ MAPPING: list[tuple[str, Callable[[Beakr], Any]]] = [
         "GET /v1/projects/{}/sources/{}/tracked-items",
         lambda c: c.integrations.tracked_items("p1", "s1", state="skipped"),
     ),
+    (
+        "GET /v1/projects/{}/sources/{}/missing-items",
+        lambda c: c.integrations.missing_items("p1", "s1", search="Budget"),
+    ),
     ("GET /v1/projects/{}/knowledge-profile", lambda c: c.projects.knowledge_profile("p1")),
     (
         "PUT /v1/projects/{}/knowledge-profile",
