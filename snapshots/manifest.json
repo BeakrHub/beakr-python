@@ -16,7 +16,7 @@
     },
     "beakr-typescript": {
       "repository": "BeakrHub/beakr-typescript",
-      "commit": "e90049bfc4c8c2d1416723829c64d1185ce187b9",
+      "commit": "9c63d278ef0ffcba486f7002998e7ecce910dae2",
       "uncommitted_changes": false,
       "files": {
         "src/replay.ts": "sha256:970793dd13dbc7da5e2e06cf3fbda3d691b3b1613947a08b874b7208c366cdac"
