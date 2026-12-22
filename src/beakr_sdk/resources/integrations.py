@@ -133,6 +133,25 @@ class Integrations(Resource[M]):
             )
         )
 
+    @returns(ops.build_integrations_explain_missing_items)
+    def missing_items(
+        self, project_id: str, attachment_id: str, *, search: str | None = None
+    ) -> Any:
+        """Why something from a project source is not in the project.
+
+        With ``search`` (a name), ``answer`` gives a ``code``, a sentence (``text``)
+        and a ``next_step``: in Knowledge, pending, skipped, failed, left out by a
+        sync and why, or ``no_record`` (Beakr has no record of looking at it, which
+        is not a rejection). Without it, ``items`` lists what the source's syncs
+        left out. ``counts`` gives the totals by reason, ``automatic_search`` says
+        when Beakr last looked for new items, and ``truncated`` that there is more.
+        Names of left-out items go only to the person whose connection it is
+        (``names_visible``).
+        """
+        return self._run(
+            ops.build_integrations_explain_missing_items(project_id, attachment_id, search=search)
+        )
+
     @returns(ops.build_integrations_recompile_project_source)
     def recompile(
         self,

@@ -11,7 +11,7 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=40d173f6b45dd0524933069b54ed3f865d1eacb5feb466ad1e137ac8cde9f4f2 changelog sha256=6746fed52183d360fc0c168d9ea5c2909aedf7ff31896e42992b5fa6db4e89d7 -->
+<!-- contract-stamp: public-openapi sha256=709aa19dd6d697ddae325681b938a3115f8a7b94e7145496a3f0e9ebd94b8bc3 changelog sha256=aecfaf8abdd7f1a3696d3d5ead0690e04fd9e03523d0915d0ca95ff082827096 -->
 ## 1.0.0 (unreleased)
 
 The first public version.
@@ -29,6 +29,19 @@ The first public version.
 - `DELETE /v1/projects/{project_id}/pending-invitations/{invitation_id}` also
   cancels an invitation that shares the project with someone outside the
   organization, for a caller who manages the project; it answered `404` for one.
+- `GET /v1/projects/{project_id}/sources/{attachment_id}/missing-items`: new.
+  Explains why something from a source is not in the project. With `search` (a
+  name), `answer` gives a `code`, a sentence and a `next_step`: in Knowledge,
+  pending, skipped, failed, left out by a sync and why, or no record that Beakr
+  looked at it (`no_record`, which is not a rejection).
+  What a source's filter keeps out is not recorded.
+  Without it, `items` lists what the source's syncs left out (at most 200).
+  `counts` gives totals by recorded reason, and `truncated` says when there is more.
+  `automatic_search` says when Beakr last looked for new items, when its search
+  last ran and, if it repeats, may run again, and why the last look did not lead to one.
+  Names of left-out items go only to the person whose connection it is
+  (`names_visible`); a search by anyone else never says whether such an item
+  exists.
 - `filed_by` on proposals (the proposals routes, and `proposal`/`proposals` in a
   `POST /v1/knowledge/wiki/command` write reply) no longer carries `credential`,
   the id of the sign-in or API key the proposal came through. `client`, `agent`,

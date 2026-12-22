@@ -2507,6 +2507,82 @@
         "title": "AuthorOut",
         "type": "object"
       },
+      "AutomaticSearchOut": {
+        "properties": {
+          "due_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The search may run again in the first sync for new items from this time, when there is something new. Null when the source has too few items for the search to repeat, when it never repeats, or when no sync has recorded it.",
+            "title": "Due From"
+          },
+          "last_looked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a sync last looked for new items; null when none has recorded it.",
+            "title": "Last Looked At"
+          },
+          "last_ran_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the automatic search last finished; null when it never has.",
+            "title": "Last Ran At"
+          },
+          "skipped": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the last sync that looked for new items did not run the search: not_due, nothing_new (nothing it had not seen), few_recent (it found few enough items not to need it), first_sync_only or not_used (what is attached and its rules decide). Null when a search followed, even one that did not finish, or when nothing is recorded.",
+            "title": "Skipped"
+          },
+          "skipped_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The same, in a sentence for a person.",
+            "title": "Skipped Text"
+          }
+        },
+        "required": [
+          "last_ran_at",
+          "due_from",
+          "last_looked_at",
+          "skipped",
+          "skipped_text"
+        ],
+        "title": "AutomaticSearchOut",
+        "type": "object"
+      },
       "BatchKnowledgeSummary": {
         "description": "How a batch's files are doing in reaching the project's Knowledge.",
         "properties": {
@@ -12479,6 +12555,192 @@
           "data"
         ],
         "title": "MinedSkillProposalOutPage",
+        "type": "object"
+      },
+      "MissingItemCounts": {
+        "properties": {
+          "folder_put_off": {
+            "description": "Places the automatic search has not reached.",
+            "title": "Folder Put Off",
+            "type": "integer"
+          },
+          "folder_skipped": {
+            "description": "Places the automatic search skipped.",
+            "title": "Folder Skipped",
+            "type": "integer"
+          },
+          "gone": {
+            "description": "Taken out because the source no longer has them here.",
+            "title": "Gone",
+            "type": "integer"
+          },
+          "not_about_project": {
+            "description": "Left out as not about this project.",
+            "title": "Not About Project",
+            "type": "integer"
+          },
+          "outside_connection": {
+            "description": "Taken out because the connection no longer covers them.",
+            "title": "Outside Connection",
+            "type": "integer"
+          },
+          "outside_filter": {
+            "description": "Taken out because the filter no longer returns them.",
+            "title": "Outside Filter",
+            "type": "integer"
+          },
+          "passed_over": {
+            "description": "Seen by the automatic search and not picked.",
+            "title": "Passed Over",
+            "type": "integer"
+          },
+          "waiting_turn": {
+            "description": "Picked, and waiting for a later sync.",
+            "title": "Waiting Turn",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "waiting_turn",
+          "not_about_project",
+          "passed_over",
+          "outside_filter",
+          "outside_connection",
+          "gone",
+          "folder_skipped",
+          "folder_put_off"
+        ],
+        "title": "MissingItemCounts",
+        "type": "object"
+      },
+      "MissingItemOut": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a sync recorded it (ISO 8601).",
+            "title": "At"
+          },
+          "code": {
+            "description": "What was recorded, as a stable code. What a sync left out: waiting_turn (picked, and over the limit of one sync), not_about_project (the check of new items), passed_over (the automatic search did not pick it), outside_filter, outside_connection or gone (a sync took it out), folder_skipped or folder_put_off (a place the automatic search skipped or has not reached). What the source tracks: in_knowledge, partial, pending, skipped, failed or removed. in_project: the project has it, under another name or through another connection. no_record: Beakr has no record of looking at it, which is not a rejection. not_tracked: you do not own the connection and it tracks nothing by that name.",
+            "title": "Code",
+            "type": "string"
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The item's key in Beakr; null for a folder or an unknown name.",
+            "title": "External Id"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a person can do about it, when there is something.",
+            "title": "Next Step"
+          },
+          "text": {
+            "description": "What happened, in a sentence or two for a person.",
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "description": "The item's or folder's name, or the name you asked about.",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "text"
+        ],
+        "title": "MissingItemOut",
+        "type": "object"
+      },
+      "MissingItemsOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MissingItemOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the item named in search is not there; null without one."
+          },
+          "automatic_search": {
+            "$ref": "#/components/schemas/AutomaticSearchOut",
+            "description": "When Beakr last looked for new items here, and when its search last ran."
+          },
+          "counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MissingItemCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many items and places are recorded by reason, over the whole source, whatever the search."
+          },
+          "items": {
+            "description": "With search: other matches. Without: what the source's syncs left out, at most 200. Items left out are listed to the person whose connection it is only.",
+            "items": {
+              "$ref": "#/components/schemas/MissingItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "names_visible": {
+            "description": "Whether you may see the names of what was left out: it is your connection.",
+            "title": "Names Visible",
+            "type": "boolean"
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whose connection it is, when their name is known.",
+            "title": "Owner Name"
+          },
+          "truncated": {
+            "description": "More was left out than this says: a list stops at 200 items, and Beakr keeps only the most recent, so older ones are neither listed nor counted.",
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "names_visible",
+          "truncated",
+          "automatic_search"
+        ],
+        "title": "MissingItemsOut",
         "type": "object"
       },
       "ModelRefusalEventOut": {
@@ -40602,6 +40864,109 @@
           }
         ],
         "summary": "Get a source's history import status",
+        "tags": [
+          "public",
+          "integrations"
+        ],
+        "x-beakr-scope": "projects:read"
+      }
+    },
+    "/v1/projects/{project_id}/sources/{attachment_id}/missing-items": {
+      "get": {
+        "description": "Explain why something from a source is not in the project.\n\nWith `search`, `answer` says what became of the item with that name: in\nKnowledge, pending, skipped, failed, left out by a sync (with the reason\nrecorded), or no record of it, with what to try. Without `search`, `items`\nlists what the source's syncs left out. Beakr says only what a sync\nrecorded; what a source's filter keeps out is not.\n\nNames of items that were left out are given only to the person whose\nconnection it is. Anyone else gets `counts` by reason, and a search that\nmatches no tracked item answers `not_tracked` whether or not such an item\nwas left out.",
+        "operationId": "explain_missing_items_v1_projects__project_id__sources__attachment_id__missing_items_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "9d8e4c1a-6b2f-4a3e-8c7d-5e0f1a2b3c4d"
+              ],
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The name of the item you expected, or part of it (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The name of the item you expected, or part of it (case-insensitive).",
+              "title": "Search"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissingItemsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error: `error.details.errors` lists every failing field."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request was refused; `error.code` says why."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Server error; retry with backoff and quote `error.request_id` if it persists."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Explain what a source left out",
         "tags": [
           "public",
           "integrations"

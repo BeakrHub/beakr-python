@@ -20,6 +20,20 @@ Each release lists the public API changes it supports, taken from the API change
 - `DELETE /v1/projects/{project_id}/pending-invitations/{invitation_id}` also
   cancels an invitation that shares the project with someone outside the
   organization, for a caller who manages the project; it answered `404` for one.
+- `GET /v1/projects/{project_id}/sources/{attachment_id}/missing-items`: new.
+  Explains why something from a source is not in the project. With `search` (a
+  name), `answer` gives a `code`, a sentence and a `next_step`: in Knowledge,
+  pending, skipped, failed, left out by a sync and why, or no record that Beakr
+  looked at it (`no_record`, which is not a rejection).
+  What a source's filter keeps out is not recorded.
+  Without it, `items` lists what the source's syncs left out (at most 200).
+  `counts` gives totals by recorded reason, and `truncated` says when there is more.
+  `automatic_search` says when Beakr last looked for new items, when its search
+  last ran and, if it repeats, may run again, and why the last look did not lead to one.
+  Names of left-out items go only to the person whose connection it is
+  (`names_visible`); a search by anyone else never says whether such an item
+  exists.
+- `integrations.missing_items(project_id, attachment_id, search=...)` calls it.
 - `filed_by` on proposals (the proposals routes, and `proposal`/`proposals` in a
   `POST /v1/knowledge/wiki/command` write reply) no longer carries `credential`,
   the id of the sign-in or API key the proposal came through. `client`, `agent`,
