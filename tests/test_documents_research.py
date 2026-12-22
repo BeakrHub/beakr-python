@@ -106,3 +106,22 @@ async def test_a_research_mode_sends_mode_and_have_without_quick_in_both_clients
         {"query": "which suppliers?", "mode": "evidence"},
     ]
     assert route.calls[0].request.extensions["timeout"]["read"] == 170.0
+
+
+@pytest.mark.asyncio
+async def test_web_search_is_sent_without_quick_in_both_clients():
+    # The engine refuses web_search beside quick (422 web_search_needs_full_research),
+    # so the quick default must not travel with it; it waits as long as full research.
+    with respx.mock:
+        route = respx.post("https://api.test/v1/knowledge/research").mock(
+            return_value=Response(200, json={"text": "ok"})
+        )
+        with Beakr(api_key="test", base_url="https://api.test") as client:
+            client.knowledge.research("what does the label say?", web_search=True)
+            client.knowledge.research("what does the label say?", web_search=False)
+        async with AsyncBeakr(api_key="test", base_url="https://api.test") as client:
+            await client.knowledge.research("what does the label say?", web_search=True)
+    sent = [json.loads(call.request.content) for call in route.calls]
+    web = {"query": "what does the label say?", "web_search": True}
+    assert sent == [web, {"query": "what does the label say?", "quick": True}, web]
+    assert route.calls[0].request.extensions["timeout"]["read"] == 170.0

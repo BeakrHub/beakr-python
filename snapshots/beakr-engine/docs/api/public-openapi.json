@@ -1183,6 +1183,32 @@
             "title": "Org Id",
             "type": "string"
           },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "readOnly": true,
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, as its latest upload stated it (`origin_url`); null when no upload stated one.",
+            "readOnly": true,
+            "title": "Origin Url"
+          },
           "owner_name": {
             "anyOf": [
               {
@@ -1322,6 +1348,8 @@
           "authored_by",
           "authored_by_user_id",
           "authored_at",
+          "origin_url",
+          "origin_title",
           "saved_to_files"
         ],
         "title": "ArtifactKnowledgeQueueResponse",
@@ -1426,6 +1454,8 @@
             "metadata": {},
             "mime_type": "application/pdf",
             "org_id": "4b1d0c7e-2f3a-4c55-9e1b-7a6d2c8f0e31",
+            "origin_title": null,
+            "origin_url": null,
             "owner_name": "Dana Reyes",
             "owner_user_id": "8f2c6a1e-5b3d-4e7f-a9c0-1d2e3f4a5b6c",
             "saved_to_files": true,
@@ -1867,6 +1897,32 @@
             "title": "Org Id",
             "type": "string"
           },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "readOnly": true,
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, as its latest upload stated it (`origin_url`); null when no upload stated one.",
+            "readOnly": true,
+            "title": "Origin Url"
+          },
           "owner_name": {
             "anyOf": [
               {
@@ -1989,6 +2045,8 @@
           "authored_by",
           "authored_by_user_id",
           "authored_at",
+          "origin_url",
+          "origin_title",
           "saved_to_files"
         ],
         "title": "ArtifactOut",
@@ -2306,6 +2364,30 @@
             ],
             "description": "The version's MIME type",
             "title": "Mime Type"
+          },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this version was made from, as its upload stated it (`origin_url`); null when that upload stated none (its citations then link the file's).",
+            "title": "Origin Url"
           },
           "size_bytes": {
             "anyOf": [
@@ -2628,6 +2710,32 @@
             ],
             "description": "This file's `on_existing`. Omit to follow the request's.",
             "title": "On Existing"
+          },
+          "origin_title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name there, such as `Batch 42` (at most 300 characters), shown as the link's text. Needs `origin_url`.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, in the system it lives in (an http or https URL, at most 2,048 characters, with no user name or password). The version this upload lands on keeps it, and every citation of the file names and links that record as well as the uploaded copy. Beakr stores it as given and never fetches it. A version uploaded without one keeps the file's. Knowledge compiled before the link was stated (an upload whose bytes the file already has is not compiled again) carries it from the file's next compile.",
+            "title": "Origin Url"
           },
           "path": {
             "description": "Same path as in prepare request",
@@ -4681,6 +4789,30 @@
             ],
             "title": "Job Id"
           },
+          "origin_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name, when its upload gave one.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, as its latest upload stated it (`origin_url`); null when no upload stated one.",
+            "title": "Origin Url"
+          },
           "path": {
             "description": "Path where it lives.",
             "title": "Path",
@@ -5469,6 +5601,37 @@
           "url"
         ],
         "title": "DownloadUrl",
+        "type": "object"
+      },
+      "DraftEvidenceIn": {
+        "properties": {
+          "artifact_id": {
+            "description": "Uploaded file retained by this private draft, even while processing.",
+            "examples": [
+              "3f6a1c2e-7b4d-4e9a-9c1f-2d8e5b7a6c40"
+            ],
+            "format": "uuid",
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "title": {
+            "description": "Display name of the uploaded file.",
+            "maxLength": 500,
+            "title": "Title",
+            "type": "string"
+          },
+          "visible": {
+            "default": true,
+            "description": "Whether to share this evidence with participants after finalization.",
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "artifact_id",
+          "title"
+        ],
+        "title": "DraftEvidenceIn",
         "type": "object"
       },
       "DuplicateArtifactRef": {
@@ -8139,6 +8302,90 @@
         "title": "IntegrationToolSource",
         "type": "object"
       },
+      "InterviewDraftIn": {
+        "properties": {
+          "files": {
+            "description": "Durable references to uploaded evidence awaiting finalization.",
+            "items": {
+              "$ref": "#/components/schemas/DraftEvidenceIn"
+            },
+            "maxItems": 10,
+            "title": "Files",
+            "type": "array"
+          },
+          "goals": {
+            "default": "",
+            "description": "Working interview goals.",
+            "maxLength": 4000,
+            "title": "Goals",
+            "type": "string"
+          },
+          "key_questions": {
+            "description": "Working questions in order.",
+            "items": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Key Questions",
+            "type": "array"
+          },
+          "kind": {
+            "default": "blank",
+            "description": "Interview template used for this draft.",
+            "enum": [
+              "blank",
+              "explore",
+              "brainstorm",
+              "offboarding",
+              "procedural"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "revision": {
+            "default": 0,
+            "description": "Last saved draft revision; zero creates a draft.",
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "supporting_info": {
+            "default": "",
+            "description": "Working context for the interviewer.",
+            "maxLength": 20000,
+            "title": "Supporting Info",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "description": "Working title; may be blank until finalization.",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          },
+          "voice": {
+            "default": "marin",
+            "description": "Voice to use after finalization.",
+            "enum": [
+              "marin",
+              "cedar",
+              "alloy",
+              "ash",
+              "ballad",
+              "coral",
+              "echo",
+              "sage",
+              "shimmer",
+              "verse"
+            ],
+            "title": "Voice",
+            "type": "string"
+          }
+        },
+        "title": "InterviewDraftIn",
+        "type": "object"
+      },
       "InterviewFromReviewsBody": {
         "additionalProperties": false,
         "description": "Which flags to ask about, and who the interview is for.",
@@ -8396,6 +8643,12 @@
             "title": "Link Id",
             "type": "string"
           },
+          "members_only": {
+            "default": false,
+            "description": "The link opens only for the recipient, signed in to Beakr.",
+            "title": "Members Only",
+            "type": "boolean"
+          },
           "result_url": {
             "description": "The URL of this link's result (`GET`, with the same credential).",
             "title": "Result Url",
@@ -8431,7 +8684,7 @@
                 "type": "null"
               }
             ],
-            "description": "The link to give the participant. Anyone holding it can take the interview, so treat it as a secret. Shown on the first response only; absent from an idempotent replay.",
+            "description": "The link to give the participant. Anyone holding it can take the interview (a members-only link opens only for its member, signed in), so treat it as a secret. Shown on the first response only; absent from an idempotent replay.",
             "title": "Url"
           }
         },
@@ -8470,6 +8723,12 @@
             "title": "Link Id",
             "type": "string"
           },
+          "members_only": {
+            "default": false,
+            "description": "The link opens only for the participant, signed in to Beakr (`participant.members_only`).",
+            "title": "Members Only",
+            "type": "boolean"
+          },
           "result_url": {
             "anyOf": [
               {
@@ -8493,7 +8752,7 @@
       },
       "InterviewLinkRecipient": {
         "additionalProperties": false,
-        "description": "Who the link is for. A label only: Beakr never contacts them.",
+        "description": "Who the link is for; a member's link opens only for them. Beakr never emails them.",
         "properties": {
           "email": {
             "anyOf": [
@@ -8505,11 +8764,23 @@
                 "type": "null"
               }
             ],
-            "description": "The person's email, shown beside the link in Beakr. Beakr sends nothing to it and never matches it to an account.",
+            "description": "The person's email, shown beside the link in Beakr. Beakr sends nothing to it. When it is a member's login email, the link is tied to them (`members_only`).",
             "examples": [
               "dana@example.com"
             ],
             "title": "Email"
+          },
+          "members_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who the link opens for. Omitted (the default): when the recipient is an active member of your organization (`user_id`, or an `email` that is a member's login email) other than you, the link is tied to them: it opens only for them, signed in to Beakr, and the interview and its answers are recorded as theirs. Anyone else gets a link anyone holding it can open, with the name and email recorded as stated. `true`: the recipient must be a member. `false`: a link anyone holding it can open, whoever the recipient is.",
+            "title": "Members Only"
           },
           "name": {
             "anyOf": [
@@ -8523,6 +8794,19 @@
             ],
             "description": "The person's name, shown beside the link in Beakr. Never contacted.",
             "title": "Name"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A member of your organization (user id); their name and email label the link.",
+            "title": "User Id"
           }
         },
         "title": "InterviewLinkRecipient",
@@ -9266,6 +9550,39 @@
         "title": "KnowledgeFailedFilePage",
         "type": "object"
       },
+      "KnowledgeOtherValue": {
+        "properties": {
+          "address": {
+            "description": "`cat` with `row` opens it.",
+            "title": "Address",
+            "type": "string"
+          },
+          "value": {
+            "description": "What the card records for the same field in this other row, cut at 130 characters in the same way.",
+            "title": "Value",
+            "type": "string"
+          },
+          "when": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "When it holds: a date or a period.",
+            "title": "When"
+          }
+        },
+        "required": [
+          "address",
+          "value"
+        ],
+        "title": "KnowledgeOtherValue",
+        "type": "object"
+      },
       "KnowledgeProfileOrganization": {
         "additionalProperties": false,
         "description": "An organization Knowledge should recognize and follow in this project.",
@@ -9715,6 +10032,116 @@
           "project_ids"
         ],
         "title": "KnowledgeScope",
+        "type": "object"
+      },
+      "KnowledgeSearchResult": {
+        "properties": {
+          "address": {
+            "description": "`cat` with `row` opens this row with its evidence.",
+            "title": "Address",
+            "type": "string"
+          },
+          "also_recorded": {
+            "description": "Other values the same card records for the field.",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeOtherValue"
+            },
+            "title": "Also Recorded",
+            "type": "array"
+          },
+          "disputed": {
+            "description": "Whether another source contradicts it.",
+            "title": "Disputed",
+            "type": "boolean"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The field a table row states; none for text.",
+            "title": "Field"
+          },
+          "more_sources": {
+            "default": 0,
+            "description": "How many more it cites; `cat` with `row` names them all.",
+            "title": "More Sources",
+            "type": "integer"
+          },
+          "need": {
+            "description": "The need it answers, as sent in `queries` or `query`.",
+            "title": "Need",
+            "type": "string"
+          },
+          "page_id": {
+            "description": "Id of the page.",
+            "examples": [
+              "9d2e41b7-5c3a-4f6e-8b10-6a7c2d9e0f14"
+            ],
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "page_type": {
+            "description": "The Knowledge page type.",
+            "title": "Page Type",
+            "type": "string"
+          },
+          "section_id": {
+            "description": "Id of the page section.",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "sources": {
+            "description": "The places it cites, as the text names them, at most 12.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "title": {
+            "description": "Title of the knowledge search.",
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "description": "The value, whole up to 1,200 characters, also where the text prints less of it. A longer one is cut around the words asked for and ends with `[cut: cat {row: \"...\"}]`, the call that opens the row in full.",
+            "title": "Value",
+            "type": "string"
+          },
+          "when": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "When it holds: a date or a period.",
+            "title": "When"
+          }
+        },
+        "required": [
+          "need",
+          "address",
+          "page_id",
+          "title",
+          "page_type",
+          "section_id",
+          "value",
+          "sources",
+          "disputed",
+          "also_recorded"
+        ],
+        "title": "KnowledgeSearchResult",
         "type": "object"
       },
       "LabelCreate": {
@@ -10743,6 +11170,86 @@
         "title": "LinkKnowledgeOut",
         "type": "object"
       },
+      "LinkMemberIn": {
+        "additionalProperties": false,
+        "description": "A member of your organization a members-only link opens for: a user id or an email.",
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "format": "email",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member's login email; it must be an active member's.",
+            "examples": [
+              "dana@example.com"
+            ],
+            "title": "Email"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member's user id.",
+            "title": "User Id"
+          }
+        },
+        "title": "LinkMemberIn",
+        "type": "object"
+      },
+      "LinkMemberOut": {
+        "description": "A member of the organization, as a members-only link names or records them.",
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member's login email.",
+            "examples": [
+              "dana@example.com"
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member's name in Beakr.",
+            "title": "Name"
+          },
+          "user_id": {
+            "description": "The member's user id.",
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "LinkMemberOut",
+        "type": "object"
+      },
       "LinkResultOut": {
         "description": "Where one link's interview is, and everything it produced so far.",
         "examples": [
@@ -10822,6 +11329,20 @@
             ],
             "title": "Link Id"
           },
+          "members": {
+            "description": "The members a members-only link opens for.",
+            "items": {
+              "$ref": "#/components/schemas/LinkMemberOut"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "members_only": {
+            "default": false,
+            "description": "The link opens only for the members in `members`, signed in to Beakr. False: anyone holding it can open it.",
+            "title": "Members Only",
+            "type": "boolean"
+          },
           "status": {
             "description": "`not_started`, `in_progress`, `completed`, `revoked` or `expired`. A completed interview stays `completed` after its link expires or is revoked.",
             "title": "Status",
@@ -10839,6 +11360,17 @@
             ],
             "description": "The structured summary recorded when the interview finished: `takeaway`, `sections` (each with `heading` and `items`) and `notes`; each item's `event_ids` point at the moments it rests on. Null until the interview finishes.",
             "title": "Summary"
+          },
+          "taken_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkMemberOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who took the interview: the member who signed in to a members-only link. Its transcript, write-up and the answers it lands on review flags are recorded as theirs. Null on an open link, whose participant Beakr does not know, or before a member opens it."
           },
           "transcript": {
             "description": "The questions asked and the answers given, in order. Grows while in progress.",
@@ -11393,6 +11925,18 @@
             ],
             "description": "Status and activity updates recorded during the turn.",
             "title": "Status Messages"
+          },
+          "stopped": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True on the reply that ends a turn stopped before its answer finished; null otherwise.",
+            "title": "Stopped"
           },
           "text": {
             "description": "The text.",
@@ -12833,6 +13377,18 @@
               "dana@example.com"
             ],
             "title": "Email"
+          },
+          "members_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who the participant's link opens for. Omitted (the default): when the participant is an active member of your organization (`user_id`, or an `email` that is a member's login email) other than you, the link is tied to them: it opens only for them, signed in to Beakr, and the interview and the answers it lands on the flags are recorded as theirs (`answered_by_user_id`); anyone else gets a link anyone holding it can open, with the name and email recorded as stated, unverified. `true`: the participant must be a member. `false`: a link anyone holding it can open, whoever the participant is.",
+            "title": "Members Only"
           },
           "name": {
             "anyOf": [
@@ -14851,7 +15407,7 @@
         "type": "object"
       },
       "ProposalFiledBy": {
-        "description": "Who filed a proposal: the person, and the API credential, client and agent used.",
+        "description": "Who filed a proposal: the person, and the client and agent used.",
         "properties": {
           "agent": {
             "anyOf": [
@@ -14878,19 +15434,6 @@
             "default": null,
             "description": "The client that sent it, e.g. `beakr-mcp`.",
             "title": "Client"
-          },
-          "credential": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "The id of the API credential it came through, when it did.",
-            "title": "Credential"
           },
           "run": {
             "anyOf": [
@@ -16706,6 +17249,17 @@
             "title": "Created At",
             "type": "string"
           },
+          "draft_payload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterviewDraftIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Private unfinished draft, or null for an interview ready to send."
+          },
           "evidence": {
             "default": [],
             "description": "The evidence that supports it.",
@@ -16848,6 +17402,15 @@
             "description": "Who it is for (display only).",
             "title": "Label"
           },
+          "members": {
+            "description": "Make the link members-only: it opens only for one of these members of your organization (each a `user_id`, or an `email` that is a member's login email), signed in to Beakr as themself, and never for anyone else holding it. The first of them to open it takes it, and its interview and answers are recorded as theirs (`taken_by`). Up to 20. Omitted: anyone holding the link can open it, and `label` is only a label.",
+            "items": {
+              "$ref": "#/components/schemas/LinkMemberIn"
+            },
+            "maxItems": 20,
+            "title": "Members",
+            "type": "array"
+          },
           "password": {
             "anyOf": [
               {
@@ -16955,6 +17518,20 @@
             "title": "Link Id",
             "type": "string"
           },
+          "members": {
+            "description": "The members a members-only link opens for.",
+            "items": {
+              "$ref": "#/components/schemas/LinkMemberOut"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "members_only": {
+            "default": false,
+            "description": "The link opens only for the members in `members`, signed in to Beakr. False: anyone holding it can open it, and `label` is only a label.",
+            "title": "Members Only",
+            "type": "boolean"
+          },
           "recipient_email": {
             "anyOf": [
               {
@@ -16984,6 +17561,17 @@
             "description": "Current status of the sendable link.",
             "title": "Status",
             "type": "string"
+          },
+          "taken_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkMemberOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member who signed in and took a members-only link: its interview and answers are recorded as theirs. Null on an open link, or until one of its members opens it."
           }
         },
         "required": [
@@ -17827,6 +18415,19 @@
         "additionalProperties": true,
         "description": "What a citation quotes from its source.",
         "properties": {
+          "by_agent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True when the words of a `person` excerpt came from an agent or another program (an MCP client, the CLI, an SDK or an API call), not from a person in Beakr. Absent otherwise.",
+            "title": "By Agent"
+          },
           "context_excerpt": {
             "anyOf": [
               {
@@ -17868,7 +18469,7 @@
               }
             ],
             "default": null,
-            "description": "Whose words `excerpt` is. `quote`: the source's own words, the only kind to show in quotation marks. `description`: Beakr's own wording, such as a description of a figure or a computed value, and words that were not found in the source as written. `person`: a person's attribution, or the words its writer gave for a record in a system outside Beakr. Present whenever `excerpt` is.",
+            "description": "Whose words `excerpt` is. `quote`: the source's own words, the only kind to show in quotation marks. `description`: Beakr's own wording, such as a description of a figure or a computed value, and words that were not found in the source as written. `person`: words a person or an agent supplied with the citation, such as what was said in a conversation or the words given for a web page or a record in a system outside Beakr; `by_agent` is true when an agent supplied them. Present whenever `excerpt` is.",
             "title": "Excerpt Kind"
           },
           "locator": {
@@ -17905,6 +18506,19 @@
         "additionalProperties": true,
         "description": "One cited passage of a compact record's document.",
         "properties": {
+          "by_agent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True when an agent, not a person, supplied a `person` passage (see `evidence.by_agent`). Absent otherwise.",
+            "title": "By Agent"
+          },
           "citation_key": {
             "anyOf": [
               {
@@ -17980,7 +18594,7 @@
       },
       "SourceFiledBy": {
         "additionalProperties": true,
-        "description": "Who wrote an inline `conversation`, `agent_note` or `user_note` citation.",
+        "description": "Who wrote a citation whose words an API caller supplied.",
         "properties": {
           "agent": {
             "anyOf": [
@@ -18166,6 +18780,40 @@
           }
         },
         "title": "SourceLocation",
+        "type": "object"
+      },
+      "SourceOriginRecord": {
+        "additionalProperties": true,
+        "description": "The record a cited file was made from, as its upload stated it (`origin_url`).",
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The record's short name there, when given.",
+            "title": "Title"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "An http or https link to the original record in the system it lives in. Stored as the upload gave it; Beakr never fetches it.",
+            "title": "Url"
+          }
+        },
+        "title": "SourceOriginRecord",
         "type": "object"
       },
       "SourceReadIn": {
@@ -18474,7 +19122,7 @@
               }
             ],
             "default": null,
-            "description": "On an inline citation of a caller's own conversation: the person, agent, client, run and session that wrote it."
+            "description": "On a citation whose words an API caller supplied (its own conversation, a web page, an outside record, or a file or item cited in words that were not located in it): the person, agent, client, run and session that wrote the citation."
           },
           "filename": {
             "anyOf": [
@@ -18513,6 +19161,18 @@
             "default": null,
             "description": "Name of the source record.",
             "title": "Name"
+          },
+          "origin_record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOriginRecord"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "On a citation of an uploaded file whose upload stated `origin_url`: the record the file was made from, in the system it lives in, to link beside the file."
           },
           "provider": {
             "anyOf": [
@@ -20301,6 +20961,8 @@
           {
             "artifact_type": "protocol",
             "on_existing": "version",
+            "origin_title": "Protocol P-42",
+            "origin_url": "https://lims.example.com/protocols/P-42",
             "title": "protocol.pdf",
             "written_by_agent": false
           }
@@ -20383,6 +21045,32 @@
             "title": "On Existing",
             "type": "string"
           },
+          "origin_title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original record's short name there, such as `Batch 42` (at most 300 characters), shown as the link's text. Needs `origin_url`.",
+            "title": "Origin Title"
+          },
+          "origin_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A link to the record this file was made from, in the system it lives in (an http or https URL, at most 2,048 characters, with no user name or password). The version this upload lands on keeps it, and every citation of the file names and links that record as well as the uploaded copy. Beakr stores it as given and never fetches it. A version uploaded without one keeps the file's. Knowledge compiled before the link was stated (an upload whose bytes the file already has is not compiled again) carries it from the file's next compile.",
+            "title": "Origin Url"
+          },
           "parts": {
             "anyOf": [
               {
@@ -20444,6 +21132,8 @@
               "id": "3f6a1c2e-7b4d-4e9a-9c1f-2d8e5b7a6c40",
               "ingest_to_wiki": true,
               "job_id": "a8c3d1e7-2f6b-4c59-8e0a-1b4d7f9c2e63",
+              "origin_title": "Protocol P-42",
+              "origin_url": "https://lims.example.com/protocols/P-42",
               "path": "protocol.pdf",
               "title": "protocol.pdf",
               "version_id": "c1a7e5d2-4b9f-4f38-a612-7d0e9b3c5f81"
@@ -20978,6 +21668,343 @@
         "title": "UploadedPartOut",
         "type": "object"
       },
+      "UsageReads": {
+        "properties": {
+          "page_views": {
+            "description": "Knowledge pages opened, in the web app or with `cat`. A page one person opens several times in a UTC day with one key (or in the web app) counts once.",
+            "title": "Page Views",
+            "type": "integer"
+          },
+          "research_runs": {
+            "description": "Research runs (`research`), in any mode.",
+            "title": "Research Runs",
+            "type": "integer"
+          },
+          "searches": {
+            "description": "Knowledge searches: `knowledge_base` `sections`, `grep`, `rows`, `query`, `search` (or `find`) and `completions` calls, from Ask and from agents.",
+            "title": "Searches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "searches",
+          "page_views",
+          "research_runs"
+        ],
+        "title": "UsageReads",
+        "type": "object"
+      },
+      "UsageReport": {
+        "properties": {
+          "data": {
+            "description": "One row per combination of the dimensions that has any usage.",
+            "items": {
+              "$ref": "#/components/schemas/UsageRow"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "dimensions": {
+            "description": "The dimensions grouped by, in order.",
+            "items": {
+              "enum": [
+                "user",
+                "project",
+                "model",
+                "day",
+                "key"
+              ],
+              "type": "string"
+            },
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "from": {
+            "description": "Start of the window (ISO 8601, UTC).",
+            "title": "From",
+            "type": "string"
+          },
+          "group_by": {
+            "description": "The dimensions grouped by, comma-separated.",
+            "title": "Group By",
+            "type": "string"
+          },
+          "has_more": {
+            "description": "True when more rows follow this page.",
+            "examples": [
+              false
+            ],
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pass as `cursor` for the next page of rows; null on the last page.",
+            "examples": [
+              null
+            ],
+            "title": "Next Cursor"
+          },
+          "scope": {
+            "description": "`self`: the caller's own usage. `org`: everyone's in the organization.",
+            "enum": [
+              "self",
+              "org"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "to": {
+            "description": "End of the window (ISO 8601, UTC).",
+            "title": "To",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/UsageTotals",
+            "description": "The whole window's totals, over every page."
+          }
+        },
+        "required": [
+          "group_by",
+          "dimensions",
+          "from",
+          "to",
+          "scope",
+          "data",
+          "has_more",
+          "total"
+        ],
+        "title": "UsageReport",
+        "type": "object"
+      },
+      "UsageRow": {
+        "properties": {
+          "active_users": {
+            "description": "People (and service accounts) with any read, write or model call here.",
+            "title": "Active Users",
+            "type": "integer"
+          },
+          "calls": {
+            "description": "Model calls.",
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "description": "Model cost in US dollars, at Beakr's model prices.",
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`day` grouping: the UTC day, `YYYY-MM-DD`.",
+            "title": "Day"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`key` grouping: the API key or token the usage came with. Null in a web session, for accepts and edits, and for background work no key started.",
+            "title": "Key"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`model` grouping: the model id. Null for reads and writes, which use none.",
+            "title": "Model"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`project` grouping: the project id. Null for usage in no single project (a search across projects, organization-wide work).",
+            "title": "Project"
+          },
+          "project_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`project` grouping: the project's name.",
+            "title": "Project Name"
+          },
+          "reads": {
+            "$ref": "#/components/schemas/UsageReads",
+            "description": "Reads, by kind."
+          },
+          "tokens": {
+            "description": "Model tokens, input and output together.",
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`user` grouping: the person's (or service account's) user id. Null for work Beakr did on its own.",
+            "title": "User"
+          },
+          "user_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`user` grouping: the person's email.",
+            "title": "User Email"
+          },
+          "user_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`user` grouping: the person's name.",
+            "title": "User Name"
+          },
+          "writes": {
+            "$ref": "#/components/schemas/UsageWrites",
+            "description": "Knowledge writes, by kind."
+          }
+        },
+        "required": [
+          "active_users",
+          "reads",
+          "writes",
+          "calls",
+          "tokens",
+          "cost_usd"
+        ],
+        "title": "UsageRow",
+        "type": "object"
+      },
+      "UsageTotals": {
+        "properties": {
+          "active_users": {
+            "description": "People (and service accounts) with any read, write or model call here.",
+            "title": "Active Users",
+            "type": "integer"
+          },
+          "calls": {
+            "description": "Model calls.",
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "description": "Model cost in US dollars, at Beakr's model prices.",
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "reads": {
+            "$ref": "#/components/schemas/UsageReads",
+            "description": "Reads, by kind."
+          },
+          "tokens": {
+            "description": "Model tokens, input and output together.",
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "writes": {
+            "$ref": "#/components/schemas/UsageWrites",
+            "description": "Knowledge writes, by kind."
+          }
+        },
+        "required": [
+          "active_users",
+          "reads",
+          "writes",
+          "calls",
+          "tokens",
+          "cost_usd"
+        ],
+        "title": "UsageTotals",
+        "type": "object"
+      },
+      "UsageWrites": {
+        "properties": {
+          "accepts": {
+            "description": "Proposals a person accepted, on the day accepted. Auto-approved proposals are not counted.",
+            "title": "Accepts",
+            "type": "integer"
+          },
+          "edits": {
+            "description": "Knowledge pages a person edited directly, not by proposal.",
+            "title": "Edits",
+            "type": "integer"
+          },
+          "facts_added": {
+            "description": "Of those proposals, `add_fact` rows that landed.",
+            "title": "Facts Added",
+            "type": "integer"
+          },
+          "proposals": {
+            "description": "Knowledge writes filed as proposals, landed or not, on the day filed.",
+            "title": "Proposals",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "proposals",
+          "facts_added",
+          "accepts",
+          "edits"
+        ],
+        "title": "UsageWrites",
+        "type": "object"
+      },
       "UserOut": {
         "description": "Serialized representation of a user record.\n\nAttributes:\n    id: Internal Beakr user identifier.\n    identity_name: Name of the external identity provider.\n    identity_id: Provider-issued identifier for the user.\n    primary_email: Primary email address used for authentication and contact.\n    display_name: Optional display name rendered in the UI.\n    is_site_admin: Whether user has site-wide admin privileges.\n    admission_status: pending | active | deactivated (access-code admission).\n    access_expires_at: When active access lapses; null means no deadline.\n    deactivated_at: When the account was switched off; null while usable.\n    deactivation_reason: Why it was switched off, so the client can say\n        whether an admin did it or the access window simply ran out.\n    updated_at: Timestamp of the most recent update to the user record.",
         "properties": {
@@ -21181,6 +22208,22 @@
             ],
             "default": null,
             "description": "`query` only: the spec that ran and the window as columns and rows."
+          },
+          "results": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KnowledgeSearchResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`search` only, where the organization has its fuller replies: the lines the text prints as data, in order, long values cut with the call that opens them.",
+            "title": "Results"
           },
           "sources": {
             "default": [],
@@ -22280,6 +23323,19 @@
             "default": null,
             "description": "When it was added (ISO 8601, UTC), or null.",
             "title": "Added At"
+          },
+          "agent_written": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True when Beakr wrote the cited document (a workflow output or an agent's document): secondary material built from other sources, not primary evidence. Absent otherwise.",
+            "title": "Agent Written"
           },
           "block_id": {
             "anyOf": [
@@ -24576,6 +25632,23 @@
             "description": "Title of the wiki search hit.",
             "title": "Title",
             "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "When the page last changed (ISO 8601).",
+            "examples": [
+              "2026-10-03T09:15:42Z"
+            ],
+            "title": "Updated At"
           }
         },
         "required": [
@@ -26307,7 +27380,7 @@
     },
     "/v1/artifacts/{artifact_id}/versions": {
       "get": {
-        "description": "A file's versions, oldest first, one page at a time: each version's number, size, type, content hash, when it was added, and whether it is marked as an agent's work (`written_by_agent`). A file is given a new version by uploading to its path or with `artifact_id` on `POST /v1/uploads/{upload_id}/complete`. A file the caller cannot see, or that does not exist, answers `404`.",
+        "description": "A file's versions, oldest first, one page at a time: each version's number, size, type, content hash, when it was added, whether it is marked as an agent's work (`written_by_agent`), and the record its upload linked it to (`origin_url`, `origin_title`). A file is given a new version by uploading to its path or with `artifact_id` on `POST /v1/uploads/{upload_id}/complete`. A file the caller cannot see, or that does not exist, answers `404`.",
         "operationId": "list_artifact_versions_route_v1_artifacts__artifact_id__versions_get",
         "parameters": [
           {
@@ -28722,7 +29795,7 @@
     },
     "/v1/interview/links": {
       "post": {
-        "description": "Create an interview and one link to it, in one call.\n\nGive what to find out (`goal`, `questions`, or both); get back a `url` anyone\ncan open to take the interview, in the browser, by voice or text, with no\nBeakr account. Beakr does not send it: deliver it however you like. The\n`recipient` is a label shown beside the link in Beakr, nothing more.\n\nThe interview and link are the same ones the app makes: follow progress and\nread the answers with `GET /v1/interview/sendables/links/{link_id}/result`,\nstop the link with `POST /v1/interview/sendables/links/{link_id}/revoke`.\nNo model is called. An `expires_at` outside 5 minutes to 90 days from now\nis refused (422 `expires_at_invalid`); PHI organizations cannot make\ninterview links (403 `outside_interviews_unavailable`). One caller may make\nat most 50 links in any 24 hours (429 `interview_link_limit`).\n\nAn interview link belongs to no project, so a credential restricted to\nprojects is refused (403 `insufficient_scope`): make links with an\nunrestricted key, such as a service account's. The participant's answers\nreach a project's Knowledge only when you send the finished interview there\nwith `POST /v1/interview/sendables/links/{link_id}/knowledge`.",
+        "description": "Create an interview and one link to it, in one call.\n\nGive what to find out (`goal`, `questions`, or both); get back a `url` anyone\ncan open to take the interview, in the browser, by voice or text, with no\nBeakr account. Beakr does not email it: deliver it however you like. For\nsomeone who is not a member, the `recipient` is a label shown beside the\nlink in Beakr.\n\nA link to a member of your organization (`recipient.user_id`, or\n`recipient.email` as their login email) is tied to them by default: it opens\nonly for them, once they sign in to Beakr, they get a Beakr notification\nwith it, and the interview and its answers are recorded as theirs, by\naccount (`taken_by` on the result). `recipient.members_only: false` keeps a\nlink anyone holding it can open; `true` requires a member, and a person who\nis not an active member is then refused (404 `member_not_found`) with\nnothing saved.\n\nThe interview and link are the same ones the app makes: follow progress and\nread the answers with `GET /v1/interview/sendables/links/{link_id}/result`,\nstop the link with `POST /v1/interview/sendables/links/{link_id}/revoke`.\nNo model is called. An `expires_at` outside 5 minutes to 90 days from now\nis refused (422 `expires_at_invalid`); PHI organizations cannot make\ninterview links (403 `outside_interviews_unavailable`). One caller may make\nat most 50 links in any 24 hours (429 `interview_link_limit`).\n\nAn interview link belongs to no project, so a credential restricted to\nprojects is refused (403 `insufficient_scope`): make links with an\nunrestricted key, such as a service account's. The participant's answers\nreach a project's Knowledge only when you send the finished interview there\nwith `POST /v1/interview/sendables/links/{link_id}/knowledge`.",
         "operationId": "create_interview_link_v1_interview_links_post",
         "requestBody": {
           "content": {
@@ -29041,7 +30114,7 @@
     },
     "/v1/interview/sendables/links/{link_id}/result": {
       "get": {
-        "description": "The state of one link's interview (`status`, `completed_at`, `expires_at`), the questions and answers so far (`transcript`), and, once the respondent finishes, its `summary` and `write_up`, plus any files they sent back (`uploads`). Poll it until `status` is `completed`. The answers reach a project's Knowledge only when you send the finished interview there with `POST /v1/interview/sendables/links/{link_id}/knowledge`; `knowledge` lists where it was sent and how each ingest is going. Nothing is proposed or written to Knowledge on its own.",
+        "description": "The state of one link's interview (`status`, `completed_at`, `expires_at`), the questions and answers so far (`transcript`), and, once the respondent finishes, its `summary` and `write_up`, plus any files they sent back (`uploads`). On a members-only link, `taken_by` names the member who signed in and took it. Poll it until `status` is `completed`. The answers reach a project's Knowledge only when you send the finished interview there with `POST /v1/interview/sendables/links/{link_id}/knowledge`; `knowledge` lists where it was sent and how each ingest is going. Nothing is proposed or written to Knowledge on its own.",
         "operationId": "link_result_v1_interview_sendables_links__link_id__result_get",
         "parameters": [
           {
@@ -29183,7 +30256,7 @@
     },
     "/v1/interview/sendables/{sendable_id}/links": {
       "post": {
-        "description": "Create an interview link. Create a link that lets one respondent take the interview, optionally with a password and an expiry. The link `token` and `path` are shown once; a replay of this request omits them.",
+        "description": "Create an interview link. Create a link that lets one respondent take the interview, optionally with a password and an expiry. Anyone holding the link can open it, unless you name `members`: then it opens only for one of those members of your organization, signed in to Beakr as themself, and its interview and answers are recorded as theirs (`taken_by` on the result). A member who is not an active member of the organization answers 404 `member_not_found`. The link `token` and `path` are shown once; a replay of this request omits them.",
         "operationId": "create_link_v1_interview_sendables__sendable_id__links_post",
         "parameters": [
           {
@@ -29676,7 +30749,7 @@
     },
     "/v1/knowledge/research": {
       "post": {
-        "description": "A cited answer to `query`, researched across Knowledge, uploaded files and connected integrations. Pass `project_id` to research one project. Typical latency is 5 to 15 seconds, up to 45 when it reads documents from connected integrations. Pass `quick: true` for a short answer within 15 seconds from one search of Knowledge and uploaded files, without connected integrations. For a question whose answer is a list of items, pass `mode: \"list\"` (the Knowledge cards that could fit, as rows) or `mode: \"evidence\"` (one row per source that fits, with what it says and a quote checked against the source): one call runs many searches and reports what it covered in `checked` and `not_checked`. To check a claim, pass it as `query` with `mode: \"challenge\"`: the Facts rows that state it and the ones that state otherwise come back as rows. `text` cites each source by its readable reference in parentheses (`(memo.pdf \u203a p. 7)`), and `citations` lists the cited documents in order of first use. A credential limited to projects must pass one of its projects, and its research does not use connected integrations.",
+        "description": "A cited answer to `query`, researched across Knowledge, uploaded files and connected integrations. Pass `project_id` to research one project. Typical latency is 5 to 15 seconds, up to 45 when it reads documents from connected integrations. Pass `quick: true` for a short answer within 15 seconds from one search of Knowledge and uploaded files, without connected integrations. Pass `web_search: true` to let a full run also search the public web. For a question whose answer is a list of items, pass `mode: \"list\"` (the Knowledge cards that could fit, as rows) or `mode: \"evidence\"` (one row per source that fits, with what it says and a quote checked against the source): one call runs many searches and reports what it covered in `checked` and `not_checked`. To check a claim, pass it as `query` with `mode: \"challenge\"`: the Facts rows that state it and the ones that state otherwise come back as rows. `text` cites each source by its readable reference in parentheses (`(memo.pdf \u203a p. 7)`), and `citations` lists the cited documents in order of first use. A credential limited to projects must pass one of its projects, and its research does not use connected integrations.",
         "operationId": "research_v1_knowledge_research_post",
         "requestBody": {
           "content": {
@@ -29752,6 +30825,11 @@
                     "description": "With `mode` \"list\" or \"evidence\": the `research_set_id` an earlier list or evidence call returned. The call continues from that set's question, plan and kept cards without searching again (`query` may be left out): \"list\" returns the kept cards from `offset`, \"evidence\" checks the sources of the kept cards not checked yet. Sets are kept 24 hours; 404 `research_set_not_found` when you hold no such set.",
                     "format": "uuid",
                     "type": "string"
+                  },
+                  "web_search": {
+                    "default": false,
+                    "description": "Also search and read the public web, with each page used cited by its address. Off by default, because the searches are sent to a web search provider outside your organization. Only the full researcher has it: sent with `quick: true` or a `mode`, the request is refused with `web_search_needs_full_research`.",
+                    "type": "boolean"
                   }
                 },
                 "title": "ResearchRequest",
@@ -29817,7 +30895,7 @@
     },
     "/v1/knowledge/wiki/command": {
       "post": {
-        "description": "Run one `knowledge_base` read command (`ls`, `cat`, `grep`, `sections` and the rest) over HTTP, with the same results Beakr's own agents get. The body is the command's arguments, for example `{\"command\": \"cat\", \"page\": \"...\"}`. Without `scope` the read covers everything the caller can see; pass `scope` (a project name or id) to narrow it.",
+        "description": "Run one `knowledge_base` read command (`search`, `cat`, `grep`, `rows` and the rest) over HTTP, with the same results Beakr's own agents get. The body is the command's arguments, for example `{\"command\": \"cat\", \"page\": \"...\"}`. Without `scope` the read covers everything the caller can see; pass `scope` (a project name or id) to narrow it. Start with `search` for anything you can put in words: `queries` takes several needs, and each result that is cut gives the address `cat` opens it by. Use `grep` for an exact name or phrase and `rows` for one field across cards. `find` is `search` by its first name.",
         "operationId": "run_wiki_command_v1_knowledge_wiki_command_post",
         "requestBody": {
           "content": {
@@ -29911,6 +30989,7 @@
                       "help",
                       "query",
                       "orient",
+                      "search",
                       "find"
                     ],
                     "type": "string"
@@ -30067,7 +31146,7 @@
                     "type": "string"
                   },
                   "per_card": {
-                    "description": "find: the most facts from one card per need (default 3, at most 12).",
+                    "description": "search: the most lines one card may give a need (default 3, max 12).",
                     "type": "integer"
                   },
                   "prefix": {
@@ -30075,7 +31154,7 @@
                     "type": "string"
                   },
                   "queries": {
-                    "description": "find: what you need, in plain words, up to 8 needs in one call (or `query` for one). Each is answered on its own.",
+                    "description": "search: up to 8 needs in plain words, answered one after another. `query` takes one.",
                     "items": {
                       "type": "string"
                     },
@@ -30101,6 +31180,10 @@
                   "rev2": {
                     "description": "Second revision number (for diff end). Defaults to current.",
                     "type": "integer"
+                  },
+                  "row": {
+                    "description": "cat: the address a search reply gives to open a line, or several separated by commas: just those rows, whole, with their evidence. Instead of `page`.",
+                    "type": "string"
                   },
                   "run": {
                     "description": "log, proposals: a run, exactly.",
@@ -37694,7 +38777,7 @@
     },
     "/v1/projects/{project_id}/interviews/from-reviews": {
       "post": {
-        "description": "Draft an interview from review flags.\n\nBeakr writes one plain-language key question per open review flag in the\nproject, naming its specifics (the values that disagree, the cards, the\ndates, where each came from), and saves them as an interview; the\ninterviewer gets each flag's background (`supporting_info`). By default it\nasks about every open review flag (contradictions, ambiguities and the\nrest), newest first, up to `max_questions` (30, the interview's cap); flags\npast it come back in `skipped` as `over_question_limit`. `kinds` narrows\nthe kinds, or `proposal_ids` names the flags.\n\nWith a `participant` (a member's `user_id`, or a name and/or email), the\ninterview also gets that person's link, made exactly as\n`POST /v1/interview/sendables/{sendable_id}/links` makes it: Beakr sends\nnothing, and `link_url` (shown once) is for you to deliver. So one call goes\nfrom open flags to a link, for example from a scheduled job with an API key.\nWithout one, it is a draft: a person edits it (`edit_url`) and sends it.\n\nEach flag records the question that asks about it. When a link of this\ninterview finishes, Beakr attaches each answer to its flag\n(`interview_answers` on `GET /v1/knowledge/wiki/proposals/{proposal_id}`),\nwith whether it settles the question (`decisive`), the drafted resolution\nit points to (`points_to_option`) and the passage of the transcript it\nquotes (`source`). The transcript is kept in the project as a file that is\nnot compiled into Knowledge: the answers reach Knowledge through their\nflags. An answer is a suggestion a person applies with the resolve routes,\nand resolving with the option an answer points to makes the changed row or\nsection cite that answer. Several answers accumulate on a flag;\n`interview_answers_note` says in one line when the decisive ones agree or\ndisagree, and when they disagree none is offered as the suggestion.\n\nBeakr applies an answer by itself in one case only: you drafted the\ninterview in your own signed-in session (the web app, not an API key, an\nagent's or the CLI's token), named yourself as the `participant` (your own\n`user_id`), answered your own interview, and the answer settles the\nquestion and matches a resolution Beakr checked against it. Then the page changes as that resolution says, as your own\nchange, citing your answer; the flag becomes `resolved` (its\n`resolved_by_change` says which answer and option); another open flag\nabout the same rows closes with it; and the answer reads\n`suggestion_status: applied`. An answer given through a link by anyone\nelse, a member of the project included, never changes a page by itself.\nNor does an unsure answer, one that another answer contradicts, one to a\npage that changed since, or any answer in a project that requires a person\nto commit Knowledge (`agent_proposals_need_a_person`);\n`auto_resolution.reason` on the answer says which. A question the\nparticipant skipped leaves its flag untouched.\n\nA project with nothing to ask about answers 200 with `interview: null` and\n`empty_reason`. One model call; when no model answers, each question is\nbuilt from its flag (`questions_written_by: template`). Needs the\n`interviews:write` and `kb:read` scopes. PHI organizations are refused\n(403 `outside_interviews_unavailable`); a `user_id` that is not a member\nanswers 404 `participant_not_found`; past the daily link limit, 429\n`interview_link_limit`.",
+        "description": "Draft an interview from review flags.\n\nBeakr writes one plain-language key question per open review flag in the\nproject, naming its specifics (the values that disagree, the cards, the\ndates, where each came from), and saves them as an interview; the\ninterviewer gets each flag's background (`supporting_info`). By default it\nasks about every open review flag (contradictions, ambiguities and the\nrest), newest first, up to `max_questions` (30, the interview's cap); flags\npast it come back in `skipped` as `over_question_limit`. `kinds` narrows\nthe kinds, or `proposal_ids` names the flags.\n\nWith a `participant` (a member's `user_id`, or a name and/or email), the\ninterview also gets that person's link, made exactly as\n`POST /v1/interview/sendables/{sendable_id}/links` makes it: Beakr sends\nnothing outside Beakr, and `link_url` (shown once) is for you to deliver.\nSo one call goes from open flags to a link, for example from a scheduled\njob with an API key. Without one, it is a draft: a person edits it\n(`edit_url`) and sends it.\n\nA participant who is an active member of your organization other than you\n(`user_id`, or an `email` that is a member's login email) gets a link that\nis theirs: it opens only for them, signed in to Beakr, they get a Beakr\nnotification with it, and their answers are recorded on the flags as\ntheirs, by account (`answered_by` names them, `answered_by_user_id` is\ntheir user id, `answered_by_verified` is true). `participant.members_only:\nfalse` keeps a link anyone holding it can open; `true` requires a member.\nAnyone else's link opens for whoever holds it, and the name and email are\nrecorded as given (`answered_by_verified` false).\n\nEach flag records the question that asks about it. When a link of this\ninterview finishes, Beakr attaches each answer to its flag\n(`interview_answers` on `GET /v1/knowledge/wiki/proposals/{proposal_id}`),\nwith whether it settles the question (`decisive`), the drafted resolution\nit points to (`points_to_option`) and the passage of the transcript it\nquotes (`source`). The transcript is kept in the project as a file that is\nnot compiled into Knowledge: the answers reach Knowledge through their\nflags. An answer is a suggestion a person applies with the resolve routes,\nand resolving with the option an answer points to makes the changed row or\nsection cite that answer. Several answers accumulate on a flag;\n`interview_answers_note` says in one line when the decisive ones agree or\ndisagree, and when they disagree none is offered as the suggestion.\n\nBeakr applies an answer by itself in one case only: you drafted the\ninterview in your own signed-in session (the web app, not an API key, an\nagent's or the CLI's token), named yourself as the `participant` (your own\n`user_id`), answered your own interview, and the answer settles the\nquestion and matches a resolution Beakr checked against it. Then the page changes as that resolution says, as your own\nchange, citing your answer; the flag becomes `resolved` (its\n`resolved_by_change` says which answer and option); another open flag\nabout the same rows closes with it; and the answer reads\n`suggestion_status: applied`. An answer given through a link by anyone\nelse, a member of the project included, never changes a page by itself.\nNor does an unsure answer, one that another answer contradicts, one to a\npage that changed since, or any answer in a project that requires a person\nto commit Knowledge (`agent_proposals_need_a_person`);\n`auto_resolution.reason` on the answer says which. A question the\nparticipant skipped leaves its flag untouched.\n\nA project with nothing to ask about answers 200 with `interview: null` and\n`empty_reason`. One model call; when no model answers, each question is\nbuilt from its flag (`questions_written_by: template`). Needs the\n`interviews:write` and `kb:read` scopes. PHI organizations are refused\n(403 `outside_interviews_unavailable`); a `user_id` that is not a member\nanswers 404 `participant_not_found`; past the daily link limit, 429\n`interview_link_limit`.",
         "operationId": "draft_interview_from_reviews_v1_projects__project_id__interviews_from_reviews_post",
         "parameters": [
           {
@@ -41546,7 +42629,7 @@
     },
     "/v1/uploads/{upload_id}/complete": {
       "post": {
-        "description": "Assemble the parts and create the file, or add it as a version.\n\nWhen the upload's folder already holds a file with the name this file would\nget, ``on_existing`` (default ``version``) adds the upload to that file as a\nnew version and updates the Knowledge built from it, instead of creating a\nsecond file; ``new`` always creates one. ``result`` says which happened\n(``created``, ``versioned``, ``restored`` or ``unchanged``). Several files of\nthat name in the folder answer ``409 ambiguous_path``, and a file the caller\ncannot change answers ``403 file_not_writable``; either way nothing is created\nand the upload stays open to complete again. ``artifact_id`` instead names\nthe file to add the upload to as a new version. ``written_by_agent`` marks\nthe upload as an agent's work. Answers with the file's indexing job.",
+        "description": "Assemble the parts and create the file, or add it as a version.\n\nWhen the upload's folder already holds a file with the name this file would\nget, ``on_existing`` (default ``version``) adds the upload to that file as a\nnew version and updates the Knowledge built from it, instead of creating a\nsecond file; ``new`` always creates one. ``result`` says which happened\n(``created``, ``versioned``, ``restored`` or ``unchanged``). Several files of\nthat name in the folder answer ``409 ambiguous_path``, and a file the caller\ncannot change answers ``403 file_not_writable``; either way nothing is created\nand the upload stays open to complete again. ``artifact_id`` instead names\nthe file to add the upload to as a new version. ``written_by_agent`` marks\nthe upload as an agent's work. ``origin_url`` (and ``origin_title``) link the\nrecord the file was made from in another system; its citations link it too.\nAnswers with the file's indexing job.",
         "operationId": "complete_upload_v1_uploads__upload_id__complete_post",
         "parameters": [
           {
@@ -41885,6 +42968,208 @@
         ],
         "x-beakr-scope": "uploads:write"
       }
+    },
+    "/v1/usage": {
+      "get": {
+        "description": "Usage by person, project, model, day or key.\n\nEach row is one combination of the `group_by` dimensions: the people active in\nit, their reads (searches, page views, research runs), their Knowledge writes\n(proposals, facts added, accepts, edits) and the model calls, tokens and cost\ncredited to them. A credential limited to projects sees usage in those\nprojects only. A project the caller can't open has no `project_name`. The\nwindow is whole UTC days. Rows come newest day first when `day` is grouped,\nthen by the other dimensions in `group_by` order (people and projects by\nname), in the same order on every page and in the CSV. They come a page at\na time; `total` is the whole window's, and every page of one report reads\nthe window its first page did. Usage recorded while you page can repeat a\nrow on the next page: tell rows apart by their dimension values.",
+        "operationId": "get_usage_v1_usage_get",
+        "parameters": [
+          {
+            "description": "Dimensions to group by, comma-separated and combinable: `user`, `project`, `model`, `day`, `key` (for example `user,project,day`).",
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "description": "Dimensions to group by, comma-separated and combinable: `user`, `project`, `model`, `day`, `key` (for example `user,project,day`).",
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of the window (ISO 8601), rounded down to a UTC day; default 30 days before `to`. No earlier than 1970-01-01.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of the window (ISO 8601), rounded down to a UTC day; default 30 days before `to`. No earlier than 1970-01-01.",
+              "title": "From"
+            }
+          },
+          {
+            "description": "End of the window (ISO 8601), rounded up to a UTC day; default now. At most 92 days after `from`, and no later than the end of tomorrow (UTC).",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End of the window (ISO 8601), rounded up to a UTC day; default now. At most 92 days after `from`, and no later than the end of tomorrow (UTC).",
+              "title": "To"
+            }
+          },
+          {
+            "description": "`self`: your own usage. `org`: everyone's, for organization admins.",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "self",
+              "description": "`self`: your own usage. `org`: everyone's, for organization admins.",
+              "enum": [
+                "self",
+                "org"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only usage in this project.",
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only usage in this project.",
+              "examples": [
+                "9d8e4c1a-6b2f-4a3e-8c7d-5e0f1a2b3c4d"
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "description": "`csv` answers every row as a CSV file instead of a page of JSON.",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "description": "`csv` answers every row as a CSV file instead of a page of JSON.",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous page's `next_cursor`.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from a previous page's `next_cursor`.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "Page size, 1 to 200.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "description": "Page size, 1 to 200.",
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageReport"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error: `error.details.errors` lists every failing field."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request was refused; `error.code` says why."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Server error; retry with backoff and quote `error.request_id` if it persists."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report usage by person and project",
+        "tags": [
+          "public",
+          "usage"
+        ],
+        "x-beakr-scope": "usage:read"
+      }
     }
   },
   "security": [
@@ -41922,6 +43207,11 @@
       "description": "Groups of people and projects, managed together.",
       "name": "labels",
       "x-displayName": "Labels"
+    },
+    {
+      "description": "Who used Beakr, where and how much: reads, writes, model calls and cost.",
+      "name": "usage",
+      "x-displayName": "Usage"
     },
     {
       "description": "Projects, their members and invitations.",
@@ -42012,7 +43302,8 @@
       "tags": [
         "organizations",
         "service-accounts",
-        "labels"
+        "labels",
+        "usage"
       ]
     },
     {

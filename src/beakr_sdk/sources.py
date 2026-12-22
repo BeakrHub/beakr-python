@@ -22,16 +22,17 @@ wherever the source came from::
         "file_id": "...",                    # Beakr's copy: `beakr files download <id>`
         "version_id": "...",                 # the version the passage was read from
       },
-      "evidence": {"excerpt", "excerpt_kind", "context_excerpt", "locator",
+      "evidence": {"excerpt", "excerpt_kind", "by_agent", "context_excerpt", "locator",
                    "source_recorded_at",
                    "fidelity", "evidence_kind", "anchor_status"},  # last three deprecated
       "status": {"observed_at", "availability", "changed_since_cited"},
       "section": {"id", "title", "event_start", "event_end", "date_precision"},
       "excerpts": [{"citation_key", "section_id", "unit_locator", "text",
-                    "excerpt_kind"}],      # compact reads
+                    "excerpt_kind", "by_agent"}],      # compact reads
       "cited_passages": 3,                   # compact reads: passages of it the page cites
       "filed_by": {"user_name", "agent", "client", "run", "session", "text"},
       "written_by": {"authors": [{"name", "org_member"}], "by_agent", "text"},  # recorded authors
+      "origin_record": {"url", "title"},    # the record an uploaded file was made from
       "retrieval": {"tool": "granola_get_note", "arguments": {"note_id": "not_..."}},
     }
 
@@ -58,15 +59,19 @@ source's own words (the only kind to show in quotation marks), ``description``
 for Beakr's own wording (a description of a figure, a computed value, or words
 not found in the source as written) and ``person`` for a person's attribution
 or a record in a system outside Beakr. A compact record's excerpt carries
-``excerpt_kind`` only when its text is not the source's own words. An engine
-from before the field sends neither, and the record then leaves it out.
+``excerpt_kind`` only when its text is not the source's own words. ``by_agent``
+(true) beside ``excerpt_kind: person`` says an agent or another program supplied
+the words, not a person in Beakr: show them as an agent's, never as a quote. An
+engine from before the field sends neither, and the record then leaves it out.
 
 ``filed_by`` names who wrote an inline ``conversation``, ``agent_note`` or
 ``user_note`` citation, by name only: never the person's ``user_id``, which the
 page sources route keeps in ``meta.filed_by``. ``written_by`` names who wrote a
 file that records its authors (``authored_by`` on the upload): ``authors`` (each
 ``name`` and ``org_member``), ``by_agent`` (an agent wrote it for them) and a
-``text`` line ("Jane Doe and Bob Smith").
+``text`` line ("Jane Doe and Bob Smith"). ``origin_record`` links the record an uploaded
+file was made from in another system (``origin_url`` on the upload): its ``url``
+(always http or https; anything else is dropped) and ``title``.
 
 Empty fields are left out. Backend row fields (internal unit, connector or
 version ids, hashes) are never forwarded.
@@ -74,8 +79,10 @@ version ids, hashes) are never forwarded.
 
 from __future__ import annotations
 
+import unicodedata
 from pathlib import PurePosixPath
 from typing import Any
+from urllib.parse import urlsplit
 
 __all__ = ["UPLOAD_PROVIDER", "download_hint", "public_source", "read_call", "source_where"]
 
@@ -174,6 +181,35 @@ def _public_written_by(value: Any) -> dict[str, Any] | None:
     return public if authors or public.get("text") else None
 
 
+def _public_origin(value: Any) -> dict[str, str] | None:
+    """``origin_record`` as ``{url, title?}`` (``SourceOriginRecord``), when an http(s) link.
+
+    None for anything else.
+
+    The engine checks it before sending; this checks again, so a link a caller
+    renders can never be ``javascript:`` or another scheme.
+    """
+    if not isinstance(value, dict) or not isinstance(value.get("url"), str):
+        return None
+    url = value["url"].strip()
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return None
+    if (
+        parts.scheme.lower() not in ("http", "https")
+        or not parts.hostname
+        or "@" in parts.netloc
+        or "\\" in url
+        or any(char.isspace() or unicodedata.category(char) in ("Cc", "Cf") for char in url)
+    ):
+        return None
+    public = {"url": url}
+    if isinstance(value.get("title"), str) and value["title"].strip():
+        public["title"] = " ".join(value["title"].split())
+    return public
+
+
 def public_source(source: dict[str, Any], *, citation_key: str | None = None) -> dict[str, Any]:
     """Keep only the public source contract; never forward backend row fields."""
     meta = _object(source, "meta")
@@ -230,11 +266,13 @@ def public_source(source: dict[str, Any], *, citation_key: str | None = None) ->
         "file_id": file_id,
         "version_id": public_location.get("version_id") if file_id else None,
     }
+    excerpt_kind = _known(
+        public_evidence.get("excerpt_kind") or first("excerpt_kind"), EXCERPT_KINDS
+    )
     evidence = {
         "excerpt": public_evidence.get("excerpt") or first("excerpt", "excerpt_text", "quote"),
-        "excerpt_kind": _known(
-            public_evidence.get("excerpt_kind") or first("excerpt_kind"), EXCERPT_KINDS
-        ),
+        "excerpt_kind": excerpt_kind,
+        "by_agent": _by_agent(public_evidence, excerpt_kind),
         # The passage around the quote, and when the source system recorded the
         # quoted part. A page sources row carries both beside ``excerpt``.
         "context_excerpt": public_evidence.get("context_excerpt") or first("context_excerpt"),
@@ -297,12 +335,16 @@ def public_source(source: dict[str, Any], *, citation_key: str | None = None) ->
     written_by = _public_written_by(first("written_by"))
     if written_by:
         item["written_by"] = written_by
+    # The record an uploaded file was made from; a page sources row carries it in ``meta``.
+    origin = _public_origin(first("origin_record"))
+    if origin:
+        item["origin_record"] = origin
     return {key: value for key, value in item.items() if value not in (None, "")}
 
 
-def _public_excerpt(excerpt: dict[str, Any]) -> dict[str, str]:
+def _public_excerpt(excerpt: dict[str, Any]) -> dict[str, Any]:
     """One passage of a compact record, with whose words it is when not the source's."""
-    passage = {
+    passage: dict[str, Any] = {
         key: str(excerpt[key])
         for key in ("citation_key", "section_id", "unit_locator", "text")
         if excerpt.get(key) not in (None, "")
@@ -310,7 +352,18 @@ def _public_excerpt(excerpt: dict[str, Any]) -> dict[str, str]:
     kind = _known(excerpt.get("excerpt_kind"), PASSAGE_EXCERPT_KINDS)
     if kind:
         passage["excerpt_kind"] = kind
+    if _by_agent(excerpt, kind):
+        passage["by_agent"] = True
     return passage
+
+
+def _by_agent(evidence: dict[str, Any], kind: str | None) -> bool | None:
+    """True when ``evidence`` says an agent supplied its ``person`` words, else ``None``.
+
+    Left out, an agent's words read as a person's: the Sources list a client prints
+    labels them "Added by a person" (and a client that knows only quotes quotes them).
+    """
+    return True if kind == "person" and evidence.get("by_agent") is True else None
 
 
 def _known(value: Any, allowed: frozenset[str]) -> str | None:

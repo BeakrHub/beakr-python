@@ -3,7 +3,7 @@
 Releases of `beakr-sdk`, the Beakr Python SDK (`import beakr_sdk`).
 Each release lists the public API changes it supports, taken from the API changelog.
 
-## beakr-sdk 0.9.0 (2026-12-13)
+## beakr-sdk 0.10.0 (2026-12-18)
 
 ### Changes
 
@@ -17,6 +17,135 @@ Each release lists the public API changes it supports, taken from the API change
   - `invitations:respond`: see the invitations sent to you (each with an
     `accept_url` where you accept it in the browser), and decline one.
   The `scopes` list of `POST /v1/me/api-keys` now accepts up to 27 entries.
+- `DELETE /v1/projects/{project_id}/pending-invitations/{invitation_id}` also
+  cancels an invitation that shares the project with someone outside the
+  organization, for a caller who manages the project; it answered `404` for one.
+- `filed_by` on proposals (the proposals routes, and `proposal`/`proposals` in a
+  `POST /v1/knowledge/wiki/command` write reply) no longer carries `credential`,
+  the id of the sign-in or API key the proposal came through. `client`, `agent`,
+  `run` and `text` still say what filed it.
+- `POST /v1/knowledge/wiki/command` `search`: a result from a Findings section
+  gives the finding's date in `when`; it was null, with the date only in `value`.
+- `POST /v1/knowledge/research` takes `web_search` (default false): true lets a
+  full run also search and read the public web, citing each page by its address.
+  With `quick: true` or a `mode` it is refused with
+  `web_search_needs_full_research`; a value that is not true or false is refused
+  with `invalid_web_search`.
+- `POST /v1/knowledge/wiki/command` takes `search`: the facts and findings that
+  answer a need stated in words, one line each, best first. `find` is the same
+  command and keeps working. `queries` takes up to 8 needs in one call.
+- `POST /v1/knowledge/wiki/command` `cat` takes `row`, for organizations where
+  `search` returns addresses: the address a `search` reply gives to open a line, or
+  several separated by commas. It returns just those rows, with their column names,
+  date, dispute and sources. Elsewhere `row` is refused as an option `cat` does not take.
+- `POST /v1/knowledge/wiki/command`: for organizations where it is enabled,
+  `search` returns whole table rows, bullets and paragraphs, each with every
+  source it cites, a long one cut with the call that opens it; says how many
+  lines matched and how many are shown; and returns the same lines as data in
+  `results`, each value whole up to 1,200 characters and a longer one cut
+  with the `cat {row}` that opens it, and at most 12 `sources` with the number
+  left out in `more_sources`; `sections` shows the rows
+  of a Facts, Findings or Connections section that match your query and says how
+  many it left out; and `help` opens with the command to use for each need
+  (`topic: "all"` returns the whole guide).
+- Source records say when an agent supplied a cited passage. In `sources[]` of
+  `POST /v1/knowledge/wiki/command` and of research answers, `evidence` and each
+  `excerpts[]` item carry `by_agent: true` beside `excerpt_kind: person` when the
+  words came from an agent or another program (an MCP client, the CLI, an SDK or
+  an API call) rather than from a person in Beakr. Absent otherwise.
+  `excerpt_kind` keeps its three values. A citation of a file or connected item
+  in words that were not located in it now carries `filed_by` too.
+- `GET /v1/knowledge/wiki/pages/{page_id}/sources` returns `agent_written` on
+  each `WikiPageSource`: true when Beakr wrote the cited document (a workflow
+  output or an agent's document), so it can be told apart from primary
+  material. Absent otherwise.
+- `GET /v1/knowledge/wiki/search` returns `updated_at` on each `WikiSearchHit`:
+  when the page last changed, as `GET /v1/knowledge/wiki/pages` reports it.
+- `GET /v1/threads/{thread_id}` returns `stopped` on each `Message`: true on the assistant reply that ends a
+  turn stopped before its answer finished (the run was cancelled), null
+  otherwise. A reply whose answer had finished before the stop landed is not
+  marked.
+- `GET /v1/interview/sendables` includes nullable `draft_payload` on each
+  interview. Unfinished drafts retain working interview fields, a revision,
+  and uploaded evidence references; finalized interviews return null.
+- An upload can link the record it was made from in another system.
+  `POST /v1/uploads/{upload_id}/complete` and each `files[]` item of
+  `POST /v1/bulk/complete` take `origin_url` (an http or https link, at most
+  2,048 characters, with no user name or password) and `origin_title` (the
+  record's short name, at most 300 characters; needs `origin_url`). The
+  version the upload lands on keeps them, and the file keeps the latest one
+  stated: `ArtifactOut`, `CreatedArtifactOut` and `ArtifactVersionOut` return
+  `origin_url` and `origin_title`. A version uploaded without them keeps the
+  file's. `GET /v1/artifacts/{artifact_id}/versions` reports each version's
+  own. Every citation Knowledge compiles from such a file carries
+  `origin_record` (`SourceOriginRecord`: `url`, `title`) on its source record,
+  so a reader can open the original record as well as the uploaded copy;
+  Knowledge compiled before the link was stated (bytes the file already has
+  are not compiled again) carries it from the file's next compile. The link is
+  stored as given and never fetched; a backslash or an invisible or control
+  character is refused.
+- `GET /v1/usage` is documented: usage by person, project, model, day and key.
+  `group_by` takes several dimensions, comma-separated (`user,project,day`).
+  Each row holds `active_users`; `reads` (`searches`, `page_views`,
+  `research_runs`); `writes` (`proposals`, `facts_added`, `accepts`, `edits`);
+  and the model `calls`, `tokens` and `cost_usd` credited to the people in it,
+  including Ask turns in the web app and work a person started, such as a
+  compile of a file they uploaded. Rows grouped by `user` carry `user_name` and
+  `user_email`, by `project` `project_name`. `project_id` limits the report to
+  one project, and a key limited to projects sees usage in those projects
+  only. `scope=org` (organization admins) reports everyone. The window is whole
+  UTC days (`from` rounded down, `to` up), at most 92 of them, from 1970-01-01
+  at the earliest to the end of tomorrow (UTC) at the latest; a window outside
+  that, or a `from` that is not before `to`, answers `422 validation_error`
+  for JSON and CSV alike. Rows now come a page at a time
+  (`cursor`, `limit`, default 50; `next_cursor`, `has_more`), and `total` covers
+  every page; `format=csv` answers every row as a CSV file. Rows come newest
+  day first when `day` is grouped, then by the other dimensions in `group_by`
+  order (people and projects by name), in the same order on every page and in
+  the CSV; usage recorded while you page can repeat a row on the next page, so
+  tell rows apart by their dimension values. A project the caller can't open
+  reports its `project` id with `project_name` null. Needs the `usage:read`
+  scope. Page views count each page once per person, key and UTC day; reads
+  are counted from this release on.
+- **Changed: an interview link to a member is theirs by default.** When the
+  participant of `POST /v1/projects/{project_id}/interviews/from-reviews` or the
+  recipient of `POST /v1/interview/links` is an active member of your
+  organization other than you (by `user_id`, or an `email` that is a member's
+  login email), the link now opens only for them, once they sign in to Beakr,
+  and they get a Beakr notification with it; the interview and its answers are
+  recorded as theirs. Before, such a link opened for anyone holding it. Set
+  `participant.members_only` or `recipient.members_only` to `false` to keep a
+  link anyone holding it can open; `true` still requires a member. A person
+  who is not an active member (outside your organization, suspended, or a
+  guest) gets a link anyone holding it can open, as before.
+  - A members-only link is taken by the first of its members to start the
+    interview or send a file, not the first to open the page; another member
+    who only opened it can still take it until then, and afterwards answers
+    403 `link_taken`.
+  - Answers on review flags (`interview_answers` on
+    `GET /v1/knowledge/wiki/proposals/{proposal_id}`) carry `answered_by_verified`:
+    `true` when the member signed in, `false` when `answered_by` is only the
+    name and email the sender gave.
+- Members-only interview links. A link anyone holding it can open is unchanged;
+  a link can now instead open only for named members of your organization, once
+  they sign in to Beakr, and its interview and answers are recorded as theirs:
+  - `POST /v1/interview/sendables/{sendable_id}/links`: new `members`, up to 20
+    members, each a `user_id` or an `email` that is a member's login email. A
+    person who is not an active member answers 404 `member_not_found`.
+  - `POST /v1/interview/links`: new `recipient.user_id` and
+    `recipient.members_only`, which limits the link to that recipient; the
+    response says `members_only`.
+  - `POST /v1/projects/{project_id}/interviews/from-reviews`: new
+    `participant.members_only` for a participant given by `user_id` or `email`;
+    `link.members_only` in the response.
+  - `GET /v1/interview/sendables` (each link) and
+    `GET /v1/interview/sendables/links/{link_id}/result`: new `members_only`,
+    `members` and `taken_by`, the member who signed in and took the link.
+  - Answers a members-only link lands on review flags
+    (`interview_answers` on `GET /v1/knowledge/wiki/proposals/{proposal_id}`)
+    name that member in `answered_by` and carry their `answered_by_user_id`; on
+    a link anyone can open, `answered_by` stays the link's label and
+    `answered_by_user_id` is null.
 - `POST /v1/knowledge/wiki/command`: new read command `find`. Send `queries`,
   up to 8 things you need in plain words, or `query` for one. The reply lists
   the facts that answer each, best first and one per line: the card and line
@@ -74,6 +203,42 @@ Each release lists the public API changes it supports, taken from the API change
   - `mode: "challenge"`: a Facts row giving the claim's attribute for a
     different condition, subgroup, population, version or time is listed apart,
     as `stance: "qualified"` with its `condition`, instead of against the claim.
+- An interview drafted from a project's review flags
+  (`POST /v1/projects/{project_id}/interviews/from-reviews`) can be drafted
+  from the flags an answer would settle rather than the newest ones. Where it
+  is turned on for your organization, Beakr reads more open flags than the
+  interview can ask about and keeps the ones worth a person's time. New
+  response field `triage` (`judged_by`, `considered`, `asked`), null when the
+  judgment did not run; each question carries `triage_reason`, one line on what
+  an answer to it would settle; and `skipped[]` has two new reasons,
+  `not_worth_asking` and `same_dispute_as_another` (another question already
+  covers that disagreement), each with the new `note` saying why. Naming flags
+  in `proposal_ids` asks about them whatever the judgment would say, and
+  `max_questions` still caps the questions. Clients that ignore the new fields
+  are unaffected.
+
+### Client changes
+
+- `public_source` keeps `by_agent` on `evidence` and on each `excerpts[]` item
+  when it stands beside `excerpt_kind: person`, so words an agent or another
+  program supplied are no longer shown as a person's.
+- `files.upload`, `files.resume_upload` and `files.uploads.complete` take
+  `origin_url` and `origin_title`; `files.upload_many` takes `origins`, a map
+  from each file's local path to its `origin_url` or to
+  `{"origin_url": ..., "origin_title": ...}`. `public_source` keeps a citation's
+  `origin_record` (`url`, `title`) only when its link is http or https.
+- `client.usage` (sync and async): `report(group_by=..., start=, end=, scope=,
+  project_id=, limit=, cursor=)` returns one page of `GET /v1/usage`, with
+  `group_by` a list of dimensions or a comma-separated string; `rows(...)`
+  iterates every row (200 a page by default); `export_csv(...)` returns the rows
+  as CSV text. `start`/`end` take a date, a datetime (naive is UTC) or an ISO
+  string, and an `end` given as a day (a date or `"2026-12-07"`) includes that
+  day.
+
+## beakr-sdk 0.9.0 (2026-12-06)
+
+### Changes
+
 - `POST /v1/knowledge/research` with `mode: "evidence"`: a card whose sources
   are connected items (a Slack channel, a calendar event, meeting notes) is now
   checked too. Beakr does not keep a connected item's text, so the check reads
@@ -96,19 +261,6 @@ Each release lists the public API changes it supports, taken from the API change
   record. A claim that names a row's attribute in its own words is now checked
   against that attribute's rows even when the claim does not quote a value
   word for word.
-- An interview drafted from a project's review flags
-  (`POST /v1/projects/{project_id}/interviews/from-reviews`) can be drafted
-  from the flags an answer would settle rather than the newest ones. Where it
-  is turned on for your organization, Beakr reads more open flags than the
-  interview can ask about and keeps the ones worth a person's time. New
-  response field `triage` (`judged_by`, `considered`, `asked`), null when the
-  judgment did not run; each question carries `triage_reason`, one line on what
-  an answer to it would settle; and `skipped[]` has two new reasons,
-  `not_worth_asking` and `same_dispute_as_another` (another question already
-  covers that disagreement), each with the new `note` saying why. Naming flags
-  in `proposal_ids` asks about them whatever the judgment would say, and
-  `max_questions` still caps the questions. Clients that ignore the new fields
-  are unaffected.
 ## beakr-sdk 0.8.0 (2026-12-06)
 
 ### Changes

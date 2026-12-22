@@ -727,6 +727,7 @@ class Knowledge(Resource[M]):
         quick: bool = True,
         mode: str | None = None,
         have: list[str] | None = None,
+        web_search: bool = False,
     ) -> Any:
         """A cited answer from Knowledge and documents; ``quick=False`` for the full researcher.
 
@@ -761,18 +762,27 @@ class Knowledge(Resource[M]):
         it, each with a ``stance`` (``have`` is not accepted). A mode waits up to
         :data:`RESEARCH_TIMEOUT` seconds. Where modes are not switched on the
         engine answers 422 ``mode_unavailable``.
+
+        ``web_search=True`` lets the full researcher search the public web and
+        read pages as well, and cite them by title and address. It takes the
+        place of ``quick`` (which is then not sent) and waits as long as the
+        full researcher; the engine refuses it beside ``mode``. Search queries
+        go to an outside search provider, so leave it off for a question that
+        must stay inside the organization.
         """
+        full = web_search or mode is not None
         body = clean_body(
             {
                 "query": query,
                 "project_id": project_id,
-                "quick": (quick or None) if mode is None else None,
+                "quick": None if full else (quick or None),
                 "mode": mode,
                 "have": have,
+                "web_search": web_search or None,
             }
         )
         call = ops.build_knowledge_research(body=body)
-        timeout = QUICK_RESEARCH_TIMEOUT if quick and mode is None else RESEARCH_TIMEOUT
+        timeout = QUICK_RESEARCH_TIMEOUT if quick and not full else RESEARCH_TIMEOUT
         return self._run(dataclasses.replace(call, min_timeout=timeout))
 
     # -- card writes -----------------------------------------------------------
