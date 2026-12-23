@@ -11,11 +11,29 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=52098e27cb9040720b234d410347ebc47a2bacf69c8708dc04adb3f2f188b36e changelog sha256=edd8593440217103ca099cb4b909e8f370f023999721862af32fba080e6f927e -->
+<!-- contract-stamp: public-openapi sha256=8a59f1443e156c3f7a96596c6e5683cc4790628b8c329e22823b1e1b675930a1 changelog sha256=ec783f15ca6c2cb8616d6ab4e7b46a879feac979fd51a585e7237b020d4bb8ff -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `GET /v1/jobs/{job_id}`: the `result` of an `integration_sync` job can now hold
+  `sync_paused`, set while a monthly limit is holding the source's items back:
+  `used`, `limit`, how many are `waiting`, `resets_at`, whether upgrading to Pro
+  lifts it (`upgrade_lifts_it`), and a `message` to show the person. Such a sync
+  used to answer a plain `completed`.
+- Three new scopes, for setting Beakr up from an agent. Each opens an action
+  that answers a link or acts on the caller's own invitation; the step that
+  changes anything stays the person's (approving at the service, paying at
+  Stripe). A hosted MCP connector holds all three; an API key holds them only
+  when created with them.
+  - `integrations:connect`: start connecting one of your own accounts.
+  - `billing:write`: start a Pro upgrade or open the billing portal.
+  - `invitations:respond`: see the invitations sent to you (each with an
+    `accept_url` where you accept it in the browser), and decline one.
+  The `scopes` list of `POST /v1/me/api-keys` now accepts up to 27 entries.
+- `DELETE /v1/projects/{project_id}/pending-invitations/{invitation_id}` also
+  cancels an invitation that shares the project with someone outside the
+  organization, for a caller who manages the project; it answered `404` for one.
 - `GET /v1/projects/{project_id}/sources/{attachment_id}/missing-items`: new.
   Explains why something from a source is not in the project. With `search` (a
   name), `answer` gives a `code`, a sentence and a `next_step`: in Knowledge,
@@ -3196,6 +3214,11 @@ The first public version.
   interview's shared write-up) and `knowledge` (what it added to Knowledge),
   and a sendable's links report `has_write_up`. The write-up records who last
   edited it (`updated_by`: participant, sender or interviewer).
+- `GET /v1/interview/sendables/links/{link_id}/result`: each `transcript` turn
+  adds `event_id`, and `write_up.text` cites the answers a line rests on as
+  `{{interview:<event_id>}}` after that line. Keep a citation with its line when
+  you save an edit; remove them to show the text as plain prose. The PDF and Word
+  exports number them and quote the answers.
 
 ### Integrations
 

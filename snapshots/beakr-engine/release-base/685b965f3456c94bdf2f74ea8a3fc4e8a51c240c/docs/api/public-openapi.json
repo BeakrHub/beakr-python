@@ -2507,6 +2507,82 @@
         "title": "AuthorOut",
         "type": "object"
       },
+      "AutomaticSearchOut": {
+        "properties": {
+          "due_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The search may run again in the first sync for new items from this time, when there is something new. Null when the source has too few items for the search to repeat, when it never repeats, or when no sync has recorded it.",
+            "title": "Due From"
+          },
+          "last_looked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a sync last looked for new items; null when none has recorded it.",
+            "title": "Last Looked At"
+          },
+          "last_ran_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the automatic search last finished; null when it never has.",
+            "title": "Last Ran At"
+          },
+          "skipped": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the last sync that looked for new items did not run the search: not_due, nothing_new (nothing it had not seen), few_recent (it found few enough items not to need it), first_sync_only or not_used (what is attached and its rules decide). Null when a search followed, even one that did not finish, or when nothing is recorded.",
+            "title": "Skipped"
+          },
+          "skipped_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The same, in a sentence for a person.",
+            "title": "Skipped Text"
+          }
+        },
+        "required": [
+          "last_ran_at",
+          "due_from",
+          "last_looked_at",
+          "skipped",
+          "skipped_text"
+        ],
+        "title": "AutomaticSearchOut",
+        "type": "object"
+      },
       "BatchKnowledgeSummary": {
         "description": "How a batch's files are doing in reaching the project's Knowledge.",
         "properties": {
@@ -9550,6 +9626,39 @@
         "title": "KnowledgeFailedFilePage",
         "type": "object"
       },
+      "KnowledgeOtherValue": {
+        "properties": {
+          "address": {
+            "description": "`cat` with `row` opens it.",
+            "title": "Address",
+            "type": "string"
+          },
+          "value": {
+            "description": "What the card records for the same field in this other row, cut at 130 characters in the same way.",
+            "title": "Value",
+            "type": "string"
+          },
+          "when": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "When it holds: a date or a period.",
+            "title": "When"
+          }
+        },
+        "required": [
+          "address",
+          "value"
+        ],
+        "title": "KnowledgeOtherValue",
+        "type": "object"
+      },
       "KnowledgeProfileOrganization": {
         "additionalProperties": false,
         "description": "An organization Knowledge should recognize and follow in this project.",
@@ -9999,6 +10108,116 @@
           "project_ids"
         ],
         "title": "KnowledgeScope",
+        "type": "object"
+      },
+      "KnowledgeSearchResult": {
+        "properties": {
+          "address": {
+            "description": "`cat` with `row` opens this row with its evidence.",
+            "title": "Address",
+            "type": "string"
+          },
+          "also_recorded": {
+            "description": "Other values the same card records for the field.",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeOtherValue"
+            },
+            "title": "Also Recorded",
+            "type": "array"
+          },
+          "disputed": {
+            "description": "Whether another source contradicts it.",
+            "title": "Disputed",
+            "type": "boolean"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The field a table row states; none for text.",
+            "title": "Field"
+          },
+          "more_sources": {
+            "default": 0,
+            "description": "How many more it cites; `cat` with `row` names them all.",
+            "title": "More Sources",
+            "type": "integer"
+          },
+          "need": {
+            "description": "The need it answers, as sent in `queries` or `query`.",
+            "title": "Need",
+            "type": "string"
+          },
+          "page_id": {
+            "description": "Id of the page.",
+            "examples": [
+              "9d2e41b7-5c3a-4f6e-8b10-6a7c2d9e0f14"
+            ],
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "page_type": {
+            "description": "The Knowledge page type.",
+            "title": "Page Type",
+            "type": "string"
+          },
+          "section_id": {
+            "description": "Id of the page section.",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "sources": {
+            "description": "The places it cites, as the text names them, at most 12.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "title": {
+            "description": "Title of the knowledge search.",
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "description": "The value, whole up to 1,200 characters, also where the text prints less of it. A longer one is cut around the words asked for and ends with `[cut: cat {row: \"...\"}]`, the call that opens the row in full.",
+            "title": "Value",
+            "type": "string"
+          },
+          "when": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "When it holds: a date or a period.",
+            "title": "When"
+          }
+        },
+        "required": [
+          "need",
+          "address",
+          "page_id",
+          "title",
+          "page_type",
+          "section_id",
+          "value",
+          "sources",
+          "disputed",
+          "also_recorded"
+        ],
+        "title": "KnowledgeSearchResult",
         "type": "object"
       },
       "LabelCreate": {
@@ -12336,6 +12555,192 @@
           "data"
         ],
         "title": "MinedSkillProposalOutPage",
+        "type": "object"
+      },
+      "MissingItemCounts": {
+        "properties": {
+          "folder_put_off": {
+            "description": "Places the automatic search has not reached.",
+            "title": "Folder Put Off",
+            "type": "integer"
+          },
+          "folder_skipped": {
+            "description": "Places the automatic search skipped.",
+            "title": "Folder Skipped",
+            "type": "integer"
+          },
+          "gone": {
+            "description": "Taken out because the source no longer has them here.",
+            "title": "Gone",
+            "type": "integer"
+          },
+          "not_about_project": {
+            "description": "Left out as not about this project.",
+            "title": "Not About Project",
+            "type": "integer"
+          },
+          "outside_connection": {
+            "description": "Taken out because the connection no longer covers them.",
+            "title": "Outside Connection",
+            "type": "integer"
+          },
+          "outside_filter": {
+            "description": "Taken out because the filter no longer returns them.",
+            "title": "Outside Filter",
+            "type": "integer"
+          },
+          "passed_over": {
+            "description": "Seen by the automatic search and not picked.",
+            "title": "Passed Over",
+            "type": "integer"
+          },
+          "waiting_turn": {
+            "description": "Picked, and waiting for a later sync.",
+            "title": "Waiting Turn",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "waiting_turn",
+          "not_about_project",
+          "passed_over",
+          "outside_filter",
+          "outside_connection",
+          "gone",
+          "folder_skipped",
+          "folder_put_off"
+        ],
+        "title": "MissingItemCounts",
+        "type": "object"
+      },
+      "MissingItemOut": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a sync recorded it (ISO 8601).",
+            "title": "At"
+          },
+          "code": {
+            "description": "What was recorded, as a stable code. What a sync left out: waiting_turn (picked, and over the limit of one sync), not_about_project (the check of new items), passed_over (the automatic search did not pick it), outside_filter, outside_connection or gone (a sync took it out), folder_skipped or folder_put_off (a place the automatic search skipped or has not reached). What the source tracks: in_knowledge, partial, pending, skipped, failed or removed. in_project: the project has it, under another name or through another connection. no_record: Beakr has no record of looking at it, which is not a rejection. not_tracked: you do not own the connection and it tracks nothing by that name.",
+            "title": "Code",
+            "type": "string"
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The item's key in Beakr; null for a folder or an unknown name.",
+            "title": "External Id"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a person can do about it, when there is something.",
+            "title": "Next Step"
+          },
+          "text": {
+            "description": "What happened, in a sentence or two for a person.",
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "description": "The item's or folder's name, or the name you asked about.",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "text"
+        ],
+        "title": "MissingItemOut",
+        "type": "object"
+      },
+      "MissingItemsOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MissingItemOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the item named in search is not there; null without one."
+          },
+          "automatic_search": {
+            "$ref": "#/components/schemas/AutomaticSearchOut",
+            "description": "When Beakr last looked for new items here, and when its search last ran."
+          },
+          "counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MissingItemCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many items and places are recorded by reason, over the whole source, whatever the search."
+          },
+          "items": {
+            "description": "With search: other matches. Without: what the source's syncs left out, at most 200. Items left out are listed to the person whose connection it is only.",
+            "items": {
+              "$ref": "#/components/schemas/MissingItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "names_visible": {
+            "description": "Whether you may see the names of what was left out: it is your connection.",
+            "title": "Names Visible",
+            "type": "boolean"
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whose connection it is, when their name is known.",
+            "title": "Owner Name"
+          },
+          "truncated": {
+            "description": "More was left out than this says: a list stops at 200 items, and Beakr keeps only the most recent, so older ones are neither listed nor counted.",
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "names_visible",
+          "truncated",
+          "automatic_search"
+        ],
+        "title": "MissingItemsOut",
         "type": "object"
       },
       "ModelRefusalEventOut": {
@@ -15264,7 +15669,7 @@
         "type": "object"
       },
       "ProposalFiledBy": {
-        "description": "Who filed a proposal: the person, and the API credential, client and agent used.",
+        "description": "Who filed a proposal: the person, and the client and agent used.",
         "properties": {
           "agent": {
             "anyOf": [
@@ -15291,19 +15696,6 @@
             "default": null,
             "description": "The client that sent it, e.g. `beakr-mcp`.",
             "title": "Client"
-          },
-          "credential": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "The id of the API credential it came through, when it did.",
-            "title": "Credential"
           },
           "run": {
             "anyOf": [
@@ -18285,6 +18677,19 @@
         "additionalProperties": true,
         "description": "What a citation quotes from its source.",
         "properties": {
+          "by_agent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True when the words of a `person` excerpt came from an agent or another program (an MCP client, the CLI, an SDK or an API call), not from a person in Beakr. Absent otherwise.",
+            "title": "By Agent"
+          },
           "context_excerpt": {
             "anyOf": [
               {
@@ -18326,7 +18731,7 @@
               }
             ],
             "default": null,
-            "description": "Whose words `excerpt` is. `quote`: the source's own words, the only kind to show in quotation marks. `description`: Beakr's own wording, such as a description of a figure or a computed value, and words that were not found in the source as written. `person`: a person's attribution, or the words its writer gave for a record in a system outside Beakr. Present whenever `excerpt` is.",
+            "description": "Whose words `excerpt` is. `quote`: the source's own words, the only kind to show in quotation marks. `description`: Beakr's own wording, such as a description of a figure or a computed value, and words that were not found in the source as written. `person`: words a person or an agent supplied with the citation, such as what was said in a conversation or the words given for a web page or a record in a system outside Beakr; `by_agent` is true when an agent supplied them. Present whenever `excerpt` is.",
             "title": "Excerpt Kind"
           },
           "locator": {
@@ -18363,6 +18768,19 @@
         "additionalProperties": true,
         "description": "One cited passage of a compact record's document.",
         "properties": {
+          "by_agent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True when an agent, not a person, supplied a `person` passage (see `evidence.by_agent`). Absent otherwise.",
+            "title": "By Agent"
+          },
           "citation_key": {
             "anyOf": [
               {
@@ -18438,7 +18856,7 @@
       },
       "SourceFiledBy": {
         "additionalProperties": true,
-        "description": "Who wrote an inline `conversation`, `agent_note` or `user_note` citation.",
+        "description": "Who wrote a citation whose words an API caller supplied.",
         "properties": {
           "agent": {
             "anyOf": [
@@ -18966,7 +19384,7 @@
               }
             ],
             "default": null,
-            "description": "On an inline citation of a caller's own conversation: the person, agent, client, run and session that wrote it."
+            "description": "On a citation whose words an API caller supplied (its own conversation, a web page, an outside record, or a file or item cited in words that were not located in it): the person, agent, client, run and session that wrote the citation."
           },
           "filename": {
             "anyOf": [
@@ -21525,7 +21943,7 @@
             "type": "integer"
           },
           "searches": {
-            "description": "Knowledge searches: `knowledge_base` `sections`, `grep`, `rows`, `query`, `find` and `completions` calls, from Ask and from agents.",
+            "description": "Knowledge searches: `knowledge_base` `sections`, `grep`, `rows`, `query`, `search` (or `find`) and `completions` calls, from Ask and from agents.",
             "title": "Searches",
             "type": "integer"
           }
@@ -22052,6 +22470,22 @@
             ],
             "default": null,
             "description": "`query` only: the spec that ran and the window as columns and rows."
+          },
+          "results": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KnowledgeSearchResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "`search` only, where the organization has its fuller replies: the lines the text prints as data, in order, long values cut with the call that opens them.",
+            "title": "Results"
           },
           "sources": {
             "default": [],
@@ -30577,7 +31011,7 @@
     },
     "/v1/knowledge/research": {
       "post": {
-        "description": "A cited answer to `query`, researched across Knowledge, uploaded files and connected integrations. Pass `project_id` to research one project. Typical latency is 5 to 15 seconds, up to 45 when it reads documents from connected integrations. Pass `quick: true` for a short answer within 15 seconds from one search of Knowledge and uploaded files, without connected integrations. For a question whose answer is a list of items, pass `mode: \"list\"` (the Knowledge cards that could fit, as rows) or `mode: \"evidence\"` (one row per source that fits, with what it says and a quote checked against the source): one call runs many searches and reports what it covered in `checked` and `not_checked`. To check a claim, pass it as `query` with `mode: \"challenge\"`: the Facts rows that state it and the ones that state otherwise come back as rows. `text` cites each source by its readable reference in parentheses (`(memo.pdf \u203a p. 7)`), and `citations` lists the cited documents in order of first use. A credential limited to projects must pass one of its projects, and its research does not use connected integrations.",
+        "description": "A cited answer to `query`, researched across Knowledge, uploaded files and connected integrations. Pass `project_id` to research one project. Typical latency is 5 to 15 seconds, up to 45 when it reads documents from connected integrations. Pass `quick: true` for a short answer within 15 seconds from one search of Knowledge and uploaded files, without connected integrations. Pass `web_search: true` to let a full run also search the public web. For a question whose answer is a list of items, pass `mode: \"list\"` (the Knowledge cards that could fit, as rows) or `mode: \"evidence\"` (one row per source that fits, with what it says and a quote checked against the source): one call runs many searches and reports what it covered in `checked` and `not_checked`. To check a claim, pass it as `query` with `mode: \"challenge\"`: the Facts rows that state it and the ones that state otherwise come back as rows. `text` cites each source by its readable reference in parentheses (`(memo.pdf \u203a p. 7)`), and `citations` lists the cited documents in order of first use. A credential limited to projects must pass one of its projects, and its research does not use connected integrations.",
         "operationId": "research_v1_knowledge_research_post",
         "requestBody": {
           "content": {
@@ -30653,6 +31087,11 @@
                     "description": "With `mode` \"list\" or \"evidence\": the `research_set_id` an earlier list or evidence call returned. The call continues from that set's question, plan and kept cards without searching again (`query` may be left out): \"list\" returns the kept cards from `offset`, \"evidence\" checks the sources of the kept cards not checked yet. Sets are kept 24 hours; 404 `research_set_not_found` when you hold no such set.",
                     "format": "uuid",
                     "type": "string"
+                  },
+                  "web_search": {
+                    "default": false,
+                    "description": "Also search and read the public web, with each page used cited by its address. Off by default, because the searches are sent to a web search provider outside your organization. Only the full researcher has it: sent with `quick: true` or a `mode`, the request is refused with `web_search_needs_full_research`.",
+                    "type": "boolean"
                   }
                 },
                 "title": "ResearchRequest",
@@ -30718,7 +31157,7 @@
     },
     "/v1/knowledge/wiki/command": {
       "post": {
-        "description": "Run one `knowledge_base` read command (`ls`, `cat`, `grep`, `sections` and the rest) over HTTP, with the same results Beakr's own agents get. The body is the command's arguments, for example `{\"command\": \"cat\", \"page\": \"...\"}`. Without `scope` the read covers everything the caller can see; pass `scope` (a project name or id) to narrow it.",
+        "description": "Run one `knowledge_base` read command (`search`, `cat`, `grep`, `rows` and the rest) over HTTP, with the same results Beakr's own agents get. The body is the command's arguments, for example `{\"command\": \"cat\", \"page\": \"...\"}`. Without `scope` the read covers everything the caller can see; pass `scope` (a project name or id) to narrow it. Start with `search` for anything you can put in words: `queries` takes several needs, and each result that is cut gives the address `cat` opens it by. Use `grep` for an exact name or phrase and `rows` for one field across cards. `find` is `search` by its first name.",
         "operationId": "run_wiki_command_v1_knowledge_wiki_command_post",
         "requestBody": {
           "content": {
@@ -30812,6 +31251,7 @@
                       "help",
                       "query",
                       "orient",
+                      "search",
                       "find"
                     ],
                     "type": "string"
@@ -30968,7 +31408,7 @@
                     "type": "string"
                   },
                   "per_card": {
-                    "description": "find: the most facts from one card per need (default 3, at most 12).",
+                    "description": "search: the most lines one card may give a need (default 3, max 12).",
                     "type": "integer"
                   },
                   "prefix": {
@@ -30976,7 +31416,7 @@
                     "type": "string"
                   },
                   "queries": {
-                    "description": "find: what you need, in plain words, up to 8 needs in one call (or `query` for one). Each is answered on its own.",
+                    "description": "search: up to 8 needs in plain words, answered one after another. `query` takes one.",
                     "items": {
                       "type": "string"
                     },
@@ -31002,6 +31442,10 @@
                   "rev2": {
                     "description": "Second revision number (for diff end). Defaults to current.",
                     "type": "integer"
+                  },
+                  "row": {
+                    "description": "cat: the address a search reply gives to open a line, or several separated by commas: just those rows, whole, with their evidence. Instead of `page`.",
+                    "type": "string"
                   },
                   "run": {
                     "description": "log, proposals: a run, exactly.",
@@ -40420,6 +40864,109 @@
           }
         ],
         "summary": "Get a source's history import status",
+        "tags": [
+          "public",
+          "integrations"
+        ],
+        "x-beakr-scope": "projects:read"
+      }
+    },
+    "/v1/projects/{project_id}/sources/{attachment_id}/missing-items": {
+      "get": {
+        "description": "Explain why something from a source is not in the project.\n\nWith `search`, `answer` says what became of the item with that name: in\nKnowledge, pending, skipped, failed, left out by a sync (with the reason\nrecorded), or no record of it, with what to try. Without `search`, `items`\nlists what the source's syncs left out. Beakr says only what a sync\nrecorded; what a source's filter keeps out is not.\n\nNames of items that were left out are given only to the person whose\nconnection it is. Anyone else gets `counts` by reason, and a search that\nmatches no tracked item answers `not_tracked` whether or not such an item\nwas left out.",
+        "operationId": "explain_missing_items_v1_projects__project_id__sources__attachment_id__missing_items_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "9d8e4c1a-6b2f-4a3e-8c7d-5e0f1a2b3c4d"
+              ],
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The name of the item you expected, or part of it (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The name of the item you expected, or part of it (case-insensitive).",
+              "title": "Search"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissingItemsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error: `error.details.errors` lists every failing field."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request was refused; `error.code` says why."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Server error; retry with backoff and quote `error.request_id` if it persists."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Explain what a source left out",
         "tags": [
           "public",
           "integrations"

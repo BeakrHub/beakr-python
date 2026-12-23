@@ -2,21 +2,21 @@
   "sources": {
     "beakr-engine": {
       "repository": "BeakrHub/beakr-engine",
-      "commit": "bf2d20c7d652494698016a13bda05669a00c60a1",
+      "commit": "349365f9caac22eafc4b1383c6b4285f5763a08a",
       "uncommitted_changes": false,
       "files": {
         "beakr/api/public/compat.py": "sha256:1b89503c00b6e5451ff3ad02e8e8b8016d4dd0a5f9220717d1649d52e6deb7ee",
         "derived/replaying-creates.json": "sha256:3a189b7b20b2e308d2203b4612cedaa21c07f31427221c5ff5deb6fa994bfef9",
-        "docs/api/CHANGELOG.md": "sha256:7637c9b37e7698d2c9a7c1ff93502ed8eabb66bc4ee70b11a894d94de1303519",
-        "docs/api/public-openapi.json": "sha256:52098e27cb9040720b234d410347ebc47a2bacf69c8708dc04adb3f2f188b36e",
-        "docs/api/still-served-openapi.json": "sha256:48acf5ac78ba7b358d8ddb6aadcb872275be1d97cff2fdad7c2f7b8939cc7ca8",
-        "release-base/48c6d8c22e2fcb8b3b9030bd631eba41f12a1a43/docs/api/CHANGELOG.md": "sha256:462c8dd89c37b6514a5c948db63699440c0c6fc96514382e474747f7a88a76ce",
-        "release-base/48c6d8c22e2fcb8b3b9030bd631eba41f12a1a43/docs/api/public-openapi.json": "sha256:b803ac37af46ac92ea090e11079815abe46c192c1d9bb731d19a1aae9febb4e8"
+        "docs/api/CHANGELOG.md": "sha256:795b9ae5aa94ed339720bf2a8df8e5c77e8955ead5286ab50d1f476593a9619b",
+        "docs/api/public-openapi.json": "sha256:8a59f1443e156c3f7a96596c6e5683cc4790628b8c329e22823b1e1b675930a1",
+        "docs/api/still-served-openapi.json": "sha256:45491580bae1fe9987f01258e84159560664f90698b6e1ac12b5a2a4ba5ef04d",
+        "release-base/685b965f3456c94bdf2f74ea8a3fc4e8a51c240c/docs/api/CHANGELOG.md": "sha256:7637c9b37e7698d2c9a7c1ff93502ed8eabb66bc4ee70b11a894d94de1303519",
+        "release-base/685b965f3456c94bdf2f74ea8a3fc4e8a51c240c/docs/api/public-openapi.json": "sha256:52098e27cb9040720b234d410347ebc47a2bacf69c8708dc04adb3f2f188b36e"
       }
     },
     "beakr-typescript": {
       "repository": "BeakrHub/beakr-typescript",
-      "commit": "684b3771a3d6f729fed40f22f03ee5507c5167f7",
+      "commit": "7386c39212e250dfe0ca1ac18160d289e8c224b2",
       "uncommitted_changes": false,
       "files": {
         "src/replay.ts": "sha256:970793dd13dbc7da5e2e06cf3fbda3d691b3b1613947a08b874b7208c366cdac"

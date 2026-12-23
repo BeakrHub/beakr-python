@@ -11,11 +11,59 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=b803ac37af46ac92ea090e11079815abe46c192c1d9bb731d19a1aae9febb4e8 changelog sha256=b64e54b43db09e377ca268cf4a0187579c2ab776098cd7e1181004bdbe33f6ea -->
+<!-- contract-stamp: public-openapi sha256=52098e27cb9040720b234d410347ebc47a2bacf69c8708dc04adb3f2f188b36e changelog sha256=edd8593440217103ca099cb4b909e8f370f023999721862af32fba080e6f927e -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `GET /v1/projects/{project_id}/sources/{attachment_id}/missing-items`: new.
+  Explains why something from a source is not in the project. With `search` (a
+  name), `answer` gives a `code`, a sentence and a `next_step`: in Knowledge,
+  pending, skipped, failed, left out by a sync and why, or no record that Beakr
+  looked at it (`no_record`, which is not a rejection).
+  What a source's filter keeps out is not recorded.
+  Without it, `items` lists what the source's syncs left out (at most 200).
+  `counts` gives totals by recorded reason, and `truncated` says when there is more.
+  `automatic_search` says when Beakr last looked for new items, when its search
+  last ran and, if it repeats, may run again, and why the last look did not lead to one.
+  Names of left-out items go only to the person whose connection it is
+  (`names_visible`); a search by anyone else never says whether such an item
+  exists.
+- `filed_by` on proposals (the proposals routes, and `proposal`/`proposals` in a
+  `POST /v1/knowledge/wiki/command` write reply) no longer carries `credential`,
+  the id of the sign-in or API key the proposal came through. `client`, `agent`,
+  `run` and `text` still say what filed it.
+- `POST /v1/knowledge/wiki/command` `search`: a result from a Findings section
+  gives the finding's date in `when`; it was null, with the date only in `value`.
+- `POST /v1/knowledge/research` takes `web_search` (default false): true lets a
+  full run also search and read the public web, citing each page by its address.
+  With `quick: true` or a `mode` it is refused with
+  `web_search_needs_full_research`; a value that is not true or false is refused
+  with `invalid_web_search`.
+- `POST /v1/knowledge/wiki/command` takes `search`: the facts and findings that
+  answer a need stated in words, one line each, best first. `find` is the same
+  command and keeps working. `queries` takes up to 8 needs in one call.
+- `POST /v1/knowledge/wiki/command` `cat` takes `row`, for organizations where
+  `search` returns addresses: the address a `search` reply gives to open a line, or
+  several separated by commas. It returns just those rows, with their column names,
+  date, dispute and sources. Elsewhere `row` is refused as an option `cat` does not take.
+- `POST /v1/knowledge/wiki/command`: for organizations where it is enabled,
+  `search` returns whole table rows, bullets and paragraphs, each with every
+  source it cites, a long one cut with the call that opens it; says how many
+  lines matched and how many are shown; and returns the same lines as data in
+  `results`, each value whole up to 1,200 characters and a longer one cut
+  with the `cat {row}` that opens it, and at most 12 `sources` with the number
+  left out in `more_sources`; `sections` shows the rows
+  of a Facts, Findings or Connections section that match your query and says how
+  many it left out; and `help` opens with the command to use for each need
+  (`topic: "all"` returns the whole guide).
+- Source records say when an agent supplied a cited passage. In `sources[]` of
+  `POST /v1/knowledge/wiki/command` and of research answers, `evidence` and each
+  `excerpts[]` item carry `by_agent: true` beside `excerpt_kind: person` when the
+  words came from an agent or another program (an MCP client, the CLI, an SDK or
+  an API call) rather than from a person in Beakr. Absent otherwise.
+  `excerpt_kind` keeps its three values. A citation of a file or connected item
+  in words that were not located in it now carries `filed_by` too.
 - `GET /v1/knowledge/wiki/pages/{page_id}/sources` returns `agent_written` on
   each `WikiPageSource`: true when Beakr wrote the cited document (a workflow
   output or an agent's document), so it can be told apart from primary
