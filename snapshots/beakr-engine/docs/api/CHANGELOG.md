@@ -11,11 +11,16 @@ decision records, repository paths and review identifiers out of it; they
 belong in the internal technical docs. tests/unit/test_public_docs_hygiene.py
 enforces this. -->
 
-<!-- contract-stamp: public-openapi sha256=709aa19dd6d697ddae325681b938a3115f8a7b94e7145496a3f0e9ebd94b8bc3 changelog sha256=aecfaf8abdd7f1a3696d3d5ead0690e04fd9e03523d0915d0ca95ff082827096 -->
+<!-- contract-stamp: public-openapi sha256=8a59f1443e156c3f7a96596c6e5683cc4790628b8c329e22823b1e1b675930a1 changelog sha256=ec783f15ca6c2cb8616d6ab4e7b46a879feac979fd51a585e7237b020d4bb8ff -->
 ## 1.0.0 (unreleased)
 
 The first public version.
 
+- `GET /v1/jobs/{job_id}`: the `result` of an `integration_sync` job can now hold
+  `sync_paused`, set while a monthly limit is holding the source's items back:
+  `used`, `limit`, how many are `waiting`, `resets_at`, whether upgrading to Pro
+  lifts it (`upgrade_lifts_it`), and a `message` to show the person. Such a sync
+  used to answer a plain `completed`.
 - Three new scopes, for setting Beakr up from an agent. Each opens an action
   that answers a link or acts on the caller's own invitation; the step that
   changes anything stays the person's (approving at the service, paying at
@@ -3209,6 +3214,11 @@ The first public version.
   interview's shared write-up) and `knowledge` (what it added to Knowledge),
   and a sendable's links report `has_write_up`. The write-up records who last
   edited it (`updated_by`: participant, sender or interviewer).
+- `GET /v1/interview/sendables/links/{link_id}/result`: each `transcript` turn
+  adds `event_id`, and `write_up.text` cites the answers a line rests on as
+  `{{interview:<event_id>}}` after that line. Keep a citation with its line when
+  you save an edit; remove them to show the text as plain prose. The PDF and Word
+  exports number them and quote the answers.
 
 ### Integrations
 

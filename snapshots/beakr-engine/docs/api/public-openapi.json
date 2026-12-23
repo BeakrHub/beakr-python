@@ -11487,6 +11487,19 @@
       "LinkTranscriptTurn": {
         "description": "One turn of the interview.",
         "properties": {
+          "event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Id of this turn. The write-up cites an answer as `{{interview:<event_id>}}` after the line that rests on it.",
+            "title": "Event Id"
+          },
           "text": {
             "description": "What was said, as text (voice turns are transcribed).",
             "title": "Text",
@@ -11581,7 +11594,7 @@
             "type": "integer"
           },
           "text": {
-            "description": "The text.",
+            "description": "Markdown. `{{interview:<event_id>}}` after a line names the answer in `transcript` it rests on; keep it with its line when you save an edit.",
             "title": "Text",
             "type": "string"
           },
